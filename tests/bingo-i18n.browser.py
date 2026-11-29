@@ -1,6 +1,7 @@
 """Bingo bilingual acceptance: python tests/bingo-i18n.browser.py [base URL]."""
 import json,re,subprocess,sys,threading,http.server,functools,os
 from pathlib import Path
+from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 if len(sys.argv)>1:
@@ -41,7 +42,8 @@ with sync_playwright() as p:
     language('ar');no_hebrew();page.reload();assert page.locator('html').get_attribute('lang')=='ar'
     language('he')
     # Use the real spin and countdown handlers; advance the browser clock, not game state.
-    page.clock.install()
+    page.clock.install(time=datetime(2026,1,1,tzinfo=timezone.utc))
+    page.clock.pause_at(datetime(2026,1,1,0,0,1,tzinfo=timezone.utc))
     for n in range(1,17):
         page.click('#spinButton');assert state()['spinning']
         rotation=page.locator('#wheel').get_attribute('style')
