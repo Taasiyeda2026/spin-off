@@ -92,13 +92,15 @@ with sync_playwright() as p:
     assert page.locator('html').get_attribute('lang')=='ar'
     assert state()['drawCount']==0
     # Every answer and hint is rendered in both languages above. Layout checks cover long translations.
+    page.clock.resume()
     for width,height in [(1440,1000),(768,1024),(390,844),(320,640)]:
         page.set_viewport_size({'width':width,'height':height})
         for lang in ['he','ar']:
             language(lang)
+            page.screenshot(path=f'/tmp/bingo-{width}-{lang}-wheel.png',full_page=True)
             # Test the longest product title and explanation without changing production handlers.
             page.evaluate('beginHints(15)');page.evaluate('revealAnswer()')
-            page.clock.run_for(500)
+            page.wait_for_function("getComputedStyle(document.getElementById('popup')).opacity === '1'")
             for sel in ['.languageBar','#popup','#popupTitle','.hintText','.answerExplanation','.imageWrap']:
                 bounds=page.locator(sel).bounding_box()
                 if bounds and page.locator(sel).is_visible():
