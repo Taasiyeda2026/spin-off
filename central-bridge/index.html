@@ -16,7 +16,7 @@
     .note { font-size:.9rem; opacity:.7; }
   </style>
 </head>
-<body data-program="spacetech" data-central-origin="http://127.0.0.1:8050">
+<body data-program="spacetech" data-central-origin="https://taasiyeda2026.github.io/poster-prompt-pitch">
 <main>
   <h1>SpaceTech · טכנולוגיות החלל</h1>
   <p>פתיחת התוכנית במנוע הפוסטרים המרכזי. עורך SpaceTech הקיים נשאר פעיל עד אישור cutover.</p>
@@ -32,13 +32,13 @@
 </main>
 <script type="module">
   const root = document.body;
-  const origin = root.dataset.centralOrigin;
+  const origin = root.dataset.centralOrigin.replace(/\/$/, '');
   const program = root.dataset.program;
   for (const button of document.querySelectorAll('[data-module]')) {
     button.addEventListener('click', () => {
       const module = button.dataset.module;
-      const path = module === 'poster' ? `/app/${program}/` : `/app/${program}/${module}/`;
-      location.assign(new URL(path, origin.endsWith('/') ? origin : origin + '/').href);
+      const suffix = module === 'poster' ? `app/${program}/` : `app/${program}/${module}/`;
+      location.assign(`${origin}/${suffix}`);
     });
   }
 </script>
