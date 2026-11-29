@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpaceTech · מעבר למערכת הפוסטרים המרכזית</title>
+  <style>
+    :root { --ink:#eefbff; --accent:#58e7ff; --bg:#071325; }
+    body { margin:0; font:1.05rem/1.5 Heebo, system-ui, sans-serif; color:var(--ink); background:radial-gradient(circle at top,#0d2a4a,var(--bg)); min-height:100vh; }
+    main { max-width:34rem; margin:0 auto; padding:2.5rem 1.25rem; }
+    h1 { font-size:1.6rem; margin:0 0 .5rem; }
+    p { margin:0 0 1rem; opacity:.9; }
+    .actions { display:grid; gap:.65rem; margin-top:1.25rem; }
+    a.btn, button.btn { display:block; text-align:center; text-decoration:none; color:var(--bg); background:var(--accent); border:0; border-radius:.65rem; padding:.85rem 1rem; cursor:pointer; font:inherit; font-weight:700; }
+    a.secondary, button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    .note { font-size:.9rem; opacity:.7; }
+  </style>
+</head>
+<body data-program="spacetech" data-central-origin="https://taasiyeda2026.github.io/poster-prompt-pitch">
+<main>
+  <h1>SpaceTech · טכנולוגיות החלל</h1>
+  <p>פתיחת התוכנית במנוע הפוסטרים המרכזי. עורך SpaceTech הקיים נשאר פעיל עד אישור cutover.</p>
+  <div class="actions">
+    <button type="button" class="btn" data-module="poster">פוסטר מרכזי</button>
+    <button type="button" class="btn secondary" data-module="research">חקר</button>
+    <button type="button" class="btn secondary" data-module="prompt">פרומפט</button>
+    <button type="button" class="btn secondary" data-module="presentation">פרזנטציה</button>
+    <a class="btn secondary" href="../poster.html">המשך בעורך הקיים</a>
+    <a class="btn secondary" href="../index.html">חזרה לאתר הקורס</a>
+  </div>
+  <p class="note">גפ״ן 57651 · המנוע אינו משוכפל באתר זה.</p>
+</main>
+<script type="module">
+  const root = document.body;
+  const origin = root.dataset.centralOrigin.replace(/\/$/, '');
+  const program = root.dataset.program;
+  for (const button of document.querySelectorAll('[data-module]')) {
+    button.addEventListener('click', () => {
+      const module = button.dataset.module;
+      const suffix = module === 'poster' ? `app/${program}/` : `app/${program}/${module}/`;
+      location.assign(`${origin}/${suffix}`);
+    });
+  }
+</script>
+</body>
+</html>
