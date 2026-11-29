@@ -90,7 +90,6 @@ with sync_playwright() as p:
     assert page.locator('html').get_attribute('lang')=='ar'
     assert state()['drawCount']==0
     # Every answer and hint is rendered in both languages above. Layout checks cover long translations.
-    page.clock.install()
     for width,height in [(1440,1000),(768,1024),(390,844),(320,640)]:
         page.set_viewport_size({'width':width,'height':height})
         for lang in ['he','ar']:
