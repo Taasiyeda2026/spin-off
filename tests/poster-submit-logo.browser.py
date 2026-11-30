@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright, expect
 
-url=os.getenv('POSTER_TEST_URL','http://127.0.0.1:8000/poster.html')
+url=os.getenv('POSTER_TEST_URL','http://127.0.0.1:8000/archive/poster-legacy-20261130/poster.html')
 origin=f'{urlsplit(url).scheme}://{urlsplit(url).netloc}'
 png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFtUAAAAASUVORK5CYII=')
 hash_=hashlib.sha256(png).hexdigest()

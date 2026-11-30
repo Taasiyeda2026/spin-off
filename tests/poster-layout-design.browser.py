@@ -5,7 +5,7 @@ import fitz
 from PIL import Image, ImageChops, ImageStat, ImageOps
 from playwright.sync_api import sync_playwright, expect
 
-url=os.getenv('POSTER_TEST_URL','http://127.0.0.1:8000/poster.html')
+url=os.getenv('POSTER_TEST_URL','http://127.0.0.1:8000/archive/poster-legacy-20261130/poster.html')
 out=Path('test-results/poster-acceptance');out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'))
