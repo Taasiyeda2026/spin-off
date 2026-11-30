@@ -19,7 +19,7 @@
 <body data-program="spacetech" data-central-origin="https://taasiyeda2026.github.io/poster-prompt-pitch">
 <main>
   <h1>SpaceTech · טכנולוגיות החלל</h1>
-  <p>כניסה למרחב העבודה הקבוצתי של טכנולוגיות החלל.</p>
+  <p>כניסה למרחב העבודה הקבוצתי של טכנולוגיות החלל במערכת הפוסטרים המרכזית.</p>
   <div class="actions">
     <button type="button" class="btn" data-entry="hub">מרחב עבודה קבוצתי</button>
     <button type="button" class="btn secondary" data-module="research">שאלות חקר</button>
@@ -28,26 +28,33 @@
     <button type="button" class="btn secondary" data-module="pitch">פיץ׳</button>
     <a class="btn secondary" href="../index.html">חזרה לאתר הקורס</a>
   </div>
-  <p class="note">גפ״ן 57651 · קוד קבוצה אחד משמש את כל המודולים · המנוע אינו משוכפל באתר זה.</p>
+  <p class="note">גפ״ן 57651 · קוד קבוצה אחד משמש את כל המודולים · המקור הקובע הוא poster-prompt-pitch.</p>
 </main>
 <script type="module">
   const root = document.body;
   const origin = root.dataset.centralOrigin.replace(/\/$/, '');
   const program = root.dataset.program;
+  const incoming = new URLSearchParams(location.search);
+
   function openCentral(path) {
-    location.assign(`${origin}/${path}`);
+    const url = new URL(`${origin}/${path}`);
+    if (incoming.get('lang') === 'ar') url.searchParams.set('lang', 'ar');
+    if (incoming.get('code')) url.searchParams.set('code', incoming.get('code'));
+    if (!url.searchParams.get('mode')) url.searchParams.set('mode', 'cloud');
+    location.assign(url.href);
   }
+
   for (const button of document.querySelectorAll('[data-entry="hub"]')) {
-    button.addEventListener('click', () => openCentral(`app/${program}/hub/?mode=cloud`));
+    button.addEventListener('click', () => openCentral(`app/${program}/hub/`));
   }
   for (const button of document.querySelectorAll('[data-module]')) {
     button.addEventListener('click', () => {
       const module = button.dataset.module;
       if (module === 'poster') {
-        openCentral(`app/${program}/?mode=cloud`);
+        openCentral(`app/${program}/`);
         return;
       }
-      openCentral(`app/${program}/${module}/?mode=cloud`);
+      openCentral(`app/${program}/${module}/`);
     });
   }
 </script>
