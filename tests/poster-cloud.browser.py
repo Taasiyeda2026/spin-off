@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-url = os.environ.get("POSTER_TEST_URL", "http://127.0.0.1:8000/poster.html")
+url = os.environ.get("POSTER_TEST_URL", "http://127.0.0.1:8000/archive/poster-legacy-20261130/poster.html")
 origin = f"{urlsplit(url).scheme}://{urlsplit(url).netloc}"
 poster_id = "230a7470-7352-467a-94e9-57f1ef0cec50"
 activity = {"id": "activity-a", "school": "Fixture School", "grade": "4", "classGroup": "4A"}

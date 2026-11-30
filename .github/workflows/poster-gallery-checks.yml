@@ -82,9 +82,10 @@ jobs:
           python -m http.server 8000 --bind 127.0.0.1 > /tmp/poster-gallery-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 20); do if curl -fsS http://127.0.0.1:8000/poster.html >/dev/null; then break; fi; sleep 1; done
+          for attempt in $(seq 1 20); do if curl -fsS http://127.0.0.1:8000/archive/poster-legacy-20261130/poster.html >/dev/null; then break; fi; sleep 1; done
           failures=0
-          for suite in tests/poster-drafts.browser.py tests/poster-cloud.browser.py tests/poster-submit-logo.browser.py tests/poster-layout-design.browser.py; do
+          export POSTER_TEST_URL=http://127.0.0.1:8000/archive/poster-legacy-20261130/poster.html
+          for suite in tests/poster-central-cutover.browser.py tests/poster-drafts.browser.py tests/poster-cloud.browser.py tests/poster-submit-logo.browser.py tests/poster-layout-design.browser.py; do
             echo "::group::$suite"
             python "$suite" || failures=1
             echo '::endgroup::'

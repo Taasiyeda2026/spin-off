@@ -19,7 +19,7 @@ from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
 
 api = os.environ.get("POSTER_SUPABASE_URL", "http://127.0.0.1:54321")
-site = os.environ.get("POSTER_TEST_URL", "http://127.0.0.1:8123/poster.html")
+site = os.environ.get("POSTER_TEST_URL", "http://127.0.0.1:8123/archive/poster-legacy-20261130/poster.html")
 public_key = os.environ["POSTER_SUPABASE_PUBLIC_KEY"]
 service_key = os.environ["POSTER_SUPABASE_SERVICE_KEY"]
 assert all(urlsplit(url).hostname == "127.0.0.1" for url in (api, site)), "Local fixture only"

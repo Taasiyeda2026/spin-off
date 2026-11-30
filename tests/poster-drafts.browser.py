@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 
-url = os.environ.get("POSTER_TEST_URL", "http://127.0.0.1:8000/poster.html")
+url = os.environ.get("POSTER_TEST_URL", "http://127.0.0.1:8000/archive/poster-legacy-20261130/poster.html")
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium"))
     context = browser.new_context()
