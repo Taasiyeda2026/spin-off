@@ -7,7 +7,8 @@ import { runMission } from './mission.js';
 const MISSIONS = {
   'leak-water': () => import('../missions/he/leak-water.js'),
   'navigation-equipment': () => import('../missions/he/navigation-equipment.js'),
-  'cool-drink': () => import('../missions/he/cool-drink.js')
+  'cool-drink': () => import('../missions/he/cool-drink.js'),
+  'cool-comfort': () => import('../missions/he/cool-comfort.js')
 };
 
 const root = document.getElementById('app');

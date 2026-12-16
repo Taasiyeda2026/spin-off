@@ -15,14 +15,17 @@ const path = require('path');
 const [,, name = 'desk', W = '1280', H = '800', device = ''] = process.argv;
 const BASE = process.env.BASE || 'http://localhost:8123';
 const OUT = process.env.OUT || '';
-const ALL = fs.readdirSync(path.join(__dirname, 'explore')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+const { pathToFileURL } = require('url');
+const MISSIONS_DIR = path.join(__dirname, '..', 'challenge', 'explore', 'missions', 'he');
+const ALL = fs.readdirSync(MISSIONS_DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 const ONLY = (process.env.MISSIONS || '').split(',').filter(Boolean);
 const problems = [];
 let axeSource = null;
 if (process.env.AXE) { try { axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { console.log('  (axe-core not installed: accessibility audit skipped)'); } }
 
 async function runMission(b, id) {
-  const play = require(path.join(__dirname, 'explore', `${id}.js`));
+  const custom = path.join(__dirname, 'explore', `${id}.js`);
+  const play = fs.existsSync(custom) ? require(custom) : autoPlay((await import(pathToFileURL(path.join(MISSIONS_DIR, `${id}.js`)))).default);
   const fail = msg => { problems.push(`${id}: ${msg}`); console.log('  ✗ ' + msg); };
   const ok = msg => console.log('  ✓ ' + msg);
   const ctx = await b.newContext(device ? { ...devices[device] } : { viewport: { width: +W, height: +H } });
@@ -145,6 +148,47 @@ async function runMission(b, id) {
   if (errs.length) fail('console errors: ' + errs.slice(0, 5).join(' | ')); else ok('no console errors');
   console.log(`  ⏱ automated play, seconds per step: ${times.map(([s, n]) => `${s} ${n}`).join(' · ')}`);
   await ctx.close();
+}
+
+// Missions built on the shared scene engine carry their shortest full play as data (config.demo):
+// the same runner plays them, stage by stage, with the same checks as the hand-written scripts.
+function autoPlay(mission) {
+  const steps = mission.stages.map(st => st.steps[0]);
+  return async ({ p, tap, expectToast, next, shot, wait, fail }) => {
+    async function demo(list, scope, tagName) {
+      for (const d of list || []) {
+        const sc = p.locator(scope);
+        await sc.locator('.sim-view:not([data-busy])').first().waitFor({ timeout: 15000 });
+        if (d.wait) await wait(d.wait);
+        else if (d.shot) await shot(d.shot);
+        else if (d.toast) await expectToast(d.toast, `${tagName}: ${d.what || d.toast}`);
+        else if (d.see) await sc.locator(d.see).first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => fail(`${tagName}: ${d.see} should appear`));
+        else if (d.k) await tap(sc.locator(`.sim-hit[data-k="${d.k}"]`));
+        else if (d.c && d.v !== undefined && await sc.locator(`input[data-c="${d.c}"]`).count()) await sc.locator(`input[data-c="${d.c}"]`).fill(String(d.v));
+        else if (d.c && d.v !== undefined) await tap(sc.locator(`.sim-opt[data-c="${d.c}"][data-v="${d.v}"]`));
+        else if (d.c) await tap(sc.locator(`button[data-c="${d.c}"]`));
+        if (d.k || d.c) await wait(d.pause ?? 350);
+      }
+    }
+    for (const [i, step] of steps.entries()) {
+      const n = String(i + 1).padStart(2, '0');
+      const cfg = step.config || {};
+      if (step.mechanic === 'sim') { await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`); }
+      else if (step.mechanic === 'tradeoff') {
+        const opts = p.locator('.trade-btn');
+        for (let k = 0; k < await opts.count(); k++) { await tap(opts.nth(k)); await wait(2200); if (!k) await shot(`${n}a-option`); }
+        await next(`${n}-decision`);
+      } else if (step.mechanic === 'transmission') {
+        await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
+        await demo(cfg.console.demo, '.tx-console', cfg.console.play);
+        await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 15000 });
+        await shot(`${n}b-story`);
+        const pairs = cfg.pairs.length;
+        for (let k = 0; k < pairs; k++) { await tap(p.locator('.tw-garden:not(.is-linked)').first()); await wait(700); }
+        await next(`${n}-space`);
+      }
+    }
+  };
 }
 
 (async () => {

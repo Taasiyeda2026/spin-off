@@ -8,8 +8,9 @@ import * as shuffle from '../mechanics/shuffle.js';
 import * as lens from '../mechanics/lens.js';
 import * as touch from '../mechanics/touch.js';
 import * as fairtest from '../mechanics/fairtest.js';
+import * as sim from '../mechanics/sim.js';
 import * as tradeoff from '../mechanics/tradeoff.js';
 import * as transmission from '../space/transmission.js';
 import * as summary from '../mechanics/summary.js';
 
-export const MECHANICS = { briefing, compare, flow, shuffle, lens, touch, fairtest, tradeoff, transmission, summary };
+export const MECHANICS = { briefing, compare, flow, shuffle, lens, touch, fairtest, sim, tradeoff, transmission, summary };

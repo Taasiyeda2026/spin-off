@@ -7,7 +7,9 @@ import { icon } from '../engine/icons.js';
 export function mount(el, cfg, api) {
   const tried = new Set();
   let busy = false;
-  const scene = h('div', { class: `trade-view ${cfg.sceneClass || ''}` }, svgFrom(cfg.scene('trade')));
+  const art = svgFrom(cfg.scene('trade'));
+  const scene = h('div', { class: `trade-view ${cfg.sceneClass || ''}` }, art);
+  cfg.update?.(art, '');
   const out = h('div', { class: 'trade-out', 'aria-live': 'polite' });
   const btns = cfg.options.map(o => h('button', { type: 'button', class: 'btn trade-btn', 'data-id': o.id, onclick: () => run(o) }, o.label));
   el.append(h('section', { class: 'trade' }, h('h2', { class: 'step-title' }, cfg.title), scene, h('div', { class: 'row trade-row' }, ...btns), out));
@@ -21,6 +23,7 @@ export function mount(el, cfg, api) {
     scene.dataset.effect = '';
     await wait(60);
     scene.dataset.effect = o.effect;
+    cfg.update?.(art, o.effect);
     await wait(1700);
     tried.add(o.id);
     btns.find(b => b.dataset.id === o.id).classList.add('is-used');

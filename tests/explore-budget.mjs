@@ -3,7 +3,7 @@
 //   node tests/explore-budget.mjs            → table, exit 1 if a mission is out of budget
 //   node tests/explore-budget.mjs --json     → the same numbers as JSON
 // The time is an ESTIMATE for a grade 4–5 child, not a measurement: a classroom trial decides.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -22,7 +22,7 @@ const SPREAD = 0.2;                        // words and minutes within ±20% of 
 
 const OPTIONAL = new Set(['hints', 'hint']);            // shown only when a child asks
 const SPOKEN = new Set(['bagLabel', 'floatLabel', 'labels']); // screen reader labels, not on screen
-const MISTAKE = new Set(['wrong', 'msgs', 'outMsg', 'notHereMsg', 'earlyMsg', 'normalMsg', 'wrongPlace',
+const MISTAKE = new Set(['miss', 'wrong', 'msgs', 'outMsg', 'notHereMsg', 'earlyMsg', 'normalMsg', 'wrongPlace',
   'nomatch', 'matchAgain', 'none', 'tooMany', 'breakMsg', 'plainMsg']); // only after a wrong try: half weight
 const HEB = /[֐-׿]/;
 const words = s => s.split(/\s+/).filter(w => HEB.test(w)).length;
@@ -42,7 +42,8 @@ function collect(node, key, acc) {
 }
 
 // the shortest full play is the per-mission test script: count its actions and its waits
-function play(id) {
+function play(id, m) {
+  if (!existsSync(join(playsDir, `${id}.js`))) return demoPlay(m);
   const src = readFileSync(join(playsDir, `${id}.js`), 'utf8');
   const loops = [...src.matchAll(/for \(let i = 0; i < (\d+);[^{]*\{([^}]*)\}/g)];
   let body = src, actions = 0, waitMs = 0;
@@ -57,19 +58,34 @@ function play(id) {
   return { actions: actions + 2, waitSec: Math.round(waitMs / 1000) }; // + briefing start, + summary
 }
 
+// a mission on the shared scene engine: its config carries the shortest play as data (demo lists)
+function demoPlay(m) {
+  let actions = 0, waitMs = 0;
+  const count = list => (list || []).forEach(d => { if (d.k || d.c) { actions++; waitMs += d.pause ?? 350; } if (d.wait) waitMs += d.wait; });
+  for (const st of m.stages.flatMap(s => s.steps)) {
+    const c = st.config || {};
+    if (st.mechanic === 'sim') count(c.demo);
+    if (st.mechanic === 'tradeoff') { actions += c.options.length; waitMs += 2200 * c.options.length; }
+    if (st.mechanic === 'transmission') { count(c.console.demo); actions += c.pairs.length; waitMs += 700 * c.pairs.length; }
+  }
+  actions += m.stages.length - 2;                              // the "continue" at each stage end
+  return { actions: actions + 2, waitSec: Math.round(waitMs / 1000) };
+}
+
 const rows = [];
 for (const f of readdirSync(missionsDir).filter(f => f.endsWith('.js')).sort()) {
   const id = f.replace(/\.js$/, '');
   const m = (await import(pathToFileURL(join(missionsDir, f)))).default;
   const text = collect(m.stages, '', { main: 0, hint: 0, label: 0 });
   text.main = Math.round(text.main);
-  const mech = m.stages.flatMap(s => s.steps.map(st => st.mechanic));
+  // a sim act is named by its own experiment (config.play), not by the shared engine
+  const mech = m.stages.flatMap(s => s.steps.map(st => st.mechanic === 'sim' ? `sim:${st.config.play}` : st.mechanic));
   const space = m.stages.flatMap(s => s.steps).find(st => st.mechanic === 'transmission');
-  const { actions, waitSec } = play(id);
+  const { actions, waitSec } = play(id, m);
   const rest = actions * SEC_PER_ACTION + waitSec + m.stages.length * SEC_PER_STAGE;
   const min = wpm => +((text.main / wpm * 60 + rest) / 60).toFixed(1);
   rows.push({ id, title: m.title, stages: m.stages.length, mechanics: mech.join(' · '),
-    console: space?.config?.console?.kind || '-', words: text.main, labelWords: text.label, hintWords: text.hint,
+    console: space?.config?.console?.play || space?.config?.console?.kind || '-', words: text.main, labelWords: text.label, hintWords: text.hint,
     actions, animSec: waitSec, minutes: min(WPM.typical), slowMinutes: min(WPM.slow),
     discoveries: JSON.stringify(m.stages).match(/"discovery":/g)?.length || 0 });
 }

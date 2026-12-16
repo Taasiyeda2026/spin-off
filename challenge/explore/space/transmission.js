@@ -10,8 +10,9 @@ import { icon } from '../engine/icons.js';
 import * as gauges from './consoles/gauges.js';
 import * as cargo from './consoles/cargo.js';
 import * as orbit from './consoles/orbit.js';
+import * as sim from './consoles/sim.js';
 
-const CONSOLES = { gauges, cargo, orbit };
+const CONSOLES = { gauges, cargo, orbit, sim };
 
 export function mount(el, cfg, api) {
   let phase = 'incoming', alive = true, con = null;
@@ -22,7 +23,7 @@ export function mount(el, cfg, api) {
   const incoming = h('div', { class: 'tx-incoming', 'aria-hidden': 'true' }, h('div', { class: 'tx-noise' }), h('div', { class: 'tx-sig' }, icon('satellite'), h('strong', {}, cfg.incoming), h('span', { class: 'tx-count' }, '3')));
   const view = h('div', { class: 'tx-view' }, station, caption, incoming);
   const screen = h('div', { class: 'tx-screen' });
-  const consoleEl = h('div', { class: `tx-console tx-${cfg.console.kind}`, hidden: true },
+  const consoleEl = h('div', { class: `tx-console tx-${cfg.console.kind} ${cfg.console.play ? `tx-${cfg.console.play}` : ''}`, hidden: true },
     h('div', { class: 'tx-bar' }, h('span', { class: 'tx-live' }, 'LIVE'), h('span', {}, cfg.console.title)), screen);
   const after = h('div', { class: 'tx-after', hidden: true });
   el.append(h('section', { class: 'tx' }, h('h2', { class: 'step-title' }, cfg.title), view, consoleEl, after));
