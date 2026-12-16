@@ -48,7 +48,7 @@ export default {
       ],
       finalSlot: { o1: 'r0c0', o2: 'r0c1', o3: 'r0c2', o4: 'r0c3', o5: 'r1c0', o6: 'r1c1', o7: 'r1c2', p1: 'r2c0', p2: 'r2c1', ori: 'r2c2', n5: 'r2c3', n1: 'b2', n2: 'b0', n3: 'b1', n4: 'b3' },
       target: 'ori', remembered: 'n4',
-      trail: 'M880 440 C 900 380, 800 330, 732 318',
+      trail: 'M880 440 C 870 410, 760 384, 691 364',
       prompt1: 'אורי הניח את התיק בקצה הספסל. זכרו איפה, והתחילו את האימון.',
       startLabel: 'מתחילים את האימון',
       promptLapse: 'האימון רץ. עוד ילדים מגיעים…',
