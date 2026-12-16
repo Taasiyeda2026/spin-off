@@ -67,7 +67,7 @@ async function runMission(b, id) {
   const tapXY = (x, y) => touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
   const shot = async n => { if (OUT) await p.screenshot({ path: `${OUT}/${name}-${id}-${n}.png` }); };
   const tapAt = async (sel, fx, fy) => { await p.locator(sel).scrollIntoViewIfNeeded(); const bb = await p.locator(sel).boundingBox(); await tapXY(bb.x + bb.width * fx, bb.y + bb.height * fy); };
-  const toast = () => p.locator('.toast').last().innerText().catch(() => '');
+  const toast = () => p.locator('.toast').last().innerText({ timeout: 300 }).catch(() => '');
   // feedback may follow a short animation: wait up to 2s for the expected toast
   const expectToast = async (re, what) => {
     for (let t = 0; t < 10; t++) { if (re.test(await toast())) return ok(what); await p.waitForTimeout(200); }
@@ -156,7 +156,7 @@ function autoPlay(mission) {
   const steps = mission.stages.map(st => st.steps[0]);
   return async ({ p, tap, expectToast, next, shot, wait, fail }) => {
     async function demo(list, scope, tagName) {
-      for (const d of list || []) {
+      for (const d of list || []) { if (process.env.DBG) console.log('   ·', JSON.stringify(d));
         const sc = p.locator(scope);
         await sc.locator('.sim-view:not([data-busy])').first().waitFor({ timeout: 15000 });
         if (d.wait) await wait(d.wait);
