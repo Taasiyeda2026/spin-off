@@ -11,7 +11,8 @@ const MISSIONS = {
   'cool-comfort': () => import('../missions/he/cool-comfort.js'),
   'cool-food': () => import('../missions/he/cool-food.js'),
   'inspect-bridge': () => import('../missions/he/inspect-bridge.js'),
-  'inspect-pipe': () => import('../missions/he/inspect-pipe.js')
+  'inspect-pipe': () => import('../missions/he/inspect-pipe.js'),
+  'inspect-pole': () => import('../missions/he/inspect-pole.js')
 };
 
 const root = document.getElementById('app');
