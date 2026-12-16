@@ -1,0 +1,31 @@
+// Entry point of explore.html. Reads the mission id from the hash (#leak-water):
+// the site's language script rewrites the query string, but keeps the hash.
+import { h } from './dom.js';
+import { STRINGS } from './strings.js';
+import { runMission } from './mission.js';
+
+const MISSIONS = {
+  'leak-water': () => import('../missions/he/leak-water.js')
+};
+
+const root = document.getElementById('app');
+const lang = document.documentElement.lang === 'ar' && STRINGS.ar ? 'ar' : 'he';
+
+async function boot() {
+  const id = decodeURIComponent(location.hash.slice(1)).replace(/[^a-z0-9-]/g, '');
+  const load = MISSIONS[id];
+  if (!load) {
+    const t = STRINGS[lang];
+    root.replaceChildren(h('div', { class: 'not-found' }, h('p', {}, t.notFound), h('a', { class: 'btn btn-primary', href: 'challenges.html' }, t.toChallenges)));
+    return;
+  }
+  const mission = (await load()).default;
+  document.title = `${mission.title} · משימת חקר | SPIN-OFF`;
+  runMission(mission, { root, lang });
+}
+
+window.addEventListener('hashchange', () => location.reload());
+boot().catch(err => {
+  console.error(err);
+  root.replaceChildren(h('div', { class: 'not-found' }, h('p', {}, STRINGS[lang].notFound)));
+});

@@ -1,0 +1,117 @@
+// Compare two states of the same place (swipe), predict, then test dark areas with a touch probe.
+// Generic: the mission supplies the scene builder, the two states and the probe targets.
+import { h, svgFrom, relPoint, wait, pulse } from '../engine/dom.js';
+import { icon } from '../engine/icons.js';
+
+export function mount(el, cfg, api) {
+  let phase = 'swipe', sawLow = false, sawHigh = false, prediction = null;
+  const probed = new Set();
+
+  const sceneA = h('div', { class: 'cmp-scene cmp-a' }, svgFrom(cfg.scene(cfg.a.time, 'cmpA')));
+  const sceneB = h('div', { class: 'cmp-scene cmp-b' }, svgFrom(cfg.scene(cfg.b.time, 'cmpB')));
+  const marks = h('div', { class: 'cmp-marks' });
+  const handle = h('div', { class: 'cmp-handle', 'aria-hidden': 'true' }, h('span', {}, '⟷'));
+  const tagA = h('span', { class: 'cmp-tag cmp-tag-a' }, icon('clock'), cfg.a.label);
+  const tagB = h('span', { class: 'cmp-tag cmp-tag-b' }, icon('clock'), cfg.b.label);
+  const view = h('div', { class: 'cmp-view' }, sceneA, sceneB, marks, handle, tagA, tagB);
+  const range = h('input', { type: 'range', min: 0, max: 100, value: 50, dir: 'ltr', class: 'cmp-range', 'aria-label': 'מחוון השוואה בין התמונות' });
+  const ask = h('div', { class: 'cmp-ask', hidden: true });
+  const probeBar = h('div', { class: 'cmp-probebar', hidden: true }, h('span', { class: 'probe-chip' }, icon('hand'), 'בודק מגע'), h('span', { class: 'probe-count' }));
+  el.append(h('section', { class: 'cmp' }, h('h2', { class: 'step-title' }, cfg.title), view, range, ask, probeBar));
+
+  const set = v => {
+    view.style.setProperty('--v', v + '%');
+    if (v < 12) sawLow = true;
+    if (v > 88) sawHigh = true;
+    if (phase === 'swipe' && sawLow && sawHigh) toPredict();
+  };
+  range.addEventListener('input', () => set(+range.value));
+  // drag directly on the picture too
+  let dragging = false;
+  view.addEventListener('pointerdown', ev => { if (phase !== 'swipe') return; dragging = true; view.setPointerCapture(ev.pointerId); move(ev); });
+  view.addEventListener('pointermove', ev => { if (dragging) move(ev); });
+  view.addEventListener('pointerup', () => { dragging = false; });
+  function move(ev) { const p = relPoint(ev, view); range.value = Math.round(p.x * 100); set(+range.value); }
+  set(50);
+  api.prompt(cfg.swipePrompt);
+
+  function toPredict() {
+    phase = 'predict';
+    ask.hidden = false;
+    ask.replaceChildren(h('p', {}, cfg.predictQ), h('div', { class: 'row' }, ...cfg.predict.map((p, i) => h('button', { type: 'button', class: 'btn', onclick: () => predicted(i) }, p))));
+    api.prompt(cfg.predictQ);
+    api.resetHints();
+    pulse(ask, 'pop');
+  }
+
+  async function predicted(i) {
+    prediction = i;
+    api.play('tap');
+    ask.hidden = true;
+    phase = 'probe';
+    range.hidden = true;
+    for (let v = +range.value; v <= 100; v += 4) { set(v); await wait(12); }
+    set(100);
+    view.classList.add('probing');
+    probeBar.hidden = false;
+    updateProbe();
+    api.prompt(cfg.probePrompt);
+    api.resetHints();
+  }
+
+  view.addEventListener('click', ev => {
+    if (phase !== 'probe') return;
+    const p = relPoint(ev, view);
+    const tgt = cfg.targets.find(t => Math.hypot(t.x - p.x, (t.y - p.y) * 9 / 16) <= t.r);
+    const dot = h('span', { class: 'probe-ping', style: { left: p.x * 100 + '%', top: p.y * 100 + '%' } });
+    marks.append(dot); setTimeout(() => dot.remove(), 700);
+    if (!tgt) { api.toast('info', 'כאן השביל בהיר ויבש. בדקו את האזורים הכהים.', 2400); return; }
+    if (probed.has(tgt.id)) return;
+    probed.add(tgt.id);
+    const wet = tgt.kind === 'wet';
+    marks.append(h('span', { class: `probe-mark ${wet ? 'is-wet' : 'is-dry'}`, style: { left: tgt.x * 100 + '%', top: tgt.y * 100 + '%' } }, icon(wet ? 'drop' : 'sun'), h('b', {}, tgt.label)));
+    api.toast(wet ? 'good' : 'info', tgt.msg, 2600);
+    api.play(wet ? 'water' : 'find');
+    updateProbe();
+    if (probed.size === cfg.targets.length) finish();
+  });
+
+  function updateProbe() { probeBar.querySelector('.probe-count').textContent = `נבדקו ${probed.size} מתוך ${cfg.targets.length}`; }
+
+  async function finish() {
+    phase = 'reveal';
+    view.classList.remove('probing');
+    await wait(900);
+    view.classList.add('reveal');
+    // sweep between the two photos so the eye sees the stain stay the same
+    for (let k = 0; k < 2; k++) {
+      for (let v = 100; v >= 0; v -= 5) { set(v); await wait(14); }
+      for (let v = 0; v <= 100; v += 5) { set(v); await wait(14); }
+    }
+    const extra = prediction === 0 ? ' חשבתם שהכתם גדל? גם סהר חשב כך.' : '';
+    ask.hidden = false;
+    ask.className = 'cmp-ask insight';
+    ask.replaceChildren(icon('search'), h('p', {}, cfg.reveal + extra));
+    api.prompt(cfg.reveal);
+    api.remember(cfg.rememberKey, true);
+    api.play('good');
+    range.hidden = false;
+    phase = 'free';
+    api.ready();
+  }
+
+  return {
+    hint(level) {
+      if (phase === 'swipe') return { text: 'גררו את המחוון עד הסוף לשני הצדדים.', el: range };
+      if (phase === 'predict') return { text: 'אין תשובה לא נכונה — בחרו מה נראה לכם.' };
+      const left = cfg.targets.find(t => !probed.has(t.id));
+      if (!left) return null;
+      if (level === 2) {
+        const g = h('span', { class: 'spot-hint', style: { left: left.x * 100 + '%', top: left.y * 100 + '%' } });
+        marks.append(g); setTimeout(() => g.remove(), 4000);
+        return { text: cfg.hints[1], el: g };
+      }
+      return { text: cfg.hints[0] };
+    }
+  };
+}
