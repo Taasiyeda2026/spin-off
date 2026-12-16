@@ -153,7 +153,7 @@ export function runMission(mission, { root, lang }) {
     el.append(hand);
     // on a small screen the toast may cover a low control: bring it to the middle
     const r = el.getBoundingClientRect();
-    const safeBottom = innerHeight - (nextBtn.hidden ? 12 : 86);
+    const safeBottom = innerHeight - (matchMedia('(max-width: 640px)').matches ? 170 : nextBtn.hidden ? 12 : 86);
     if (r.bottom > safeBottom || r.top < hud.getBoundingClientRect().bottom) {
       const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });

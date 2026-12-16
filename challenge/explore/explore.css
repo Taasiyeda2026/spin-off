@@ -787,3 +787,19 @@ button.ft-chip:disabled { opacity: .85; }
   .rep-open, .rep-actions { grid-column: 1 / -1; margin-top: 0; }
   .rep-open { padding: 8px 12px; font-size: 1rem; }
 }
+
+/* Feedback positioning is instantaneous: animated repositioning can cross
+   controls. If the viewport has no free rectangle, feedback stays in flow. */
+.toast-region.feedback-positioned, .discovery.feedback-positioned {
+  position: fixed; inset: auto; transform: none; transition: none;
+}
+.toast-region.feedback-positioned { justify-content: center; }
+.toast-region.feedback-positioned .toast { animation: none; }
+.discovery.feedback-positioned { animation: none; }
+.toast-region.feedback-inline, .discovery.feedback-inline {
+  position: relative; inset: auto; transform: none; transition: none;
+  margin: 6px auto 10px; animation: none;
+}
+.toast-region.feedback-inline:empty { display: none; margin: 0; }
+.toast-region.feedback-inline .toast { animation: none; }
+.discovery.feedback-inline { max-width: 100%; }
