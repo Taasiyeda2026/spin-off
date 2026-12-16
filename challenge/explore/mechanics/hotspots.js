@@ -88,6 +88,7 @@ export function mount(el, cfg, api) {
   }
 
   api.prompt(cfg.prompt);
+  api.coach(pane, 'tap');
   updateCount();
 
   return {

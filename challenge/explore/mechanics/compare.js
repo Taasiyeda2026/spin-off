@@ -7,8 +7,12 @@ export function mount(el, cfg, api) {
   let phase = 'swipe', sawLow = false, sawHigh = false, prediction = null;
   const probed = new Set();
 
-  const sceneA = h('div', { class: 'cmp-scene cmp-a' }, svgFrom(cfg.scene(cfg.a.time, 'cmpA')));
-  const sceneB = h('div', { class: 'cmp-scene cmp-b' }, svgFrom(cfg.scene(cfg.b.time, 'cmpB')));
+  // each state is a photo (image + optional small version) or a scene drawn by the mission's art module
+  const picture = (st, uid) => st.image
+    ? h('img', { src: api.asset(st.image), srcset: st.imageSmall ? `${api.asset(st.imageSmall)} 640w, ${api.asset(st.image)} 1280w` : null, sizes: '(max-width: 700px) 100vw, 900px', alt: st.alt || '', draggable: 'false', width: 1280, height: 720 })
+    : svgFrom(cfg.scene(st.time, uid));
+  const sceneA = h('div', { class: 'cmp-scene cmp-a' }, picture(cfg.a, 'cmpA'));
+  const sceneB = h('div', { class: 'cmp-scene cmp-b' }, picture(cfg.b, 'cmpB'));
   const marks = h('div', { class: 'cmp-marks' });
   const handle = h('div', { class: 'cmp-handle', 'aria-hidden': 'true' }, h('span', {}, '⟷'));
   const tagA = h('span', { class: 'cmp-tag cmp-tag-a' }, icon('clock'), cfg.a.label);
@@ -34,6 +38,7 @@ export function mount(el, cfg, api) {
   function move(ev) { const p = relPoint(ev, view); range.value = Math.round(p.x * 100); set(+range.value); }
   set(50);
   api.prompt(cfg.swipePrompt);
+  api.coach(view, 'swipe');
 
   function toPredict() {
     phase = 'predict';
@@ -57,12 +62,14 @@ export function mount(el, cfg, api) {
     updateProbe();
     api.prompt(cfg.probePrompt);
     api.resetHints();
+    api.coach(view, 'tap');
   }
 
   view.addEventListener('click', ev => {
     if (phase !== 'probe') return;
     const p = relPoint(ev, view);
-    const tgt = cfg.targets.find(t => Math.hypot(t.x - p.x, (t.y - p.y) * 9 / 16) <= t.r);
+    const dist = t => Math.hypot(t.x - p.x, (t.y - p.y) * 9 / 16);
+    const tgt = cfg.targets.filter(t => dist(t) <= t.r).sort((a, b) => dist(a) - dist(b))[0];
     const dot = h('span', { class: 'probe-ping', style: { left: p.x * 100 + '%', top: p.y * 100 + '%' } });
     marks.append(dot); setTimeout(() => dot.remove(), 700);
     if (!tgt) { api.toast('info', 'כאן השביל בהיר ויבש. בדקו את האזורים הכהים.', 2400); return; }
@@ -94,6 +101,7 @@ export function mount(el, cfg, api) {
     ask.replaceChildren(icon('search'), h('p', {}, cfg.reveal + extra));
     api.prompt(cfg.reveal);
     api.remember(cfg.rememberKey, true);
+    if (cfg.discovery) api.discover(cfg.discovery);
     api.play('good');
     range.hidden = false;
     phase = 'free';

@@ -1,27 +1,36 @@
-// Stage 6 — the challenge revealed: a visual mission report built from what was discovered.
+// Stage 6: the challenge revealed. The problem in one plain sentence, then the discoveries the
+// player collected along the way (from memory only), then an open question for the team.
 // Nothing is saved or sent. Replay, back to the article, or other topics.
 import { h, wait } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
 
 export function mount(el, cfg, api) {
-  const cards = cfg.cards.map(c => h('li', { class: 'rep-card pending' }, h('span', { class: 'rep-ico' }, icon(c.icon)), h('div', {}, h('small', {}, c.label), h('p', {}, c.text))));
+  const got = api.state.discoveries || [];
+  const cards = got.map(d => h('li', { class: 'rep-card pending' }, h('span', { class: 'rep-ico' }, icon(d.icon)), h('p', {}, d.text)));
+  const problem = h('div', { class: 'rep-problem pending' },
+    h('small', {}, cfg.problemLabel),
+    h('p', {}, cfg.problem),
+    h('div', { class: 'rep-who' }, ...cfg.facts.map(f => h('span', {}, icon(f.icon), h('b', {}, f.label), f.text))));
   const open = h('p', { class: 'rep-open pending' }, icon('question'), cfg.open);
   const actions = h('div', { class: 'rep-actions pending' },
     h('button', { type: 'button', class: 'btn btn-primary', onclick: () => api.restart() }, icon('replay'), cfg.replay),
     h('a', { class: 'btn', href: api.mission.article }, icon('article'), cfg.back),
     h('a', { class: 'btn', href: api.mission.domainHub }, icon('grid'), cfg.more));
   el.append(h('section', { class: 'report' },
-    h('div', { class: 'rep-badge', 'aria-hidden': 'true' }, h('span', {}, icon('check'))),
-    h('h2', { class: 'rep-title' }, cfg.title), h('p', { class: 'rep-lead' }, cfg.lead),
+    h('div', { class: 'rep-badge', 'aria-hidden': 'true' }, h('span', {}, icon('case'))),
+    h('h2', { class: 'rep-title' }, cfg.title),
+    problem,
+    cards.length ? h('h3', { class: 'rep-sub' }, cfg.collected(cards.length)) : null,
     h('ol', { class: 'rep-grid' }, ...cards), open, actions));
-  api.prompt(cfg.done || cfg.lead);
+  api.prompt(cfg.done);
   api.play('stage');
 
   let alive = true;
   (async () => {
-    for (const c of cards) { await wait(260); if (!alive) return; c.classList.remove('pending'); }
+    await wait(400); problem.classList.remove('pending');
+    for (const c of cards) { await wait(240); if (!alive) return; c.classList.remove('pending'); }
     await wait(300); open.classList.remove('pending');
     await wait(200); actions.classList.remove('pending');
   })();
-  return { hint: () => ({ text: 'אפשר לשחק שוב, לחזור לכתבה או לבחור נושא אחר.' }), destroy() { alive = false; } };
+  return { hint: () => ({ text: 'נסו להסביר לחבר במשפט אחד: מה אבי צריך לדעת?' }), destroy() { alive = false; } };
 }

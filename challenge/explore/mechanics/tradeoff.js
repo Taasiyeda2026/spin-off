@@ -10,6 +10,7 @@ export function mount(el, cfg, api) {
   const btns = cfg.options.map(o => h('button', { type: 'button', class: 'btn trade-btn', 'data-id': o.id, onclick: () => run(o) }, o.label));
   el.append(h('section', { class: 'trade' }, h('h2', { class: 'step-title' }, cfg.title), scene, h('div', { class: 'row trade-row' }, ...btns), out));
   api.prompt(cfg.prompt);
+  api.coach(btns[0], 'tap');
 
   async function run(o) {
     if (busy) return;
@@ -30,6 +31,7 @@ export function mount(el, cfg, api) {
       out.append(h('div', { class: 'insight' }, icon('scale'), h('p', {}, cfg.conclusion)));
       api.prompt(cfg.conclusion);
       api.remember(cfg.rememberKey, true);
+      if (cfg.discovery) api.discover(cfg.discovery);
       api.play('good');
       api.ready();
     }

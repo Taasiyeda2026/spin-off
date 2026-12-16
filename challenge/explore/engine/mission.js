@@ -4,6 +4,7 @@ import { h, wait, pulse } from './dom.js';
 import { STRINGS } from './strings.js';
 import { createToaster, play, setSound, isSoundOn } from './feedback.js';
 import { MECHANICS } from './registry.js';
+import { icon as iconFrom } from './icons.js';
 
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -18,10 +19,10 @@ export function runMission(mission, { root, lang }) {
   let state, current = null, hintLevel = 0, busy = false;
 
   // ---------- frame ----------
-  const backLink = h('a', { class: 'hud-btn hud-back', href: mission.article }, icon('back'), h('span', {}, t.backToArticle));
+  const backLink = h('a', { class: 'hud-btn hud-back', href: mission.article, 'aria-label': t.backToArticle }, icon('back'), h('span', {}, t.backToArticle));
   const dots = t.stages.map((name, i) => h('li', { class: 'dot', 'data-i': i }, h('span', { class: 'dot-n' }, i + 1), h('span', { class: 'dot-label' }, name)));
   const progress = h('ol', { class: 'hud-progress', 'aria-label': t.progress }, dots);
-  const hintBtn = h('button', { class: 'hud-btn hud-hint', type: 'button', onclick: () => giveHint() }, icon('hint'), h('span', {}, t.hint), h('span', { class: 'hint-pips', 'aria-hidden': 'true' }, h('i'), h('i')));
+  const hintBtn = h('button', { class: 'hud-btn hud-hint', type: 'button', 'aria-label': t.hint, onclick: () => giveHint() }, icon('hint'), h('span', {}, t.hint), h('span', { class: 'hint-pips', 'aria-hidden': 'true' }, h('i'), h('i')));
   const soundBtn = h('button', { class: 'hud-btn hud-icon', type: 'button', 'aria-pressed': 'true', 'aria-label': t.soundOn, onclick: () => {
     setSound(!isSoundOn());
     soundBtn.setAttribute('aria-pressed', String(isSoundOn()));
@@ -29,12 +30,15 @@ export function runMission(mission, { root, lang }) {
     soundBtn.classList.toggle('is-off', !isSoundOn());
   } }, icon('sound'));
   const restartBtn = h('button', { class: 'hud-btn hud-icon', type: 'button', 'aria-label': t.restart, title: t.restart, onclick: () => askRestart() }, icon('restart'));
+  const caseCount = h('span', { class: 'case-n' }, '0');
+  const caseBtn = h('div', { class: 'hud-case', role: 'status', 'aria-label': t.caseFile }, iconFrom('case'), caseCount);
   const title = h('div', { class: 'hud-title' }, h('span', { class: 'hud-domain' }, mission.domainName), h('strong', {}, mission.title));
-  const hud = h('header', { class: 'hud' }, h('div', { class: 'hud-row' }, backLink, title, h('div', { class: 'hud-tools' }, hintBtn, soundBtn, restartBtn)), progress);
+  const hud = h('header', { class: 'hud' }, h('div', { class: 'hud-row' }, backLink, title, h('div', { class: 'hud-tools' }, caseBtn, hintBtn, soundBtn, restartBtn)), progress);
 
   const promptText = h('p', { class: 'prompt-text', id: 'prompt-text' });
   const promptStage = h('span', { class: 'prompt-stage' });
-  const prompt = h('div', { class: 'prompt', 'aria-live': 'polite' }, promptStage, promptText);
+  const goalText = h('p', { class: 'prompt-goal', hidden: true });
+  const prompt = h('div', { class: 'prompt', 'aria-live': 'polite' }, promptStage, h('div', { class: 'prompt-body' }, promptText, goalText));
   const stageEl = h('main', { class: 'stage', id: 'stage', 'aria-describedby': 'prompt-text' });
   const nextBtn = h('button', { class: 'next-btn', type: 'button', hidden: true, onclick: () => advance() }, h('span', {}, t.next), icon('back'));
   const dock = h('div', { class: 'dock' }, nextBtn);
@@ -53,7 +57,8 @@ export function runMission(mission, { root, lang }) {
   mission.stages.forEach((st, si) => st.steps.forEach((step, k) => steps.push({ ...step, stage: si, first: k === 0 })));
 
   function restart() {
-    state = { index: -1, found: {}, done: new Set() };
+    state = { index: -1, found: {}, done: new Set(), discoveries: [] };
+    caseCount.textContent = '0';
     advance(true);
   }
 
@@ -116,9 +121,41 @@ export function runMission(mission, { root, lang }) {
       highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } },
       remember: (k, v) => { state.found[k] = v; },
       restart: () => restart(),
-      asset: p => new URL(`../${p}`, import.meta.url).href
+      asset: p => new URL(`../${p}`, import.meta.url).href,
+      coach: (el, kind = 'tap') => coach(host, el, kind),
+      discover: d => discover(d)
     };
+    const goal = step.config?.goal;
+    goalText.hidden = !goal;
+    goalText.replaceChildren(...(goal ? [h('b', {}, t.why), ' ', goal] : []));
     current = mech.mount(host, step.config || {}, api);
+  }
+
+  // a ghost hand shows the gesture once; it disappears at the first touch
+  function coach(host, el, kind) {
+    if (!el) return;
+    const hand = h('span', { class: `coach coach-${kind}`, 'aria-hidden': 'true' }, h('span', { class: 'coach-ring' }), iconFrom('hand'));
+    el.classList.add('has-coach');
+    el.append(hand);
+    const off = () => { hand.remove(); el.classList.remove('has-coach'); host.removeEventListener('pointerdown', off, true); host.removeEventListener('keydown', off, true); };
+    host.addEventListener('pointerdown', off, true);
+    host.addEventListener('keydown', off, true);
+  }
+
+  // a discovery flies into the investigation file in the HUD
+  function discover(d) {
+    if (state.discoveries.some(x => x.id === d.id)) return;
+    state.discoveries.push(d);
+    const card = h('div', { class: 'discovery', role: 'status' },
+      h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)));
+    root.append(card);
+    play('find');
+    setTimeout(() => {
+      const to = caseBtn.getBoundingClientRect(), from = card.getBoundingClientRect();
+      const anim = card.animate?.([{ transform: 'none', opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top - from.top}px) scale(.12)`, opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
+      const done = () => { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); };
+      if (anim) anim.onfinish = done; else done();
+    }, 2600);
   }
 
   function renderPips() {
@@ -143,3 +180,4 @@ export function runMission(mission, { root, lang }) {
 
   restart();
 }
+

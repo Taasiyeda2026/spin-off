@@ -8,13 +8,14 @@ export function mount(el, cfg, api) {
   const M = cfg.model;
   let phase = 'center', running = false, alive = true;
   const matches = [];
+  const need = cfg.need || 2;
   const tried = new Set();
 
   const svg = svgFrom(cfg.scene('soil'));
   const wetL = svg.querySelector('.wet-layer'), waterL = svg.querySelector('.water-layer'), marksL = svg.querySelector('.marks-layer');
   const stage = h('div', { class: 'soil-view' }, svg);
   const tools = h('div', { class: 'soil-tools', hidden: true },
-    ...cfg.surface.map(src => h('button', { type: 'button', class: 'tool-btn', 'data-id': src.id, onclick: () => surfaceRun(src) }, icon(src.icon), h('span', {}, src.label))));
+    ...(cfg.surface || []).map(src => h('button', { type: 'button', class: 'tool-btn', 'data-id': src.id, onclick: () => surfaceRun(src) }, icon(src.icon), h('span', {}, src.label))));
   const status = h('div', { class: 'soil-status' });
   const log = h('ol', { class: 'soil-log', 'aria-label': 'ניסיונות' });
   el.append(h('section', { class: 'soil-lab' }, h('h2', { class: 'step-title' }, cfg.title), stage, tools, h('div', { class: 'soil-foot' }, status, log)));
@@ -23,9 +24,10 @@ export function mount(el, cfg, api) {
   const clayY = x => M.surface(x) + M.clayDepth;
   api.prompt(cfg.prompt1);
   setStatus('leak');
+  api.coach(stage, 'tap');
 
   function setStatus(kind) {
-    const txt = phase === 'center' ? 'מצב: ניסוי של סהר' : phase === 'find' ? `נמצאו ${Math.min(matches.length, 2)} מתוך 2 מקומות` : `נוסו ${tried.size} מתוך 2 דרכים`;
+    const txt = phase === 'center' ? 'הניסוי של סהר' : phase === 'find' ? `נמצאו ${Math.min(matches.length, need)} מתוך ${need}` : `נוסו ${tried.size} מתוך 2 דרכים`;
     status.replaceChildren(icon(kind === 'leak' ? 'drop' : 'cloud'), h('span', {}, txt));
   }
 
@@ -149,16 +151,23 @@ export function mount(el, cfg, api) {
         const distinct = matches.every(m => Math.abs(m - x) >= 110);
         if (distinct) matches.push(x);
         mark.classList.add('is-good');
-        if (matches.length >= 2) {
-          api.toast('good', cfg.twoFound, 6500);
+        if (matches.length >= need) {
           api.remember(cfg.rememberKey, true);
           setStatus('leak');
-          await wait(2400);
-          phase = 'surface';
-          tools.hidden = false;
-          api.prompt(cfg.prompt3);
-          api.resetHints();
-          setStatus('surface');
+          if (cfg.surface) {
+            api.toast('good', cfg.twoFound, 6500);
+            await wait(2400);
+            phase = 'surface';
+            tools.hidden = false;
+            api.prompt(cfg.prompt3);
+            api.resetHints();
+            setStatus('surface');
+          } else {
+            phase = 'end';
+            api.toast('good', cfg.match, 4200);
+            await wait(1600);
+            finishInsight();
+          }
         } else {
           api.toast('good', matches.length === 1 && distinct ? cfg.match + ' נסו למצוא מקום נוסף, רחוק מהראשון.' : cfg.matchAgain, 4200);
           setStatus('leak');
@@ -216,11 +225,16 @@ export function mount(el, cfg, api) {
     if (tried.size >= 2 && phase === 'surface') {
       phase = 'end';
       await wait(1200);
-      el.querySelector('.soil-lab').append(h('div', { class: 'insight' }, icon('search'), h('div', {}, h('p', {}, cfg.conclusion), h('p', { class: 'safety' }, icon('hand'), cfg.safety))));
-      api.prompt(cfg.conclusion);
-      api.play('good');
-      api.ready();
+      finishInsight();
     }
+  }
+
+  function finishInsight() {
+    el.querySelector('.soil-lab').append(h('div', { class: 'insight' }, icon('search'), h('div', {}, h('p', {}, cfg.conclusion), cfg.safety ? h('p', { class: 'safety' }, icon('hand'), cfg.safety) : null)));
+    api.prompt(cfg.conclusion);
+    api.play('good');
+    if (cfg.discovery) api.discover(cfg.discovery);
+    api.ready();
   }
 
   function addLog(ok, what) {
