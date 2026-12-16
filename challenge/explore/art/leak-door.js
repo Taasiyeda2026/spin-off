@@ -3,40 +3,62 @@ import * as k from './kit.js';
 
 const FONT = k.FONT;
 
-/** Act 1: the entrance, side view. Sliding glass door, a motion sensor and its zone, a display stand. */
+const A = n => k.asset('leak-door', n);
+const PANEL = 469 / 1377;
+// The doorway of the painted entrance, in each scene's box: the door is four painted frames over live glass:
+// two fixed side lights and two sliding panels that meet in the middle and slide behind them.
+function doorway(id, D, o = {}) {
+  const h = D.y1 - D.y0, w = h * PANEL, mid = (D.x0 + D.x1) / 2;
+  const pane = (x, cls = '') => `<g class="${cls}"><rect x="${x + w * .04}" y="${D.y0 + h * .015}" width="${w * .92}" height="${h * .97}" fill="url(#${id('gl')})"/>${k.img(A('sliding-door-panel'), x, D.y0, w, h)}</g>`;
+  return `<defs><linearGradient id="${id('gl')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f4fa" stop-opacity=".26"/><stop offset=".45" stop-color="#cfe6f0" stop-opacity=".1"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".2"/><stop offset="1" stop-color="#bcd8e6" stop-opacity=".14"/></linearGradient></defs>
+${pane(D.x0)}${pane(D.x1 - w)}
+<g class="${o.l || 'panel-l'} tr">${pane(mid - w)}</g><g class="${o.r || 'panel-r'} tr">${pane(mid)}</g>`;
+}
+const slideBy = D => (D.x1 - D.x0) / 2 - (D.y1 - D.y0) * PANEL;   // how far a sliding panel travels to open
+const D1 = { x0: 240, x1: 756, y0: 48, y1: 457 };                // the doorway in act 1 (1000×500)
+const sensor = (cx, y, w) => `<g class="sensor">${k.img(A('door-motion-sensor'), cx - w / 2, y, w, w * 418 / 1024)}<circle class="led tr" cx="${cx + w * .32}" cy="${y + w * .2}" r="${w * .045}" fill="#5ee3a1"/></g>`;
+const shadowAt = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .18}" fill="#3a2a1a" opacity=".28"/>`;
+const standArt = h => `${shadowAt(0, -2, h * .3)}${k.img(A('library-display-stand'), -h * .257, -h, h * .514, h)}<g class="flaps"><path d="M${h * .24} ${-h * .9} q30 10 40 -4 M${h * .24} ${-h * .72} q34 8 44 -6" stroke="#e2503c" stroke-width="6" fill="none"/></g>`;
+
+/** Act 1: the library entrance. A sliding glass door, the motion sensor above it and its zone, a display stand. */
 export function doorScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 500', 'כניסה לספרייה: דלת זכוכית אוטומטית, חיישן מעליה, ותצוגת ספרים', `${k.defs(id)}
-<rect width="1000" height="500" fill="#e9e2d4"/>
-<rect x="0" y="0" width="1000" height="60" fill="#cfc4ae"/>
-<rect y="420" width="1000" height="80" fill="#b9ad96"/><path d="M0 420 H1000" stroke="#9a8e78" stroke-width="3"/>
-<g opacity=".6">${[60, 160, 760, 860].map(x => `<rect x="${x}" y="120" width="80" height="220" rx="6" fill="#8a6a4a"/>${[0, 1, 2, 3].map(r => `<rect x="${x + 6}" y="${132 + r * 52}" width="68" height="40" fill="${['#c0392b', '#2f83ff', '#3aa57a', '#f0a03c'][(r + x) % 4]}" opacity=".8"/>`).join('')}`).join('')}</g>
-<g class="zone tr"><path d="M500 92 L360 420 H640Z" fill="#4beeff" opacity=".12"/><path d="M500 92 L360 420 M500 92 L640 420" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/></g>
-<rect x="390" y="90" width="220" height="330" fill="#8a949c"/>
-<g class="panel-l tr"><rect x="398" y="98" width="102" height="322" fill="url(#${id('glass')})" stroke="#6d7880" stroke-width="4"/></g>
-<g class="panel-r tr"><rect x="500" y="98" width="102" height="322" fill="url(#${id('glass')})" stroke="#6d7880" stroke-width="4"/></g>
-<rect x="470" y="70" width="60" height="22" rx="6" fill="#2a3138"/><circle class="led tr" cx="500" cy="81" r="6" fill="#5ee3a1"/>
-<g class="stand tr"><rect x="-40" y="-120" width="80" height="120" rx="6" fill="#6a3fa0"/>${[0, 1, 2].map(r => `<rect x="-32" y="${-110 + r * 36}" width="64" height="26" fill="#f2c94c" opacity=".9"/>`).join('')}<g class="flaps"><path d="M40 -110 q30 10 40 -4 M40 -80 q34 8 44 -6" stroke="#e2503c" stroke-width="6" fill="none"/></g></g>
+${k.img(A('library-entrance-background'), 0, -31.5, 1000, 563)}
+<g class="who-far"></g>
+${k.put('leak-door/librarian', 676, 400, 150)}
+<g class="zone tr"><path d="M500 46 L330 492 H670Z" fill="#4beeff" opacity=".1"/><path d="M500 46 L330 492 M500 46 L670 492" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/></g>
+${doorway(id, D1)}
+${sensor(500, 14, 84)}
+<g class="stand tr">${standArt(230)}</g>
 <g class="wind tr" opacity="0" stroke="#7fb5d6" stroke-width="6" stroke-linecap="round" fill="none"><path d="M60 250 H260 q30 0 30 -24"/><path d="M40 300 H230"/><path d="M80 350 H250 q24 0 24 20"/></g>
 <g class="who tr" opacity="0"><g class="who-in"></g></g>
 <g transform="translate(860 40)"><rect x="-110" y="-24" width="220" height="56" rx="12" fill="#0b1a33"/><text class="timer" y="14" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="${FONT}">סגורה</text></g>`, 'door');
 }
+// who comes in: drawn with their feet at 0,0 and about life size at the threshold
 const WHO = {
-  fast: () => k.kid(0, 0, .8, { shirt: '#2f83ff', arm: 'down' }),
-  slow: () => `${k.adult(0, 0, .72, { shirt: '#8a5a3a', hair: '#c9c9c9' })}<rect x="22" y="-90" width="34" height="44" rx="6" fill="#e9e2d4" stroke="#8a7a5a" stroke-width="3"/>`,
-  group: () => `${k.kid(-50, 0, .65, { shirt: '#e2503c' })}${k.kid(0, 0, .7, { shirt: '#3aa57a' })}${k.kid(50, 0, .62, { shirt: '#f08a3c' })}`
+  fast: () => `${shadowAt(0, 0, 30)}${k.put('shared/boy-01', 0, 2, 250)}`,
+  slow: () => `${shadowAt(0, 0, 70)}${k.put('leak-door/library-visitor-wheelchair', 0, 4, 236)}`,
+  group: () => [[-70, 'shared/girl-01', 236], [0, 'shared/boy-02', 246], [66, 'shared/girl-03', 240]].map(([x, key, hh]) => `${shadowAt(x, 0, 26)}${k.put(key, x, 2, hh)}`).join('')
 };
+// three moments of walking in: in front of the door, in the doorway, inside the library
+const STEPS = [{ x: 470, y: 496, s: 1.08 }, { x: 498, y: 458, s: .9 }, { x: 540, y: 392, s: .58 }];
 export function doorUpdate(svg, s) {
-  const open = s.open;
-  svg.querySelector('.panel-l').style.transform = open ? 'translateX(-92px)' : '';
-  svg.querySelector('.panel-r').style.transform = open ? 'translateX(92px)' : '';
+  const open = s.open, d = slideBy(D1);
+  svg.querySelector('.panel-l').style.transform = open ? `translateX(${-d}px)` : '';
+  svg.querySelector('.panel-r').style.transform = open ? `translateX(${d}px)` : '';
   svg.querySelector('.led').style.fill = open ? '#ffd36b' : '#5ee3a1';
   const w = svg.querySelector('.who');
   if (s.who && w.dataset.k !== s.who) { w.dataset.k = s.who; w.querySelector('.who-in').innerHTML = WHO[s.who](); }
+  // once past the door the visitor is behind it
+  const far = svg.querySelector('.who-far');
+  if (s.walk === 2 && w.parentNode !== far) far.append(w);
+  if (s.walk !== 2 && w.parentNode === far) svg.querySelector('.stand').after(w);
   w.style.opacity = s.who ? 1 : 0;
   w.style.transition = `transform ${s.who === 'slow' ? 3 : 1.6}s linear, opacity .3s`;
-  w.style.transform = `translate(${[160, 500, 860][s.walk]}px, 420px)`;
-  svg.querySelector('.stand').style.transform = `translate(${s.windy ? 420 : 250}px, 420px)`;
+  const p = STEPS[s.walk] || STEPS[0];
+  w.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.s})`;
+  svg.querySelector('.stand').style.transform = `translate(${s.windy ? 360 : 150}px, 486px)`;
   svg.querySelector('.stand').style.transition = 'transform 1.2s ease';
   svg.querySelector('.wind').style.opacity = s.windy ? 1 : 0;
   svg.querySelector('.timer').textContent = open ? (s.secs ? `פתוחה ${s.secs} שנ׳` : 'נפתחת…') : s.last ? `הייתה פתוחה ${s.last} שנ׳` : 'סגורה';
@@ -70,23 +92,26 @@ export function logUpdate(svg, s) {
 }
 
 /** What matters: shorten the open time, or keep it. */
+const D2 = { x0: 240, x1: 756, y0: 40, y1: 449 };   // the doorway in the 1000×420 box
 export function entryScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'הכניסה לספרייה ומבקרים', `${k.defs(id)}
-<rect width="1000" height="420" fill="#e9e2d4"/><rect y="350" width="1000" height="70" fill="#b9ad96"/>
-<rect x="400" y="60" width="200" height="290" fill="#8a949c"/>
-<g class="pl tr"><rect x="406" y="66" width="94" height="284" fill="url(#${id('glass')})" stroke="#6d7880" stroke-width="4"/></g><g class="pr tr"><rect x="500" y="66" width="94" height="284" fill="url(#${id('glass')})" stroke="#6d7880" stroke-width="4"/></g>
-<g class="hot tr" opacity="0" stroke="#ff9a5a" stroke-width="6" fill="none" stroke-linecap="round"><path d="M480 300 q10 -14 0 -28 t0 -28"/><path d="M520 300 q10 -14 0 -28 t0 -28"/>${k.tag(500, 40, 'אוויר חם נכנס', { w: 200, bg: '#c2512e' })}</g>
-<g class="slow tr">${k.adult(300, 360, .72, { shirt: '#8a5a3a', hair: '#c9c9c9' })}</g>
-<g class="warn tr" opacity="0">${k.tag(300, 120, 'רגע, עוד לא עברתי!', { w: 250, bg: '#c2512e' })}</g>`, 'entry');
+${k.img(A('library-entrance-background'), 0, -40, 1000, 563)}
+${k.put('leak-door/librarian', 660, 382, 150)}
+${doorway(id, D2, { l: 'pl', r: 'pr' })}
+${sensor(500, 6, 84)}
+<g transform="translate(110 418)">${standArt(200)}</g>
+<g class="hot tr" opacity="0"><g stroke="#ff9a5a" stroke-width="6" fill="none" stroke-linecap="round"><path d="M480 300 q10 -14 0 -28 t0 -28"/><path d="M520 300 q10 -14 0 -28 t0 -28"/></g>${k.tag(500, 70, 'אוויר חם נכנס', { w: 200, bg: '#c2512e' })}</g>
+<g class="slow tr">${shadowAt(320, 416, 70)}${k.put('leak-door/library-visitor-wheelchair', 320, 420, 230)}</g>
+<g class="warn tr" opacity="0">${k.tag(320, 150, 'רגע, עוד לא עברתי!', { w: 250, bg: '#c2512e' })}</g>`, 'entry');
 }
 export function entryUpdate(svg, e) {
-  const open = e === 'keep';
-  svg.querySelector('.pl').style.transform = open || e === '' ? 'translateX(-88px)' : '';
-  svg.querySelector('.pr').style.transform = open || e === '' ? 'translateX(88px)' : '';
+  const open = e === 'keep', d = slideBy(D2);
+  svg.querySelector('.pl').style.transform = open || e === '' ? `translateX(${-d}px)` : '';
+  svg.querySelector('.pr').style.transform = open || e === '' ? `translateX(${d}px)` : '';
   svg.querySelector('.hot').style.opacity = open ? 1 : 0;
   svg.querySelector('.warn').style.opacity = e === 'short' ? 1 : 0;
-  svg.querySelector('.slow').style.transform = open ? 'translateX(300px)' : '';
+  svg.querySelector('.slow').style.transform = open ? 'translate(178px, -14px) scale(.94)' : '';
 }
 
 /** Space console: Voyager 1's data, far beyond the planets. One stream of numbers makes no sense. */
@@ -94,7 +119,7 @@ export function voyagerScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'החללית וויאג׳ר 1, רחוק מאוד מכדור הארץ, ומסכי הנתונים', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 41)}
-<g transform="translate(200 210)"><g class="vg float"><circle r="70" fill="#e9eef1" opacity=".1"/><path d="M-60 -10 Q0 -60 60 -10Z" fill="#f2f4f6" stroke="#aab4bb" stroke-width="3"/><rect x="-20" y="-10" width="40" height="44" fill="url(#${id('foil')})"/><path d="M0 34 L-80 110 M0 34 L90 90 M20 0 L140 -40" stroke="#c9d0d6" stroke-width="4"/><circle cx="-80" cy="110" r="8" fill="#8a949c"/></g></g>
+<g transform="translate(220 200)"><g class="vg float">${k.img(A('voyager-1'), -170, -167, 340, 333)}</g></g>
 <path class="beam" d="M260 190 L980 120" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 12" opacity=".6"/>
 <g transform="translate(560 40)">
   <rect width="420" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
