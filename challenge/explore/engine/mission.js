@@ -52,6 +52,20 @@ export function runMission(mission, { root, lang }) {
   root.replaceChildren(hud, prompt, stageEl, dock, warp, dialog);
   const toast = createToaster(root);
 
+  // Keep responsive scenes within the actual remaining viewport; no scroll lock.
+  function fitViewport() {
+    const top = stageEl.getBoundingClientRect().top + window.scrollY;
+    const reserve = nextBtn.hidden ? 12 : 86;
+    root.style.setProperty('--stage-room', Math.max(160, window.innerHeight - top - reserve) + 'px');
+  }
+  const layoutObserver = new ResizeObserver(fitViewport);
+  layoutObserver.observe(hud);
+  layoutObserver.observe(prompt);
+  layoutObserver.observe(nextBtn);
+  window.addEventListener('resize', fitViewport, { passive: true });
+  fitViewport();
+
+
   // ---------- flow ----------
   const steps = [];
   mission.stages.forEach((st, si) => st.steps.forEach((step, k) => steps.push({ ...step, stage: si, first: k === 0 })));
@@ -139,7 +153,8 @@ export function runMission(mission, { root, lang }) {
     el.append(hand);
     // on a small screen the toast may cover a low control: bring it to the middle
     const r = el.getBoundingClientRect();
-    if (r.bottom > innerHeight - 170 || r.top < 60) {
+    const safeBottom = innerHeight - (nextBtn.hidden ? 12 : 86);
+    if (r.bottom > safeBottom || r.top < hud.getBoundingClientRect().bottom) {
       const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
     }
