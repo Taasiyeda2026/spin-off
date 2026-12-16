@@ -674,3 +674,7 @@ button.ft-chip:disabled { opacity: .85; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .scanline { display: none; }
 }
+
+/* clipped scenes must not become scroll containers: a coach hand near the edge would scroll the scene
+   inside its frame, and the target would slip out from under the finger once the hand is gone */
+.sim-view, .brief-screen, .cmp-view, .soil-view, .trade-view, .tx-view, .hall-stage, .row-stage, .cargo-stage, .rest-stage, .ft-trail, .orbit-map { overflow: clip; }

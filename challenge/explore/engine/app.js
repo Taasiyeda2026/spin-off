@@ -12,7 +12,9 @@ const MISSIONS = {
   'cool-food': () => import('../missions/he/cool-food.js'),
   'inspect-bridge': () => import('../missions/he/inspect-bridge.js'),
   'inspect-pipe': () => import('../missions/he/inspect-pipe.js'),
-  'inspect-pole': () => import('../missions/he/inspect-pole.js')
+  'inspect-pole': () => import('../missions/he/inspect-pole.js'),
+  'leak-door': () => import('../missions/he/leak-door.js'),
+  'leak-light': () => import('../missions/he/leak-light.js')
 };
 
 const root = document.getElementById('app');
