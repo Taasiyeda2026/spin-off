@@ -4,26 +4,38 @@ import * as k from './kit.js';
 const FONT = k.FONT;
 const NOA = [-150, -50, 50];  // where Noa stands on the stage, three moments of the scene
 
-function stage(cls, s) {
-  return `<g class="${cls}"><rect x="-200" y="-120" width="400" height="230" fill="#2a1a3a"/><path d="M-200 -120 H200 V-96 Q0 -70 -200 -96Z" fill="#a8323c"/><rect x="-200" y="80" width="400" height="30" fill="#7a5638"/>
-<path d="M-60 -120 L-140 80 H140 L60 -120Z" fill="#fff6c4" opacity=".14"/>
-<g class="noa tr">${k.kid(0, 82, s, { shirt: '#f2c94c', hair: '#5a3a1e' })}</g>${k.kid(150, 82, s * .95, { shirt: '#3aa57a' })}</g>`;
+const A = n => k.asset('message-broadcast', n);
+// The stage, in local units (-200..200, -120..110). The same layer is shown in the hall and inside every TV,
+// so what the TV shows stays live. Noa is the painted performer; the floor line is y 84.
+function stage(cls) {
+  return `<g class="${cls}">${k.img(A('school-stage-background'), -200, -120, 400, 230, { fit: 'slice' })}
+<ellipse cx="150" cy="86" rx="22" ry="5" fill="#000" opacity=".35"/>${k.put('shared/boy-02', 150, 88, 118)}
+<g class="noa tr"><ellipse cy="86" rx="24" ry="5" fill="#000" opacity=".4"/>${k.put('message-broadcast/stage-performer', 0, 88, 128)}</g></g>`;
 }
+// The painted TV frame; its screen is x 2.0%-98.0%, y 3.1%-87.0% of the image. Origin = screen centre.
+const TVR = { sx: .0197, sw: .9606, sy: .031, sh: .8394 };
+function tv(W, inner, extra = '') {
+  const H = W / k.R['message-broadcast/television-frame'], sw = W * TVR.sw, sh = H * TVR.sh, top = -(H * TVR.sy + sh / 2);
+  return `<rect x="${-sw / 2}" y="${-sh / 2}" width="${sw}" height="${sh}" fill="#000"/>
+<svg x="${-sw / 2}" y="${-sh / 2}" width="${sw}" height="${sh}" viewBox="-200 -120 400 230" preserveAspectRatio="xMidYMid slice">${inner}</svg>
+${extra}${k.img(A('television-frame'), -W / 2, top, W, H)}`;
+}
+const tvBase = W => { const H = W / k.R['message-broadcast/television-frame']; return H - (H * TVR.sy + H * TVR.sh / 2); };  // from screen centre down to the foot of the stand
 
 /** Act 1: the hall (left) and grandma's living room (right), side by side. */
 export function splitScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 520', 'מימין: הסלון של סבא וסבתא והטלוויזיה. משמאל: האולם והבמה', `${k.defs(id)}
-<rect width="1000" height="520" fill="#1a1426"/>
-<g transform="translate(260 230)">${stage('hall', .62)}<g transform="translate(-170 190)"><rect x="-40" y="-40" width="80" height="50" rx="6" fill="#0b1a33" stroke="#4beeff" stroke-width="3"/><text class="mon" y="-6" text-anchor="middle" font-size="26" font-weight="900" fill="#5ee3a1" font-family="${FONT}">✓</text><text y="34" text-anchor="middle" font-size="16" fill="#cfe0f0" font-family="${FONT}">עמדת השידור</text></g>${k.tag(0, -160, 'באולם', { w: 120, bg: '#5a3b8a' })}</g>
-<rect x="510" y="0" width="490" height="520" fill="#efe1c8"/><rect x="510" y="400" width="490" height="120" fill="#b88a5a"/>
-<g transform="translate(755 210)"><rect x="-190" y="-130" width="380" height="250" rx="12" fill="#14161a"/><rect x="-176" y="-116" width="352" height="210" fill="#000"/>
-<svg x="-176" y="-116" width="352" height="210" viewBox="-200 -120 400 230" preserveAspectRatio="xMidYMid slice"><g class="tvpic">${stage('home', .62)}</g></svg>
-<g class="frozen tr" opacity="0"><circle cx="0" cy="-12" r="34" fill="#000" opacity=".55"/><circle cx="0" cy="-12" r="24" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="110 40" class="spin"/></g>
-<rect x="-30" y="120" width="60" height="30" fill="#14161a"/>${k.tag(0, -165, 'אצל סבא וסבתא', { w: 200, bg: '#c2512e' })}</g>
-<g transform="translate(700 470)">${k.adult(0, 0, .55, { shirt: '#6a7fa0', hair: '#d0d0d0' })}</g><g transform="translate(820 470)">${k.adult(0, 0, .52, { shirt: '#b05a7a', hair: '#e0e0e0' })}</g>
-<g class="lag tr" opacity="0">${k.tag(755, 380, '', { w: 230, bg: '#0b1a33', tcls: 'lagt' })}</g>
-<g class="phones tr" opacity="0">${[60, 110, 400, 450, 160, 350].map((x, i) => `<g transform="translate(${x} ${470 - (i % 2) * 16})"><rect x="-10" y="-18" width="20" height="34" rx="4" fill="#2a3138"/><rect x="-7" y="-14" width="14" height="24" fill="#4beeff" opacity=".7"/></g>`).join('')}</g>`, 'broadcast');
+${k.img(A('grandparents-living-room'), 495, 0, 520, 520)}
+<rect width="510" height="520" fill="#1a1426"/>
+<g transform="translate(260 214) scale(1.2)">${stage('hall')}</g>${k.tag(260, 52, 'באולם', { w: 120, bg: '#5a3b8a' })}
+<g transform="translate(96 446)"><ellipse cy="40" rx="50" ry="7" fill="#000" opacity=".4"/>${k.img(A('broadcast-camera'), -55, -34, 110, 80)}<g transform="translate(62 -24)"><rect x="-22" y="-22" width="44" height="34" rx="6" fill="#0b1a33" stroke="#4beeff" stroke-width="3"/><text class="mon" y="4" text-anchor="middle" font-size="22" font-weight="900" fill="#5ee3a1" font-family="${FONT}">✓</text></g><text x="20" y="66" text-anchor="middle" font-size="16" fill="#cfe0f0" font-family="${FONT}">עמדת השידור</text></g>
+<g transform="translate(768 ${255 - tvBase(300)})">${tv(300, '<g class="tvpic">' + stage('home') + '</g>', '<g class="frozen tr" opacity="0"><circle cx="0" cy="0" r="30" fill="#000" opacity=".55"/><circle cx="0" cy="0" r="21" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="100 32" class="spin"/></g>')}</g>
+${k.tag(768, 28, 'אצל סבא וסבתא', { w: 200, bg: '#c2512e' })}
+<ellipse cx="556" cy="506" rx="34" ry="7" fill="#2a1a10" opacity=".35"/>${k.put('message-broadcast/grandfather', 556, 510, 214)}
+<ellipse cx="954" cy="506" rx="36" ry="7" fill="#2a1a10" opacity=".35"/>${k.put('message-broadcast/grandmother', 954, 510, 206)}
+<g class="lag tr" opacity="0">${k.tag(768, 300, '', { w: 230, bg: '#0b1a33', tcls: 'lagt' })}</g>
+<g class="phones tr" opacity="0">${[220, 270, 420, 470, 320, 370].map((x, i) => `<g transform="translate(${x} ${450 - (i % 2) * 16})"><rect x="-10" y="-18" width="20" height="34" rx="4" fill="#2a3138"/><rect x="-7" y="-14" width="14" height="24" fill="#4beeff" opacity=".7"/></g>`).join('')}</g>`, 'broadcast');
 }
 export function splitUpdate(svg, s) {
   svg.querySelector('.hall .noa').style.transform = `translateX(${NOA[s.hallT]}px)`;
@@ -42,7 +54,7 @@ export const NODES = {
 export function pathScene(uid) {
   const id = s => `${uid}-${s}`;
   const n = (key, [x, y, name]) => `<g class="node node-${key}" transform="translate(${x} ${y})"><circle r="52" fill="#0b2140" stroke="#4beeff" stroke-width="3" stroke-opacity=".5"/>
-${key === 'cam' ? '<rect x="-24" y="-16" width="36" height="32" rx="6" fill="#cfd6dc"/><path d="M12 -8 L28 -16 V16 L12 8Z" fill="#cfd6dc"/>' : key === 'wifi' ? '<path d="M-26 -4 Q0 -28 26 -4 M-16 6 Q0 -8 16 6" stroke="#cfd6dc" stroke-width="6" fill="none" stroke-linecap="round"/><circle cy="16" r="5" fill="#cfd6dc"/>' : key === 'net' ? '<circle r="24" fill="none" stroke="#cfd6dc" stroke-width="4"/><path d="M-24 0 H24 M0 -24 Q14 0 0 24 Q-14 0 0 -24" stroke="#cfd6dc" stroke-width="3" fill="none"/>' : '<rect x="-30" y="-20" width="60" height="38" rx="4" fill="#14161a" stroke="#cfd6dc" stroke-width="3"/><rect class="scr" x="-24" y="-14" width="48" height="26" fill="#3a6ea5"/>'}
+${key === 'cam' ? k.img(A('broadcast-camera'), -36, -26, 72, 52) : key === 'wifi' ? k.img(A('wifi-router'), -36, -32, 72, 60) : key === 'net' ? '<circle r="24" fill="none" stroke="#cfd6dc" stroke-width="4"/><path d="M-24 0 H24 M0 -24 Q14 0 0 24 Q-14 0 0 -24" stroke="#cfd6dc" stroke-width="3" fill="none"/>' : `<rect class="scr" x="-31" y="-23" width="62" height="36" fill="#3a6ea5"/>${k.img(A('television-frame'), -32, -24.5, 64, 42.5)}`}
 <text y="88" text-anchor="middle" font-size="30" font-weight="800" fill="#dfeefc" font-family="${FONT}">${name}</text>
 <g class="res tr" opacity="0" transform="translate(44 -44)"><circle r="28" fill="#0b1a33" stroke="#fff" stroke-width="2"/><text class="rt" y="12" text-anchor="middle" font-size="36" font-weight="900" font-family="${FONT}"></text></g></g>`;
   return k.svg('0 0 1000 460', 'הדרך של השידור: מצלמה, רשת בית הספר, אינטרנט, ושני בתים', `<rect width="1000" height="460" rx="18" fill="#07172d"/>
@@ -65,10 +77,8 @@ export function pathUpdate(svg, s) {
 export function tvScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'טלוויזיה בסלון', `${k.defs(id)}
-<rect width="1000" height="420" fill="#efe1c8"/><rect y="340" width="1000" height="80" fill="#b88a5a"/>
-<g transform="translate(500 180)"><rect x="-260" y="-150" width="520" height="300" rx="12" fill="#14161a"/>
-<svg x="-246" y="-136" width="492" height="272" viewBox="-200 -120 400 230" preserveAspectRatio="xMidYMid slice"><defs><filter id="${id('blur')}"><feGaussianBlur stdDeviation="5"/></filter></defs><g class="pic">${stage('tvst', .62)}</g></svg>
-<g class="fz tr" opacity="0"><circle r="40" fill="#000" opacity=".55"/><circle r="28" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="130 50"/></g></g>
+${k.img(A('grandparents-living-room'), -56, -124, 1060, 1060)}<rect width="1000" height="420" fill="#1a1006" opacity=".18"/>
+<g transform="translate(500 ${395 - tvBase(520)})">${tv(520, `<defs><filter id="${id('blur')}"><feGaussianBlur stdDeviation="5"/></filter></defs><g class="pic">${stage('tvst')}</g>`, '<g class="fz tr" opacity="0"><circle r="40" fill="#000" opacity=".55"/><circle r="28" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="130 50"/></g>')}</g>
 <g class="lbl tr" opacity="0">${k.tag(500, 380, '', { w: 300, tcls: 'lt' })}</g>`, 'tv');
 }
 export function tvUpdate(svg, e) {
