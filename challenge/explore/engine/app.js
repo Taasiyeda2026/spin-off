@@ -14,7 +14,10 @@ const MISSIONS = {
   'inspect-pipe': () => import('../missions/he/inspect-pipe.js'),
   'inspect-pole': () => import('../missions/he/inspect-pole.js'),
   'leak-door': () => import('../missions/he/leak-door.js'),
-  'leak-light': () => import('../missions/he/leak-light.js')
+  'leak-light': () => import('../missions/he/leak-light.js'),
+  'message-broadcast': () => import('../missions/he/message-broadcast.js'),
+  'message-calls': () => import('../missions/he/message-calls.js'),
+  'message-field': () => import('../missions/he/message-field.js')
 };
 
 const root = document.getElementById('app');
