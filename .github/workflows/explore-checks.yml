@@ -1,0 +1,68 @@
+name: Exploration space checks
+on:
+  pull_request:
+    paths:
+      - 'challenge/explore/**'
+      - 'challenge/explore.html'
+      - 'challenge/leak-water.html'
+      - 'challenge/navigation-equipment.html'
+      - 'challenge/cool-drink.html'
+      - 'tests/explore.browser.js'
+      - 'tests/explore-*'
+      - 'tests/explore/**'
+      - '.github/workflows/explore-checks.yml'
+  push:
+    paths:
+      - 'challenge/explore/**'
+      - 'challenge/explore.html'
+      - 'challenge/leak-water.html'
+      - 'challenge/navigation-equipment.html'
+      - 'challenge/cool-drink.html'
+      - 'tests/explore.browser.js'
+      - 'tests/explore-*'
+      - 'tests/explore/**'
+      - '.github/workflows/explore-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  playthrough:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: desk, size: '1280 800', device: '' }
+          - { name: phone, size: '0 0', device: 'iPhone 13' }
+          - { name: tablet, size: '0 0', device: 'iPad Mini' }
+    name: Playthrough (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and axe-core
+        run: |
+          npm i --no-save --no-package-lock playwright@1 axe-core@4
+          npx playwright install --with-deps chromium
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8123/challenge/explore.html >/dev/null && break; sleep 0.5; done
+      - name: Play the mission (game flow, axe, touch targets, no storage)
+        env:
+          AXE: '1'
+          OUT: shots
+          RUN_NAME: ${{ matrix.name }}
+          RUN_SIZE: ${{ matrix.size }}
+          RUN_DEVICE: ${{ matrix.device }}
+        run: |
+          mkdir -p shots
+          node tests/explore-budget.mjs
+          node tests/explore.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: explore-shots-${{ matrix.name }}
+          path: shots
+          retention-days: 7

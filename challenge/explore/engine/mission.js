@@ -1,0 +1,192 @@
+// Mission runner: six stages, each made of steps; every step is one mechanic.
+// State lives only in this object, in memory. Restart replaces it; leaving the page drops it.
+import { h, wait, pulse, keepClear } from './dom.js';
+import { STRINGS } from './strings.js';
+import { createToaster, play, setSound, isSoundOn } from './feedback.js';
+import { MECHANICS } from './registry.js';
+import { icon as iconFrom } from './icons.js';
+
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  hint: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z" fill="currentColor"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+const icon = name => { const t = document.createElement('template'); t.innerHTML = ICON[name]; return t.content.firstChild; };
+
+export function runMission(mission, { root, lang }) {
+  const t = STRINGS[lang] || STRINGS.he;
+  let state, current = null, hintLevel = 0, busy = false;
+
+  // ---------- frame ----------
+  const backLink = h('a', { class: 'hud-btn hud-back', href: mission.article, 'aria-label': t.backToArticle }, icon('back'), h('span', {}, t.backToArticle));
+  const dots = t.stages.map((name, i) => h('li', { class: 'dot', 'data-i': i }, h('span', { class: 'dot-n' }, i + 1), h('span', { class: 'dot-label' }, name)));
+  const progress = h('ol', { class: 'hud-progress', 'aria-label': t.progress }, dots);
+  const hintBtn = h('button', { class: 'hud-btn hud-hint', type: 'button', 'aria-label': t.hint, onclick: () => giveHint() }, icon('hint'), h('span', {}, t.hint), h('span', { class: 'hint-pips', 'aria-hidden': 'true' }, h('i'), h('i')));
+  const soundBtn = h('button', { class: 'hud-btn hud-icon', type: 'button', 'aria-pressed': 'true', 'aria-label': t.soundOn, onclick: () => {
+    setSound(!isSoundOn());
+    soundBtn.setAttribute('aria-pressed', String(isSoundOn()));
+    soundBtn.setAttribute('aria-label', isSoundOn() ? t.soundOn : t.soundOff);
+    soundBtn.classList.toggle('is-off', !isSoundOn());
+  } }, icon('sound'));
+  const restartBtn = h('button', { class: 'hud-btn hud-icon', type: 'button', 'aria-label': t.restart, title: t.restart, onclick: () => askRestart() }, icon('restart'));
+  const caseCount = h('span', { class: 'case-n' }, '0');
+  const caseBtn = h('div', { class: 'hud-case', role: 'status', 'aria-label': t.caseFile }, iconFrom('case'), caseCount);
+  const title = h('div', { class: 'hud-title' }, h('span', { class: 'hud-domain' }, mission.domainName), h('strong', {}, mission.title));
+  const hud = h('header', { class: 'hud' }, h('div', { class: 'hud-row' }, backLink, title, h('div', { class: 'hud-tools' }, caseBtn, hintBtn, soundBtn, restartBtn)), progress);
+
+  const promptText = h('p', { class: 'prompt-text', id: 'prompt-text' });
+  const promptStage = h('span', { class: 'prompt-stage' });
+  const goalText = h('p', { class: 'prompt-goal', hidden: true });
+  const prompt = h('div', { class: 'prompt', 'aria-live': 'polite' }, promptStage, h('div', { class: 'prompt-body' }, promptText, goalText));
+  const stageEl = h('main', { class: 'stage', id: 'stage', 'aria-describedby': 'prompt-text' });
+  const nextBtn = h('button', { class: 'next-btn', type: 'button', hidden: true, onclick: () => advance() }, h('span', {}, t.next), icon('back'));
+  const dock = h('div', { class: 'dock' }, nextBtn);
+  const warp = h('div', { class: 'warp', 'aria-hidden': 'true' }, h('div', { class: 'warp-card' }, h('span', { class: 'warp-n' }), h('strong', { class: 'warp-name' })));
+  const dialog = h('div', { class: 'dialog-back', hidden: true },
+    h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dlg-t' },
+      h('p', { id: 'dlg-t' }, t.restartAsk),
+      h('div', { class: 'dialog-row' },
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { closeDialog(); restart(); } }, t.yes),
+        h('button', { type: 'button', class: 'btn', onclick: () => closeDialog() }, t.no))));
+  root.replaceChildren(hud, prompt, stageEl, dock, warp, dialog);
+  const toast = createToaster(root);
+
+  // ---------- flow ----------
+  const steps = [];
+  mission.stages.forEach((st, si) => st.steps.forEach((step, k) => steps.push({ ...step, stage: si, first: k === 0 })));
+
+  function restart() {
+    state = { index: -1, found: {}, done: new Set(), discoveries: [] };
+    caseCount.textContent = '0';
+    advance(true);
+  }
+
+  async function advance(initial) {
+    if (busy) return;
+    busy = true;
+    nextBtn.hidden = true;
+    const prev = steps[state.index];
+    if (prev) state.done.add(prev.stage);
+    current?.destroy?.();
+    current = null;
+    state.index += 1;
+    const step = steps[state.index];
+    if (!step) { busy = false; return; }
+    if (step.first && !initial) await stageWarp(step.stage);
+    else if (step.first && initial) stageWarpQuick(step.stage);
+    mount(step);
+    busy = false;
+  }
+
+  function stageWarpQuick(si) { markProgress(si); }
+  async function stageWarp(si) {
+    markProgress(si);
+    warp.querySelector('.warp-n').textContent = t.stageOf(si + 1, t.stages.length);
+    warp.querySelector('.warp-name').textContent = t.stages[si];
+    warp.classList.add('on');
+    play('stage');
+    await wait(1150);
+    warp.classList.remove('on');
+  }
+
+  function markProgress(si) {
+    dots.forEach((d, i) => {
+      d.classList.toggle('is-done', i < si);
+      d.classList.toggle('is-now', i === si);
+      if (i === si) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+    });
+    promptStage.textContent = t.stages[si];
+  }
+
+  function mount(step) {
+    hintLevel = 0;
+    renderPips();
+    toast.clear();
+    stageEl.replaceChildren();
+    stageEl.className = `stage stage-${step.mechanic}`;
+    const host = h('div', { class: 'step enter' });
+    stageEl.append(host);
+    stageEl.scrollTop = 0;
+    window.scrollTo({ top: 0 });
+    const mech = MECHANICS[step.mechanic];
+    const api = {
+      lang, t, mission, state,
+      prompt: text => { promptText.textContent = text; pulse(prompt, 'prompt-in'); },
+      toast, play,
+      ready: label => { nextBtn.querySelector('span').textContent = label || t.next; nextBtn.hidden = false; pulse(nextBtn, 'pop'); },
+      unready: () => { nextBtn.hidden = true; },
+      done: () => advance(),
+      resetHints: () => { hintLevel = 0; renderPips(); },
+      highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } },
+      remember: (k, v) => { state.found[k] = v; },
+      restart: () => restart(),
+      asset: p => new URL(`../${p}`, import.meta.url).href,
+      coach: (el, kind = 'tap') => coach(host, el, kind),
+      discover: d => discover(d)
+    };
+    const goal = step.config?.goal;
+    goalText.hidden = !goal;
+    goalText.replaceChildren(...(goal ? [h('b', {}, t.why), ' ', goal] : []));
+    current = mech.mount(host, step.config || {}, api);
+  }
+
+  // a ghost hand shows the gesture once; it disappears at the first touch
+  function coach(host, el, kind) {
+    if (!el) return;
+    const hand = h('span', { class: `coach coach-${kind}`, 'aria-hidden': 'true' }, h('span', { class: 'coach-ring' }), iconFrom('hand'));
+    el.classList.add('has-coach');
+    el.append(hand);
+    // on a small screen the toast may cover a low control: bring it to the middle
+    const r = el.getBoundingClientRect();
+    if (r.bottom > innerHeight - 170 || r.top < 60) {
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
+    }
+    const off = () => { hand.remove(); el.classList.remove('has-coach'); host.removeEventListener('pointerdown', off, true); host.removeEventListener('keydown', off, true); };
+    host.addEventListener('pointerdown', off, true);
+    host.addEventListener('keydown', off, true);
+  }
+
+  // a discovery flies into the investigation file in the HUD
+  function discover(d) {
+    if (state.discoveries.some(x => x.id === d.id)) return;
+    state.discoveries.push(d);
+    const card = h('div', { class: 'discovery', role: 'status' },
+      h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)));
+    root.append(card);
+    const release = keepClear(card);
+    play('find');
+    setTimeout(() => {
+      release();
+      card.classList.add('flying');
+      const to = caseBtn.getBoundingClientRect(), from = card.getBoundingClientRect();
+      const anim = card.animate?.([{ transform: 'none', opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top - from.top}px) scale(.12)`, opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
+      const done = () => { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); };
+      if (anim) anim.onfinish = done; else done();
+    }, 2600);
+  }
+
+  function renderPips() {
+    hintBtn.querySelectorAll('.hint-pips i').forEach((p, i) => p.classList.toggle('used', i < hintLevel));
+  }
+  function giveHint() {
+    if (!current?.hint) return;
+    if (hintLevel >= 2) { toast('info', t.noMoreHints); return; }
+    hintLevel += 1;
+    renderPips();
+    const hnt = current.hint(hintLevel);
+    if (!hnt) return;
+    toast('hint', hnt.text, 6000);
+    if (hintLevel === 2) api0().highlight(hnt.el);
+  }
+  const api0 = () => ({ highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } } });
+
+  let lastFocus = null;
+  function askRestart() { lastFocus = document.activeElement; dialog.hidden = false; dialog.querySelector('.btn-primary').focus(); }
+  function closeDialog() { dialog.hidden = true; lastFocus?.focus?.(); }
+  dialog.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
+
+  restart();
+}
+

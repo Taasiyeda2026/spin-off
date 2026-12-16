@@ -1,0 +1,10 @@
+/* כפתור הכניסה למרחב החקר — מופיע בראש הכתבה, בלי לשנות את תוכנה. */
+.explore-entry{display:inline-flex;align-items:center;gap:14px;margin-top:18px;padding:12px 22px 12px 14px;border-radius:999px;text-decoration:none;color:#021022;background:linear-gradient(135deg,#5ee3a1,#2fd6ff 55%,#2f83ff);box-shadow:0 10px 30px rgba(47,214,255,.35),0 0 0 1px rgba(255,255,255,.25) inset;font-family:inherit;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.explore-entry:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(47,214,255,.5),0 0 0 1px rgba(255,255,255,.35) inset}
+.explore-entry:focus-visible{outline:3px solid #ffd36b;outline-offset:4px}
+.explore-entry-ico{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;background:#021022;color:#4beeff;box-shadow:0 0 0 3px rgba(2,16,34,.15)}
+.explore-entry-ico svg{width:26px;height:26px}
+.explore-entry-text{display:flex;flex-direction:column;line-height:1.2;text-align:start}
+.explore-entry-text strong{font-size:1.15rem;font-weight:900}
+.explore-entry-text small{font-size:.85rem;font-weight:600;opacity:.8}
+@media (prefers-reduced-motion:reduce){.explore-entry{transition:none}}

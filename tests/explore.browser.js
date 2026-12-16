@@ -1,0 +1,205 @@
+// Acceptance playthrough of the exploration spaces (Node + Playwright). One shared runner; each mission
+// has its own play script in tests/explore/<id>.js that plays its game acts by tap/touch.
+// Serve the repo root (python3 -m http.server 8123), then:
+//   node tests/explore.browser.js desk 1280 800
+//   node tests/explore.browser.js phone 0 0 "iPhone 13"
+// Env: BASE (server URL), OUT (screenshot folder, optional), AXE=1 to audit every step with axe-core,
+//      MISSIONS=leak-water,cool-drink to play only some missions (default: all).
+// Checks per mission: entry from the article, every step played, wrong-path feedback, the space moment,
+// 4 discoveries in the summary, replay empties the file, restart dialog, back to the article, RTL,
+// no horizontal overflow, touch targets (controls >= 44px, in-scene targets >= 24px), axe WCAG 2 AA,
+// no storage/cookie/IndexedDB writes, no console errors. Exits non-zero on any failure.
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const [,, name = 'desk', W = '1280', H = '800', device = ''] = process.argv;
+const BASE = process.env.BASE || 'http://localhost:8123';
+const OUT = process.env.OUT || '';
+const { pathToFileURL } = require('url');
+const MISSIONS_DIR = path.join(__dirname, '..', 'challenge', 'explore', 'missions', 'he');
+const ALL = fs.readdirSync(MISSIONS_DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+const ONLY = (process.env.MISSIONS || '').split(',').filter(Boolean);
+const problems = [];
+let axeSource = null;
+if (process.env.AXE) { try { axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { console.log('  (axe-core not installed: accessibility audit skipped)'); } }
+
+async function runMission(b, id) {
+  const custom = path.join(__dirname, 'explore', `${id}.js`);
+  const play = fs.existsSync(custom) ? require(custom) : autoPlay((await import(pathToFileURL(path.join(MISSIONS_DIR, `${id}.js`)))).default);
+  const fail = msg => { problems.push(`${id}: ${msg}`); console.log('  ✗ ' + msg); };
+  const ok = msg => console.log('  ✓ ' + msg);
+  const ctx = await b.newContext(device ? { ...devices[device] } : { viewport: { width: +W, height: +H } });
+  await ctx.addInitScript(() => {
+    window.__writes = [];
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (a, v) { window.__writes.push('storage:' + a); return orig.call(this, a, v); };
+    const d = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+    Object.defineProperty(document, 'cookie', { get() { return d.get.call(document); }, set(v) { window.__writes.push('cookie:' + v); d.set.call(document, v); } });
+    const oo = indexedDB.open.bind(indexedDB); indexedDB.open = (...a) => { window.__writes.push('idb'); return oo(...a); };
+    // feedback must not cover a control: sample every 250ms, report an overlap that lasts 0.5s or more
+    window.__cover = [];
+    const SEL = 'button, a[href], input, select, textarea, [role=button], .scene-hit';
+    let streak = 0;
+    setInterval(() => {
+      const fb = [...document.querySelectorAll('.toast, .discovery:not(.flying)')];
+      const hits = [];
+      for (const f of fb) {
+        const a = f.getBoundingClientRect();
+        for (const c of document.querySelectorAll(SEL)) {
+          if (c.disabled || f.contains(c) || c.closest('[hidden], [inert], .toast-region')) continue;
+          const r = c.getBoundingClientRect();
+          if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top);
+          if (w > 6 && h > 6) hits.push(`${(f.innerText || '').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).trim().slice(0, 24)}`);
+        }
+      }
+      streak = hits.length ? streak + 1 : 0;
+      if (streak >= 2 && !window.__cover.includes(hits[0])) window.__cover.push(hits[0]);
+    }, 250);
+  });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errs.push('REQFAIL ' + r.url()); });
+  const touch = !!device;
+  const tap = loc => touch ? loc.tap() : loc.click();
+  const tapXY = (x, y) => touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
+  const shot = async n => { if (OUT) await p.screenshot({ path: `${OUT}/${name}-${id}-${n}.png` }); };
+  const tapAt = async (sel, fx, fy) => { await p.locator(sel).scrollIntoViewIfNeeded(); const bb = await p.locator(sel).boundingBox(); await tapXY(bb.x + bb.width * fx, bb.y + bb.height * fy); };
+  const toast = () => p.locator('.toast').last().innerText({ timeout: 300 }).catch(() => '');
+  // feedback may follow a short animation: wait up to 2s for the expected toast
+  const expectToast = async (re, what) => {
+    for (let t = 0; t < 10; t++) { if (re.test(await toast())) return ok(what); await p.waitForTimeout(200); }
+    fail(`${what}: feedback expected`);
+  };
+  const times = [];
+  let tStep = Date.now();
+
+  async function audit(step) {
+    const cover = await p.evaluate(() => window.__cover.splice(0));
+    if (cover.length) fail(`${step}: feedback covers a control: ${cover.join(' | ')}`);
+    if (!(await p.locator('.hud-back').isVisible())) fail(`${step}: "back to the article" is not visible`);
+    const small = await p.evaluate(() => [...document.querySelectorAll('#app button, #app a, #app [role=button], #app input')]
+      .filter(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width && r.height && cs.visibility !== 'hidden' && !e.closest('[hidden]') && !e.disabled; })
+      .map(e => { const r = e.getBoundingClientRect(); const min = e.classList.contains('scene-hit') ? 24 : 44; return { t: (e.getAttribute('aria-label') || e.innerText || e.className).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height), min }; })
+      .filter(x => x.w < x.min || x.h < x.min));
+    if (small.length) fail(`${step}: small touch targets ${JSON.stringify(small)}`);
+    if (axeSource) {
+      await p.evaluate(axeSource);
+      const res = await p.evaluate(async () => (await window.axe.run('#app', { runOnly: ['wcag2a', 'wcag2aa'], resultTypes: ['violations'] })).violations.map(v => `${v.id}(${v.nodes.length}): ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`));
+      if (res.length) fail(`${step}: axe ${res.join(' ; ')}`); else ok(`${step}: axe clean`);
+    }
+  }
+  async function next(step) {
+    const nb = p.locator('.next-btn');
+    await nb.waitFor({ state: 'visible', timeout: 25000 });
+    await p.waitForTimeout(2900); // let the discovery card fly into the file
+    await shot(step);
+    await audit(step);
+    times.push([step, Math.round((Date.now() - tStep) / 1000)]);
+    await tap(nb);
+    await p.waitForTimeout(1500);
+    tStep = Date.now();
+    ok(step);
+  }
+
+  console.log(`— ${id}`);
+  const t0 = Date.now();
+  let bytes = 0;
+  const sizes = r => r.url().includes('/explore')  && r.request().sizes().then(z => { bytes += z.responseBodySize; }).catch(() => {});
+  p.on('response', sizes);
+  await p.goto(`${BASE}/challenge/${id}.html`);
+  await shot('00-article');
+  await tap(p.locator('.explore-entry'));
+  await p.waitForURL(new RegExp(`explore\\.html.*#${id}`));
+  await p.waitForSelector('.brief-go:not(.pending)');
+  p.off('response', sizes);
+  const ready = Date.now() - t0;
+  ok(`article → mission, briefing ready in ${ready} ms, ${Math.round(bytes / 1024)} KB of the space loaded`);
+  if (ready > 8000) fail(`briefing took ${ready} ms (budget 8000 on the local server)`);
+  await shot('01-brief'); await audit('briefing');
+  await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
+  tStep = Date.now();
+
+  await play({ p, tap, tapXY, tapAt, toast, expectToast, next, shot, ok, fail, wait: ms => p.waitForTimeout(ms) });
+
+  // summary
+  await p.waitForTimeout(2600);
+  const cards = await p.locator('.rep-card').count();
+  if (cards !== 4) fail(`summary: 4 discoveries expected, got ${cards}`); else ok('summary shows the 4 discoveries');
+  if (await p.locator('.case-n').innerText() !== '4') fail('investigation file should count 4');
+  if (await p.locator('.rep-q').count() !== 3) fail('summary: the 3 team questions expected');
+  await shot('06-summary'); await audit('summary');
+  const [dir, overflow] = await p.evaluate(() => [document.documentElement.dir, document.documentElement.scrollWidth - window.innerWidth]);
+  if (dir !== 'rtl') fail('page is not RTL'); if (overflow > 0) fail(`horizontal overflow ${overflow}px`);
+  await tap(p.locator('.hud-hint'));
+  await tap(p.locator('.rep-actions .btn-primary'));
+  await p.waitForSelector('.brief', { timeout: 5000 });
+  if (await p.locator('.case-n').innerText() !== '0') fail('replay should empty the investigation file');
+  ok('replay starts over with an empty file');
+  await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
+  await tap(p.locator('.hud-icon').nth(1)); await tap(p.locator('.dialog .btn-primary'));
+  await p.waitForSelector('.brief'); ok('restart dialog works');
+  const writes = await p.evaluate(() => window.__writes);
+  if (writes.length) fail('storage writes in the mission: ' + writes.join(', ')); else ok('no storage, cookie or IndexedDB writes');
+  await tap(p.locator('.hud-back'));
+  await p.waitForURL(new RegExp(`${id}\\.html`)); ok('back to the article');
+  if (errs.length) fail('console errors: ' + errs.slice(0, 5).join(' | ')); else ok('no console errors');
+  console.log(`  ⏱ automated play, seconds per step: ${times.map(([s, n]) => `${s} ${n}`).join(' · ')}`);
+  await ctx.close();
+}
+
+// Missions built on the shared scene engine carry their shortest full play as data (config.demo):
+// the same runner plays them, stage by stage, with the same checks as the hand-written scripts.
+function autoPlay(mission) {
+  const steps = mission.stages.map(st => st.steps[0]);
+  return async ({ p, tap, expectToast, next, shot, wait, fail }) => {
+    // a coach hand may scroll the page smoothly: tap only once the page stands still
+    const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
+    async function demo(list, scope, tagName) {
+      for (const d of list || []) { if (process.env.DBG) console.log('   ·', JSON.stringify(d));
+        const sc = p.locator(scope);
+        await sc.locator('.sim-view:not([data-busy])').first().waitFor({ timeout: 15000 });
+        if (d.wait) await wait(d.wait);
+        else if (d.shot) await shot(d.shot);
+        else if (d.toast) await expectToast(d.toast, `${tagName}: ${d.what || d.toast}`);
+        else if (d.see) await sc.locator(d.see).first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => fail(`${tagName}: ${d.see} should appear`));
+        else if (d.k || d.c) await settle();
+        if (d.k) await tap(sc.locator(`.sim-hit[data-k="${d.k}"]`));
+        else if (d.c && d.v !== undefined && await sc.locator(`input[data-c="${d.c}"]`).count()) await sc.locator(`input[data-c="${d.c}"]`).fill(String(d.v));
+        else if (d.c && d.v !== undefined) await tap(sc.locator(`.sim-opt[data-c="${d.c}"][data-v="${d.v}"]`));
+        else if (d.c) await tap(sc.locator(`button[data-c="${d.c}"]`));
+        if (d.k || d.c) await wait(d.pause ?? 350);
+      }
+    }
+    for (const [i, step] of steps.entries()) {
+      const n = String(i + 1).padStart(2, '0');
+      const cfg = step.config || {};
+      if (step.mechanic === 'sim') { await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`); }
+      else if (step.mechanic === 'tradeoff') {
+        const opts = p.locator('.trade-btn');
+        for (let k = 0; k < await opts.count(); k++) { await tap(opts.nth(k)); await wait(2200); if (!k) await shot(`${n}a-option`); }
+        await next(`${n}-decision`);
+      } else if (step.mechanic === 'transmission') {
+        await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
+        await demo(cfg.console.demo, '.tx-console', cfg.console.play);
+        await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 15000 });
+        await shot(`${n}b-story`);
+        const pairs = cfg.pairs.length;
+        for (let k = 0; k < pairs; k++) { await tap(p.locator('.tw-garden:not(.is-linked)').first()); await wait(700); }
+        await next(`${n}-space`);
+      }
+    }
+  };
+}
+
+(async () => {
+  const b = await chromium.launch();
+  for (const id of ALL.filter(m => !ONLY.length || ONLY.includes(m))) {
+    try { await runMission(b, id); } catch (e) { problems.push(`${id}: ${e.message.split('\n')[0]}`); console.log(`  ✗ FAIL ${e.message.split('\n')[0]}`); }
+  }
+  await b.close();
+  console.log(problems.length ? `FAILED (${problems.length})\n${problems.join('\n')}` : 'PASSED');
+  process.exit(problems.length ? 1 : 0);
+})();

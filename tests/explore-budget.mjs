@@ -1,0 +1,114 @@
+// Uniformity budget for the exploration spaces: reading load, required actions and an
+// estimated play time per mission, compared side by side. No browser needed.
+//   node tests/explore-budget.mjs            → table, exit 1 if a mission is out of budget
+//   node tests/explore-budget.mjs --json     → the same numbers as JSON
+// The time is an ESTIMATE for a grade 4–5 child, not a measurement: a classroom trial decides.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const missionsDir = join(root, 'challenge/explore/missions/he');
+const playsDir = join(root, 'tests/explore');
+
+// assumptions, kept in one place so they can be tuned after a classroom trial
+// reading speed is the weakest assumption (no published Hebrew grade 4 norm was found), so the
+// estimate is a range: a cautious reader and a typical one
+const WPM = { slow: 70, typical: 100 }; // words per minute, silent reading of short lines
+const SEC_PER_ACTION = 6; // look, decide, act (reading the prompt is counted separately)
+const SEC_PER_STAGE = 12; // orientation on each new screen
+const BUDGET = { min: 5, max: 8, slowMax: 10 }; // minutes: typical within the target, cautious under 10
+const SPREAD = 0.2;                        // words and minutes within ±20% of the mean
+
+const OPTIONAL = new Set(['hints', 'hint']);            // shown only when a child asks
+const SPOKEN = new Set(['bagLabel', 'floatLabel', 'labels']); // screen reader labels, not on screen
+const MISTAKE = new Set(['miss', 'wrong', 'msgs', 'outMsg', 'notHereMsg', 'earlyMsg', 'normalMsg', 'wrongPlace',
+  'nomatch', 'matchAgain', 'none', 'tooMany', 'breakMsg', 'plainMsg']); // only after a wrong try: half weight
+const HEB = /[֐-׿]/;
+const words = s => s.split(/\s+/).filter(w => HEB.test(w)).length;
+
+function collect(node, key, acc) {
+  if (SPOKEN.has(key)) return acc;
+  if (typeof node === 'string') {
+    if (!node.includes('<') && HEB.test(node)) {
+      if (OPTIONAL.has(key)) acc.hint += words(node);
+      else if (words(node) <= 3) acc.label += words(node);   // a heading or button, taken in at a glance
+      else acc.main += words(node) * (MISTAKE.has(key) ? 0.5 : 1);
+    }
+  } else if (Array.isArray(node)) node.forEach(n => collect(n, key, acc));
+  else if (node && typeof node === 'object')
+    for (const [k, v] of Object.entries(node)) collect(v, OPTIONAL.has(key) || MISTAKE.has(key) ? key : k, acc);
+  return acc;
+}
+
+// the shortest full play is the per-mission test script: count its actions and its waits
+function play(id, m) {
+  if (!existsSync(join(playsDir, `${id}.js`))) return demoPlay(m);
+  const src = readFileSync(join(playsDir, `${id}.js`), 'utf8');
+  const loops = [...src.matchAll(/for \(let i = 0; i < (\d+);[^{]*\{([^}]*)\}/g)];
+  let body = src, actions = 0, waitMs = 0;
+  for (const [all, n, inner] of loops) {
+    actions += n * (inner.match(/\btap(At|XY)?\(/g) || []).length;
+    waitMs += n * [...inner.matchAll(/wait\((\d+)\)/g)].reduce((a, m) => a + +m[1], 0);
+    body = body.replace(all, '');
+  }
+  actions += (body.match(/\b(tap|tapAt|tapXY|drag)\(|\.fill\(/g) || []).length;
+  actions += (body.match(/\bnext\(/g) || []).length;          // the "continue" at each stage end
+  waitMs += [...body.matchAll(/wait\((\d+)\)/g)].reduce((a, m) => a + +m[1], 0);
+  return { actions: actions + 2, waitSec: Math.round(waitMs / 1000) }; // + briefing start, + summary
+}
+
+// a mission on the shared scene engine: its config carries the shortest play as data (demo lists)
+function demoPlay(m) {
+  let actions = 0, waitMs = 0;
+  const count = list => (list || []).forEach(d => { if (d.k || d.c) { actions++; waitMs += d.pause ?? 350; } if (d.wait) waitMs += d.wait; });
+  for (const st of m.stages.flatMap(s => s.steps)) {
+    const c = st.config || {};
+    if (st.mechanic === 'sim') count(c.demo);
+    if (st.mechanic === 'tradeoff') { actions += c.options.length; waitMs += 2200 * c.options.length; }
+    if (st.mechanic === 'transmission') { count(c.console.demo); actions += c.pairs.length; waitMs += 700 * c.pairs.length; }
+  }
+  actions += m.stages.length - 2;                              // the "continue" at each stage end
+  return { actions: actions + 2, waitSec: Math.round(waitMs / 1000) };
+}
+
+const rows = [];
+for (const f of readdirSync(missionsDir).filter(f => f.endsWith('.js')).sort()) {
+  const id = f.replace(/\.js$/, '');
+  const m = (await import(pathToFileURL(join(missionsDir, f)))).default;
+  const text = collect(m.stages, '', { main: 0, hint: 0, label: 0 });
+  text.main = Math.round(text.main);
+  // a sim act is named by its own experiment (config.play), not by the shared engine
+  const mech = m.stages.flatMap(s => s.steps.map(st => st.mechanic === 'sim' ? `sim:${st.config.play}` : st.mechanic));
+  const space = m.stages.flatMap(s => s.steps).find(st => st.mechanic === 'transmission');
+  const { actions, waitSec } = play(id, m);
+  const rest = actions * SEC_PER_ACTION + waitSec + m.stages.length * SEC_PER_STAGE;
+  const min = wpm => +((text.main / wpm * 60 + rest) / 60).toFixed(1);
+  rows.push({ id, title: m.title, stages: m.stages.length, mechanics: mech.join(' · '),
+    console: space?.config?.console?.play || space?.config?.console?.kind || '-', words: text.main, labelWords: text.label, hintWords: text.hint,
+    actions, animSec: waitSec, minutes: min(WPM.typical), slowMinutes: min(WPM.slow),
+    discoveries: JSON.stringify(m.stages).match(/"discovery":/g)?.length || 0 });
+}
+
+if (process.argv.includes('--json')) { console.log(JSON.stringify(rows, null, 2)); process.exit(0); }
+
+const mean = k => rows.reduce((a, r) => a + r[k], 0) / rows.length;
+const problems = [];
+for (const r of rows) {
+  if (r.discoveries !== 4) problems.push(`${r.id}: ${r.discoveries} discoveries (the standard is 4)`);
+  if (r.stages !== 6) problems.push(`${r.id}: ${r.stages} stages (the standard is 6)`);
+  if (r.minutes < BUDGET.min || r.minutes > BUDGET.max) problems.push(`${r.id}: ~${r.minutes} min for a typical reader, outside ${BUDGET.min}–${BUDGET.max}`);
+  if (r.slowMinutes > BUDGET.slowMax) problems.push(`${r.id}: ~${r.slowMinutes} min for a slow reader, over ${BUDGET.slowMax}`);
+  for (const k of ['words', 'minutes']) if (rows.length > 1 && Math.abs(r[k] - mean(k)) > SPREAD * mean(k))
+    problems.push(`${r.id}: ${k} ${r[k]} is more than ${SPREAD * 100}% from the mean ${mean(k).toFixed(0)}`);
+  const unique = r.mechanics.split(' · ').slice(1, 3).join(' · ');
+  for (const o of rows) if (o !== r && o.mechanics.split(' · ').slice(1, 3).join(' · ') === unique)
+    problems.push(`${r.id}: the same experiments as ${o.id} (${unique}); each mission needs its own acts`);
+  if (rows.filter(o => o.console === r.console).length > 1) problems.push(`${r.id}: space console "${r.console}" is shared`);
+}
+
+console.log('mission                 stages words(+hints) labels actions anim  ~min (slow)  experiments / console');
+for (const r of rows) console.log(`${r.id.padEnd(23)} ${String(r.stages).padEnd(6)} ${`${r.words}(+${r.hintWords})`.padEnd(13)} ${String(r.labelWords).padEnd(6)} ${String(r.actions).padEnd(7)} ${`${r.animSec}s`.padEnd(5)} ${`${r.minutes} (${r.slowMinutes})`.padEnd(11)} ${r.mechanics.split(' · ').slice(1, 3).join(' + ')} / ${r.console}`);
+console.log(`(estimate: sentences at ${WPM.typical} words/min (slow reader ${WPM.slow}), labels within the action time, ${SEC_PER_ACTION}s per action, ${SEC_PER_STAGE}s per screen, plus animations)`);
+if (problems.length) { console.log('\nOUT OF BUDGET:\n  ' + [...new Set(problems)].join('\n  ')); process.exit(1); }
+console.log('budget OK');
