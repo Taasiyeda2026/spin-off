@@ -46,7 +46,7 @@ export function streetUpdate(svg, s) {
 /** Act 2: three safe spots on the sidewalk; a camera, and the gallery of what each picture shows. */
 export function sidesScene(uid) {
   const id = s => `${uid}-${s}`;
-  const thumb = (i) => `<g class="th th-${i} tr" opacity="0" transform="translate(${80 + i * 300} 430)"><rect width="250" height="78" rx="10" fill="#07172d" stroke="#4beeff" stroke-opacity=".5"/><circle cx="222" cy="39" r="20" fill="#ffd36b"/><text x="222" y="49" text-anchor="middle" font-size="26" font-weight="900" fill="#2a1a00" font-family="${FONT}">${i + 1}</text><text class="th-t" x="192" y="48" text-anchor="end" font-size="25" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g>`;
+  const thumb = (i) => `<g class="th th-${i} tr" opacity="0" transform="translate(${80 + i * 300} 430)"><rect width="250" height="78" rx="10" fill="#07172d" stroke="#4beeff" stroke-opacity=".5"/><circle cx="222" cy="39" r="20" fill="#ffd36b"/><text x="222" y="49" text-anchor="middle" font-size="26" font-weight="900" fill="#2a1a00" font-family="${FONT}">${i + 1}</text><text class="th-t" x="192" y="48" text-anchor="start" font-size="25" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g>`;
   return k.svg('0 0 1000 520', 'העמוד מלמעלה וממבט צד, ושלוש נקודות על המדרכה', `${k.defs(id)}
 ${k.sky(id, 1000, 420)}
 <g class="view tr">${poleTop(id, 500, 120, .95)}</g>

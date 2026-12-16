@@ -111,7 +111,7 @@ ${k.earthLimb(id, 500, 1600, 1300)}
   <rect x="140" y="40" width="300" height="60" fill="#d9dfe3" stroke="#b5bec6"/>
   <g class="arm tr" style="transform-origin:160px 40px"><path d="M160 40 L330 -40 L620 -10" stroke="#f2f4f6" stroke-width="12" fill="none" stroke-linecap="round"/><g transform="translate(620 -10)"><rect x="-16" y="-14" width="40" height="28" rx="5" fill="#ffd36b"/><g class="beam tr" opacity="0"><path d="M20 0 L-200 250 L-60 250Z" fill="#ff5a4a" opacity=".3"/></g></g></g>
 </g>
-<g class="cmp tr" opacity="0" transform="translate(60 330)"><rect width="300" height="70" rx="12" fill="#07172d" stroke="#4beeff" stroke-opacity=".5"/><text class="cmp-t" x="285" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g>`, 'boom');
+<g class="cmp tr" opacity="0" transform="translate(60 330)"><rect width="300" height="70" rx="12" fill="#07172d" stroke="#4beeff" stroke-opacity=".5"/><text class="cmp-t" x="285" y="44" text-anchor="start" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g>`, 'boom');
 }
 export function boomUpdate(svg, s) {
   const ang = [0, -8, -16][s.pos];

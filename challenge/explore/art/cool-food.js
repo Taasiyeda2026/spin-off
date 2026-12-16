@@ -35,7 +35,7 @@ ${k.building(id, 40, 120, 150, 140, { roof: '#7d8890' })}${k.building(id, 720, 1
 <g class="cabin-tag tr" opacity="0" transform="translate(485 100)"><rect x="-70" y="-22" width="140" height="44" rx="22" fill="#1f6fb4"/><text class="cabin-t" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g>
 <g class="log" transform="translate(60 390)">
   <rect width="880" height="190" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4" stroke-width="2"/>
-  <text x="850" y="34" text-anchor="end" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">חום בתא המטען לאורך הדרך</text>
+  <text x="850" y="34" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">חום בתא המטען לאורך הדרך</text>
   <path d="M60 150 H840" stroke="#2a4a6a" stroke-width="2"/><path d="M60 150 V50" stroke="#2a4a6a" stroke-width="2"/>
   <path d="M60 96 H840" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>
   ${['8:00', 'פקק', 'עומדים', 'הגענו'].map((t, i) => `<text x="${120 + i * 230}" y="178" text-anchor="middle" font-size="18" fill="#b9d3e5" font-family="${FONT}">${t}</text>`).join('')}
@@ -138,7 +138,7 @@ ${k.earthLimb(id, 500, 1500, 1240)}
 <path d="M140 150 Q380 60 560 130 T880 160" stroke="#4beeff" stroke-width="4" stroke-dasharray="10 10" fill="none" opacity=".6"/>
 ${LEGS.map((l, i) => `<g class="leg leg-${l.k}" transform="translate(${l.x} ${[150, 92, 128, 148, 165][i]})"><circle r="58" fill="#07172d" opacity=".75" stroke="#4beeff" stroke-opacity=".4"/>${icons[l.k]}</g>`).join('')}
 <g transform="translate(60 240)"><rect width="880" height="150" rx="14" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
-  <text x="850" y="30" text-anchor="end" font-size="18" font-weight="800" fill="#b9d3e5" font-family="${FONT}">רישום הקור של הדגימה</text>
+  <text x="850" y="30" text-anchor="start" font-size="18" font-weight="800" fill="#b9d3e5" font-family="${FONT}">רישום הקור של הדגימה</text>
   <path d="M40 120 H850" stroke="#2a4a6a" stroke-width="2"/>
   <g class="stow-log"></g></g>`, 'stow');
 }
