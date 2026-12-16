@@ -6,14 +6,14 @@ Scope: integrate the 119 painted assets in `challenge/explore/assets/{game,share
 ## Games
 | Game | Status | Desktop test (`t.sh <id> desk`) |
 |---|---|---|
-| cool-food | done | phone pass earlier; desktop re-run pending |
+| cool-food | done | PASS (after figure update) |
 | cool-drink | done | PASS |
-| cool-comfort | done | PASS (re-check after figure update pending) |
+| cool-comfort | done | PASS (after figure update) |
 | leak-water | done | PASS |
-| leak-light | done | PASS (re-check after figure update pending) |
-| leak-door | done | PASS (re-check after figure update pending) |
-| navigation-equipment | in progress (WIP: art wired, not browser-tested) | — |
-| message-calls | not started | — |
+| leak-light | done | PASS (after figure update) |
+| leak-door | done | PASS (after figure update) |
+| navigation-equipment | done | PASS |
+| message-calls | in progress | — |
 | message-broadcast | not started | — |
 | message-field | not started | — |
 | inspect-bridge | not started | — |
@@ -26,15 +26,16 @@ Scope: integrate the 119 painted assets in `challenge/explore/assets/{game,share
 
 ## Checks
 - 2026-12-16: merged main b0349cb (8 updated figures) and updated `R` for them.
+- 2026-12-16: desktop runs PASS, no console errors: cool-food, cool-comfort, leak-light, leak-door, navigation-equipment.
 
 ## Known gaps
 - shared/tree-02 has white patches (not used).
 - shadow-yard-background has a baked shadow (cropped out in cool-comfort).
 - Bottles are opaque paintings; transparency is simulated with multiply plus a live water layer.
 - leak-water compare-a/b.webp are no longer referenced.
+- navigation-equipment/sports-bench has a checker pattern baked in between the legs; clipped in code (`BENCH_CLIP`).
 
 ## Resume point
-1. Preview navigation-equipment scenes (hallScene, rowScene, tagScene, cargo), then run `t.sh navigation-equipment desk` (custom test `tests/explore/navigation-equipment.js`).
-2. Re-test cool-food, cool-comfort, leak-light, leak-door on desktop (figures changed proportions).
-3. Then message-calls → message-broadcast → message-field → inspect-bridge → inspect-pipe → inspect-pole.
-4. Final: desktop run of all 13, `node tests/explore-budget.mjs`, CI, acceptance report.
+1. message-calls: wire painted road zones (forest, descent, hills, open hills, village, tunnel, open area), moon and Apollo 8; make the village distinct using existing art only. Then `t.sh message-calls desk`.
+2. Then message-broadcast → message-field → inspect-bridge → inspect-pipe → inspect-pole.
+3. Final: desktop run of all 13, `node tests/explore-budget.mjs`, CI, acceptance report.
