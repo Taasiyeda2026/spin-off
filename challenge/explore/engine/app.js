@@ -5,7 +5,9 @@ import { STRINGS } from './strings.js';
 import { runMission } from './mission.js';
 
 const MISSIONS = {
-  'leak-water': () => import('../missions/he/leak-water.js')
+  'leak-water': () => import('../missions/he/leak-water.js'),
+  'navigation-equipment': () => import('../missions/he/navigation-equipment.js'),
+  'cool-drink': () => import('../missions/he/cool-drink.js')
 };
 
 const root = document.getElementById('app');

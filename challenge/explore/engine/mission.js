@@ -137,6 +137,12 @@ export function runMission(mission, { root, lang }) {
     const hand = h('span', { class: `coach coach-${kind}`, 'aria-hidden': 'true' }, h('span', { class: 'coach-ring' }), iconFrom('hand'));
     el.classList.add('has-coach');
     el.append(hand);
+    // on a small screen the toast may cover a low control: bring it to the middle
+    const r = el.getBoundingClientRect();
+    if (r.bottom > innerHeight - 170 || r.top < 60) {
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' });
+    }
     const off = () => { hand.remove(); el.classList.remove('has-coach'); host.removeEventListener('pointerdown', off, true); host.removeEventListener('keydown', off, true); };
     host.addEventListener('pointerdown', off, true);
     host.addEventListener('keydown', off, true);

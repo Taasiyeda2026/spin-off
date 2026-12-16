@@ -5,14 +5,22 @@ on:
       - 'challenge/explore/**'
       - 'challenge/explore.html'
       - 'challenge/leak-water.html'
+      - 'challenge/navigation-equipment.html'
+      - 'challenge/cool-drink.html'
+      - 'tests/explore.browser.js'
       - 'tests/explore-*'
+      - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
   push:
     paths:
       - 'challenge/explore/**'
       - 'challenge/explore.html'
       - 'challenge/leak-water.html'
+      - 'challenge/navigation-equipment.html'
+      - 'challenge/cool-drink.html'
+      - 'tests/explore.browser.js'
       - 'tests/explore-*'
+      - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
   workflow_dispatch:
 permissions:
@@ -50,7 +58,8 @@ jobs:
           RUN_DEVICE: ${{ matrix.device }}
         run: |
           mkdir -p shots
-          node tests/explore-leak-water.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
+          node tests/explore-budget.mjs
+          node tests/explore.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

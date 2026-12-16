@@ -2,7 +2,7 @@
 // Arabic is prepared as a slot: add an `ar` object with the same keys and missions/ar/<id>.js.
 export const STRINGS = {
   he: {
-    stages: ['התקבלה משימה', 'מחפשים רמזים', 'נכנסים לפעולה', 'מפענחים', 'שדר מהחלל', 'האתגר נחשף'],
+    stages: ['המשימה', 'ניסוי ראשון', 'ניסוי שני', 'מה חשוב?', 'שדר מהחלל', 'האתגר נחשף'],
     backToArticle: 'חזרה לכתבה',
     hint: 'רמז',
     noMoreHints: 'זה הרמז האחרון. נסו בעצמכם!',
