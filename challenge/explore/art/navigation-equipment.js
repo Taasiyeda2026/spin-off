@@ -5,6 +5,9 @@
 // every detail keeps the spot it had in the drawn version, so what can be seen from where is unchanged.
 import * as k from './kit.js';
 const A = n => k.asset('navigation-equipment', n);
+// The painted bench has a checker pattern baked in between its legs: show only seat, legs and crossbar.
+const BENCH_CLIP = '<clipPath id="ne-bench-clip" clipPathUnits="objectBoundingBox"><rect x="0" y="0" width="1" height=".27"/><rect x="0" y="0" width=".075" height="1"/><rect x=".922" y="0" width=".078" height="1"/><rect x="0" y=".575" width="1" height=".13"/></clipPath>';
+const bench = (x, y, w, h) => `<defs>${BENCH_CLIP}</defs>${k.img(A('sports-bench'), x, y, w, h, { clip: 'ne-bench-clip' })}`;
 
 /** Slots in the hall scene (bottom-centre of a bag, in viewBox units 1000×640). */
 export const SHELF = { x: 240, y: -45.8, s: .487 };   // the painted shelves: bays and boards fall on the slots
@@ -64,7 +67,7 @@ ${k.img(A('sports-hall-background'), 0, 0, 1000, 640, { fit: 'slice' })}
 <g><ellipse cx="96" cy="600" rx="34" ry="7" fill="#000" opacity=".2"/>${k.put('shared/boy-01', 92, 604, 206)}<ellipse cx="176" cy="586" rx="30" ry="6" fill="#000" opacity=".2"/>${k.put('shared/girl-02', 172, 590, 192)}</g>
 <g class="shelf"><ellipse cx="${SHELF.x + 768 * SHELF.s}" cy="442" rx="380" ry="12" fill="#000" opacity=".18"/>${k.img(A('equipment-shelves'), SHELF.x, SHELF.y, 1536 * SHELF.s, 1024 * SHELF.s)}</g>
 <rect class="row2-hl" x="${HALL.row2.x}" y="${HALL.row2.y}" width="${HALL.row2.w}" height="${HALL.row2.h}" rx="12" fill="none" stroke="#3ee6ff" stroke-width="5" stroke-dasharray="14 8" opacity="0"/>
-<g class="bench"><ellipse cx="660" cy="566" rx="330" ry="16" fill="#000" opacity=".18"/>${k.img(A('sports-bench'), 330, 466, 660, 94)}</g>
+<g class="bench"><ellipse cx="660" cy="566" rx="330" ry="16" fill="#000" opacity=".18"/>${bench(330, 466, 660, 94)}</g>
 <g class="ghost" opacity="0"><g style="${place(...HALL.slots.b3, W)}"><path d="M14 42 Q14 22 36 20 H164 Q186 22 186 42 V94 Q186 108 170 108 H30 Q14 108 14 94Z" fill="none" stroke="#3ee6ff" stroke-width="5" stroke-dasharray="10 6"/></g></g>
 <path class="trail" d="" fill="none" stroke="#3ee6ff" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round" opacity="0"/>
 <g class="bags">${bags.map(b => { const [x, y] = HALL.slots[b.slot]; return `<g class="bag-g${b.hidden ? ' is-off' : ''}${b.coatOn ? ' has-coat' : ''}" data-id="${b.id}" style="${place(x, y, W)}">${bag({ ...b, uid: `${uid}-${b.id}` })}</g>`; }).join('')}</g>
@@ -114,7 +117,7 @@ export function tagScene(uid) {
 <defs><linearGradient id="${id('wall')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe8da"/><stop offset="1" stop-color="#d7ccb6"/></linearGradient>
 <linearGradient id="${id('wood')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b77d"/><stop offset="1" stop-color="#b8844a"/></linearGradient></defs>
 ${k.img(A('sports-hall-background'), 0, -110, 1000, 640, { fit: 'slice', style: 'filter:blur(2px)' })}
-<ellipse cx="500" cy="420" rx="470" ry="18" fill="#000" opacity=".2"/>${k.img(A('sports-bench'), 40, 334, 920, 131)}
+<ellipse cx="500" cy="420" rx="470" ry="18" fill="#000" opacity=".2"/>${bench(40, 334, 920, 131)}
 <g class="twins">${twins}</g>
 <g class="hero" style="transform:translate(390px, 218px) scale(1.1)">${bag({ uid: `${uid}-hero`, ribbon: 'full' })}
   <g class="bigtag"><path d="M150 34 l22 -18" stroke="#cfd6de" stroke-width="3"/><rect x="150" y="-48" width="150" height="70" rx="10" fill="#fffef6" stroke="#c7b98d" stroke-width="3"/><text x="225" y="-18" text-anchor="middle" font-size="19" font-weight="800" fill="#1d2433" font-family="Heebo, sans-serif">אורי כהן</text><text x="225" y="10" text-anchor="middle" font-size="17" fill="#1d2433" font-family="Heebo, sans-serif">050-0000000</text></g>
