@@ -24,15 +24,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: desk, args: 'desk 1280 800' }
-          - { name: phone, args: 'phone 0 0 "iPhone 13"' }
-          - { name: tablet, args: 'tablet 0 0 "iPad Mini"' }
+          - { name: desk, size: '1280 800', device: '' }
+          - { name: phone, size: '0 0', device: 'iPhone 13' }
+          - { name: tablet, size: '0 0', device: 'iPad Mini' }
     name: Playthrough (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install Playwright and axe-core
         run: |
           npm i --no-save --no-package-lock playwright@1 axe-core@4
@@ -45,9 +45,12 @@ jobs:
         env:
           AXE: '1'
           OUT: shots
+          RUN_NAME: ${{ matrix.name }}
+          RUN_SIZE: ${{ matrix.size }}
+          RUN_DEVICE: ${{ matrix.device }}
         run: |
           mkdir -p shots
-          eval node tests/explore-leak-water.browser.js ${{ matrix.args }}
+          node tests/explore-leak-water.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
