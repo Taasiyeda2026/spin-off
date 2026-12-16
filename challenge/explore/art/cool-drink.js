@@ -79,7 +79,7 @@ ${layer('backpack')}
 ${layer('backpack-front-layer')}
 <g class="b-side">${bottle(id('S'), { tint: 'dark', level: .7, x: mx0 + 3 - 10 * sideS, y: pk(0, 896)[1] - 232 * sideS, s: sideS, solid: true })}</g>
 ${layer('backpack-mesh-pocket')}
-<g class="items"><ellipse cx="290" cy="404" rx="62" ry="7" fill="#2b1d0e" opacity=".35"/><ellipse cx="695" cy="406" rx="40" ry="5" fill="#2b1d0e" opacity=".35"/><rect x="250" y="370" width="90" height="34" rx="12" fill="#e8d7b9" stroke="#8a7a5a" stroke-width="2"/><rect x="236" y="342" width="80" height="32" rx="10" fill="#c44f3a"/><rect x="660" y="384" width="70" height="22" rx="8" fill="#4f7a3c"/><circle cx="300" cy="332" r="18" fill="#f2c14e"/></g>
+<g class="items"><ellipse cx="275" cy="404" rx="84" ry="8" fill="#2b1d0e" opacity=".35"/>${k.box('navigation-equipment/coat-olive', 195, 334, 160)}</g>
 <g class="heat" stroke="#ff9b4a" stroke-width="5" fill="none" stroke-linecap="round"><path d="M${mx1 + 30} 230 q12 -16 0 -32 t0 -32"/><path d="M${mx1 + 66} 250 q12 -16 0 -32 t0 -32"/></g>
 <g class="sign-stop" transform="translate(220 150)"><circle r="56" fill="#0b1a33" stroke="#ffd36b" stroke-width="5"/><rect x="-20" y="-24" width="14" height="48" rx="4" fill="#ffd36b"/><rect x="6" y="-24" width="14" height="48" rx="4" fill="#ffd36b"/></g>
 <g class="mini-therm" transform="translate(820 140)"><rect x="-14" y="0" width="28" height="170" rx="14" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><circle cx="0" cy="176" r="22" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><rect class="mt-fill" x="-7" y="110" width="14" height="66" rx="7"/><circle class="mt-bulb" cx="0" cy="176" r="14"/></g>

@@ -50,8 +50,8 @@ ${k.img(k.asset('cool-comfort', 'shadow-yard-background'), -YARD.sx * YS, -YARD.
 <path d="M80 200 Q500 -40 920 200" stroke="#fff" stroke-width="3" stroke-dasharray="6 10" fill="none" opacity=".6"/>
 <g class="sun-g tr-slow">${k.sun(id, 0, 0, 52)}</g>
 <g class="chalk" stroke="#fff" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity=".8"><rect x="462" y="420" width="166" height="40" rx="4"/></g>
-<path class="sh sh-wall tr-slow" d="" fill="#2c3a44" opacity=".42"/>
-<path class="sh sh-tree tr-slow" d="" fill="#2c3a44" opacity=".42"/>
+<path class="sh sh-wall tr-slow" d="" fill="#2c3a44" opacity=".42" filter="url(#${id('soft')})"/>
+<path class="sh sh-tree tr-slow" d="" fill="#2c3a44" opacity=".42" filter="url(#${id('soft')})"/>
 <g><g clip-path="url(#${id('wc')})">${k.img(k.asset('cool-comfort', 'schoolyard-wall'), 460 - WW * .985, 136, WW, WH)}</g><path d="M380 440 H460" stroke="#5d564a" stroke-width="3" opacity=".5"/></g>
 ${k.put('shared/tree-01', 900, 446, 300)}
 ${b('east', 235)}${b('wall', 545)}${b('tree', 860)}
@@ -61,8 +61,9 @@ ${b('east', 235)}${b('wall', 545)}${b('tree', 860)}
 /** Shadow polygons for time t (0 morning, 1 noon, 2 afternoon). The sun is low on one side, then high. */
 export function shadows(t) {
   const len = [260, 30, 260][t], dir = [1, 0, -1][t];
-  const wall = dir > 0 ? `M460 440 L460 300 L${460 + len} 380 L${460 + len} 470 L460 470Z`
-    : dir < 0 ? `M380 440 L380 300 L${380 - len} 380 L${380 - len} 470 L380 470Z`
+  // the wall's shadow lies on the ground strip where the benches stand, on the side away from the sun
+  const wall = dir > 0 ? `M460 404 L${460 + len} 404 L${490 + len} 478 L460 478Z`
+    : dir < 0 ? `M380 404 L${380 - len} 404 L${350 - len} 478 L380 478Z`
       : `M372 440 H468 V458 H372Z`;
   const tx = 900 + dir * 200;
   const tree = `M${tx - 95} 475 Q${tx} 405 ${tx + 95} 475 Q${tx} 520 ${tx - 95} 475Z`;
@@ -76,7 +77,7 @@ export function groupScene(uid) {
 ${k.img(k.asset('cool-comfort', 'schoolyard-background'), 0, 0, 1000, 460, { fit: 'slice', align: 'xMidYMax' })}
 <g class="sun-big tr" opacity="0">${k.sun(id, 520, 60, 70)}</g>
 ${[220, 520, 820].map(x => `<ellipse cx="${x + 10}" cy="402" rx="110" ry="11" fill="#26323a" opacity=".28"/>${benchAt(x, 400, 200)}`).join('')}
-<g class="hot-tag tr" opacity="0">${k.tag(220, 300, 'חם מאוד', { bg: '#c2512e', w: 130 })}</g>
+<g class="hot-tag tr" opacity="0">${k.tag(220, 196, 'חם מאוד', { bg: '#c2512e', w: 130 })}</g>
 <g class="route tr" opacity="0" stroke="#4beeff" stroke-width="6" stroke-dasharray="14 10" fill="none" stroke-linecap="round"><path d="M260 330 Q370 270 480 330"/><path d="M560 330 Q670 270 780 330"/></g>
 <g class="route tr" opacity="0">${k.tag(370, 250, '10:00', { w: 96 })}${k.tag(670, 250, '12:00', { w: 96 })}</g>
 <g class="group tr">${[[150, 'shared/guide-standing', 210], [212, 'shared/boy-02', 150], [252, 'shared/girl-01', 146], [292, 'shared/boy-01', 152]].map(([x, key, hh]) => `<ellipse cx="${x}" cy="436" rx="${key.includes('guide') ? 34 : 20}" ry="6" fill="#26323a" opacity=".32"/>${k.put(key, x, 438, hh)}`).join('')}</g>`, 'group');

@@ -45,7 +45,7 @@ export function pathScene(time, uid) {
 </defs>
 ${k.img(A(noon ? 'garden-path-noon' : 'garden-path-morning'), 0, 0, 800, 450, { fit: 'slice' })}
 <g class="stain"><path d="${wet}" fill="url(#${id('wet')})" opacity=".78" filter="url(#${id('edge')})" style="mix-blend-mode:multiply"/><path d="${wet}" fill="none" stroke="#3e372d" stroke-width="2.5" opacity=".35" filter="url(#${id('edge')})"/>
-  <g fill="#eef6fb" opacity="${noon ? .6 : .45}"><ellipse cx="${cx - 18}" cy="${cy - 4}" rx="26" ry="3" transform="rotate(-6 ${cx - 18} ${cy - 4})"/><ellipse cx="${cx + 30}" cy="${cy - 12}" rx="15" ry="2.2"/><ellipse cx="${cx - 50}" cy="${cy + 10}" rx="10" ry="1.8"/></g></g>
+  <g fill="#eef6fb" opacity="${noon ? .28 : .22}" filter="url(#${id('soft')})"><ellipse cx="${cx - 18}" cy="${cy - 2}" rx="30" ry="2.2" transform="rotate(-6 ${cx - 18} ${cy - 2})"/><ellipse cx="${cx + 30}" cy="${cy - 8}" rx="16" ry="1.6"/></g></g>
 <g fill="#2a2a1c" opacity="${noon ? .55 : .4}" filter="url(#${id('soft')})" style="mix-blend-mode:multiply">${shade}</g>
 <rect width="800" height="450" fill="${noon ? 'rgba(255,250,235,.05)' : 'rgba(255,190,120,.08)'}"/>
 </svg>`;

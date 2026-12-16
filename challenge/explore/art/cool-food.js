@@ -74,7 +74,7 @@ export function boxScene(uid) {
 ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 480, { align: 'xMidYMax' })}
 <g class="sunny tr" opacity="0"><linearGradient id="${id('sunw')}"><stop offset="0" stop-color="#ffd25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></linearGradient><rect width="600" height="480" fill="url(#${id('sunw')})"/>${k.sun(id, 80, 70, 60)}</g>
 <g class="busdoor">${k.box('cool-food/bus-door', -430, 12, 540)}</g>
-<g class="ball tr" opacity="0" transform="translate(320 440)"><circle r="18" fill="#e2503c"/><path d="M-18 0 H18 M0 -18 V18" stroke="#fff" stroke-width="2"/></g>
+<g class="ball tr" opacity="0" transform="translate(372 436)"><ellipse cy="20" rx="22" ry="5" fill="#000" opacity=".3"/><defs><radialGradient id="${id('ball')}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".6" stop-color="#e2503c"/><stop offset="1" stop-color="#9a2a1e"/></radialGradient></defs><circle r="21" fill="url(#${id('ball')})"/><path d="M-20 -4 Q0 6 20 -4 M-6 -20 Q4 0 -6 20" stroke="#fff3e0" stroke-width="3" fill="none" opacity=".85"/></g>
 ${box('a', 280)}${box('b', 720)}`, 'boxes');
 }
 // open: the lid stands up on its back hinge, above the rim, seen from below
@@ -89,7 +89,7 @@ export function boxUpdate(svg, s) {
   b.querySelector('.inside').style.opacity = s.reveal ? 1 : 0;
   svg.querySelector('.sunny').style.opacity = s.door ? 1 : 0;
   svg.querySelector('.ball').style.opacity = s.opens > 0 ? 1 : 0;
-  a.setAttribute('transform', `translate(${s.door ? 230 : 280} 400)`);
+  a.setAttribute('transform', `translate(${s.door ? 210 : 280} 400)`);
   for (const [g, t] of [[a, s.ta], [b, 21]]) {
     const th = g.querySelector('.therm-g');
     th.style.opacity = s.reveal ? 1 : 0;

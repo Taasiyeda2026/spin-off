@@ -1,42 +1,66 @@
-# Painted-asset integration — status
+# Painted-asset integration: status
 
-Branch: `claude/explore-art-assets` (from main). Draft PR, no merge or deploy without approval.
-Scope: integrate the 119 painted assets in `challenge/explore/assets/{game,shared}/game/` into 13 existing explore games. Desktop only. Mechanics, pedagogy, text and scoring are unchanged.
+Branch: `claude/explore-art-assets`. Draft PR #64. No merge or deploy without approval.
+Current scope: acceptance review of 8 games, on desktop only. Images are not edited or generated here. Image defects are listed in `ASSET-CORRECTIONS.md`.
+Partial work on a 9th game (message-broadcast) is saved on branch `claude/explore-art-broadcast-wip` and reverted here.
 
-## Games
-| Game | Status | Desktop test (`t.sh <id> desk`) |
-|---|---|---|
-| cool-food | done | PASS (after figure update) |
-| cool-drink | done | PASS |
-| cool-comfort | done | PASS (after figure update) |
-| leak-water | done | PASS |
-| leak-light | done | PASS (after figure update) |
-| leak-door | done | PASS (after figure update) |
-| navigation-equipment | done | PASS |
-| message-calls | done | PASS |
-| message-broadcast | in progress | — |
-| message-field | not started | — |
-| inspect-bridge | not started | — |
-| inspect-pipe | not started | — |
-| inspect-pole | not started (use updated father/maya figures) | — |
+## Acceptance, 8 games (2026-12-16)
 
-## How it works
-- `art/kit.js`: `asset(game,name)`, `img()`, `put(key,x,feetY,h)`, `box(key,x,y,w)`, and the `R` table (width/height for each asset). Update `R` whenever an image file changes size.
-- Dynamic parts (water levels, glows, shadows, beams, glass) stay as live SVG/CSS layered over the images.
+| Game | Technical | Visual | Pedagogy and UX | Approved? | Blocking image |
+|---|---|---|---|---|---|
+| cool-food | PASS | open lid floats | PASS | **No** | ASSET-CORRECTIONS #2 |
+| cool-drink | PASS | bottles opaque (multiply workaround) | PASS | **No** | #1 (critical) |
+| cool-comfort | PASS | PASS (shadow-yard crop works; #5 is an improvement) | PASS | Yes | — |
+| leak-water | PASS | PASS (#6, #7 are improvements) | PASS | Yes | — |
+| leak-light | PASS | gyroscope checker visible | PASS | **No** | #4 |
+| leak-door | PASS | PASS | PASS | Yes | — |
+| navigation-equipment | PASS | bench checker (hidden by clip workaround) | PASS | **No** | #3 |
+| message-calls | PASS | PASS (drawn bus, Earth and room: #9 is an improvement) | PASS | Yes | — |
 
-## Checks
-- 2026-12-16: merged main b0349cb (8 updated figures) and updated `R` for them.
-- 2026-12-16: desktop runs PASS, no console errors: cool-food, cool-comfort, leak-light, leak-door, navigation-equipment.
-- message-calls: PASS. Road stretches mapped onto the painted road (`ROAD[].at`), with a live highlight on the current stretch and leader lines from the labels; order and signal values unchanged.
+Not all 8 are approved, so PR #64 stays a draft. Nothing is merged or deployed.
 
-## Known gaps
-- shared/tree-02 has white patches (not used).
-- shadow-yard-background has a baked shadow (cropped out in cool-comfort).
-- Bottles are opaque paintings; transparency is simulated with multiply plus a live water layer.
-- leak-water compare-a/b.webp are no longer referenced.
-- navigation-equipment/sports-bench has a checker pattern baked in between the legs; clipped in code (`BENCH_CLIP`).
+## Checks run
+- Desktop playthrough (`tests/explore.browser.js desk 1280 800` with AXE), each game from the article to the summary:
+  - entry from the article;
+  - every step, including the planned wrong path and its feedback;
+  - space console, 4 discoveries, replay, restart dialog, back to the article;
+  - no storage writes, axe clean, no console errors.
+- All 8 games PASS. The four games changed in this round (cool-food, cool-drink, cool-comfort, leak-water) were re-run after the fixes and PASS.
+- `node tests/explore-budget.mjs`: budget OK.
+- Branch in sync with `main`, which has no newer images (checked 2026-12-16).
+- CI ("Exploration space checks": desk, desk-short, phone, tablet, all games): the last finished runs (f528b79, 293cbf8) are green. Newer runs were queued at the time of writing.
+- Student-eye review of every screenshot, every scene:
+  - the instructions say what to do;
+  - feedback appears after each action, and every wrong choice gets an explanation;
+  - each step ends in a discovery that the summary repeats;
+  - the space link is a NASA-sourced story that follows the console.
+
+## Fixed in the acceptance round (code only: placement, scale, layer order)
+- **cool-food:**
+  - the "gear taken out" marker read as a red crosshair; it is now a ball, next to box A;
+  - box A moves visibly toward the door (prompt: "next to the door, in the sun").
+- **cool-drink:** flat drawn shapes for the unpacked items are replaced by an existing painted coat.
+- **cool-comfort:**
+  - the wall shadow rose up the far yard like a gray box; it now lies on the ground strip of the benches, on the side away from the sun, with soft edges;
+  - the "חם מאוד" tag was hidden behind the group; it moved above the heads.
+- **leak-water:** two white ovals on the wet stain looked like eyes; they are now a faint sheen.
+- **Reverted:** a squashed, flipped lid copy (image distortion) and a "solid" bottle variant. Both were workarounds for image defects and are against the rules.
+
+## Known gaps (re-checked)
+- Bottles: the image is opaque. ASSET-CORRECTIONS #1 (critical).
+- Cooler: no open-lid image. #2.
+- Sports bench: checker painted in; clipped in code. #3.
+- Gyroscope: checker painted in. #4.
+- Shadow-yard background: baked shadow; cropped in code. #5.
+- Soil cutaway and pipe: composed in code. #6, #7.
+- tree-02: white patches; not used. #10.
+- leak-water compare-a/b.webp are no longer referenced (no defect).
 
 ## Resume point
-1. message-broadcast: stage, performer, camera, living room, grandparents, TV frame (live broadcast inside the frame), router. Then `t.sh message-broadcast desk`.
-2. Then message-field → inspect-bridge → inspect-pipe → inspect-pole.
-3. Final: desktop run of all 13, `node tests/explore-budget.mjs`, CI, acceptance report.
+1. Wait for new images from the owner (ASSET-CORRECTIONS #1 to #4 block approval).
+2. For each new image:
+   - update `R` in `art/kit.js`;
+   - remove the matching workaround (list at the end of ASSET-CORRECTIONS.md);
+   - re-run `t.sh <game> desk`.
+3. When all 8 are approved and CI is green, the owner has approved merge and deploy of these 8 games. Then check them on the live site.
+4. Do not start the remaining 5 games, mobile, tablet or Arabic without new approval.
