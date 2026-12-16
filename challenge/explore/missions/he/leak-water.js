@@ -1,7 +1,7 @@
 // מרחב חקר: מוצאים נזילה. כל הטקסט והנתונים של המשימה, בלי לוגיקה.
 // מקור התוכן: challenge/leak-water.html (״מוצאים נזילה״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · ניסוי ראשון · ניסוי שני · מה חשוב? · שדר מהחלל · האתגר נחשף (כ־7 דקות).
-import { soilScene, SOIL, tradeScene } from '../../art/leak-water.js';
+import { soilScene, SOIL, tradeScene, pathScene } from '../../art/leak-water.js';
 import { stationScene } from '../../space/art.js';
 
 export default {
@@ -27,16 +27,17 @@ export default {
       { mechanic: 'compare', config: {
         title: 'שתי תמונות של סהר',
         goal: 'סהר בטוח שהכתם גדל. הוא צודק?',
-        a: { label: 'אתמול 7:30', image: 'assets/leak-water/compare-a.webp', imageSmall: 'assets/leak-water/compare-a-640.webp', alt: 'השביל אתמול בבוקר' },
-        b: { label: 'היום 12:30', image: 'assets/leak-water/compare-b.webp', imageSmall: 'assets/leak-water/compare-b-640.webp', alt: 'השביל היום בצהריים' },
+        scene: pathScene,
+        a: { label: 'אתמול 7:30', time: 'morning', alt: 'השביל אתמול בבוקר' },
+        b: { label: 'היום 12:30', time: 'noon', alt: 'השביל היום בצהריים' },
         predictQ: 'מה אתם חושבים? הכתם גדל?',
         predict: ['כן, גדל', 'לא בטוח'],
         swipePrompt: 'גררו את הקו והשוו בין התמונות.',
         probePrompt: 'געו בכל אזור כהה: מים או צל?',
         targets: [
-          { id: 'w', x: .68, y: .66, r: .13, kind: 'wet', label: 'רטוב', msg: 'רטוב באמת. זה הכתם.' },
-          { id: 's1', x: .47, y: .83, r: .08, kind: 'shadow', label: 'צל', msg: 'יבש! זה רק צל של העץ.' },
-          { id: 's2', x: .77, y: .35, r: .07, kind: 'shadow', label: 'צל', msg: 'יבש. גם זה צל.' }
+          { id: 'w', x: .59, y: .675, r: .11, kind: 'wet', label: 'רטוב', msg: 'רטוב באמת. זה הכתם.' },
+          { id: 's1', x: .47, y: .82, r: .08, kind: 'shadow', label: 'צל', msg: 'יבש! זה רק צל של העץ.' },
+          { id: 's2', x: .43, y: .46, r: .07, kind: 'shadow', label: 'צל', msg: 'יבש. גם זה צל.' }
         ],
         reveal: 'הכתם לא גדל! בצהריים הצל נפל לידו, ולכן הוא נראה גדול.',
         rememberKey: 'photos',

@@ -1,5 +1,9 @@
 // Illustrations for "מוצאים נזילה". Trusted SVG markup built in code (no user data).
 // Semi-realistic: one light direction, gradients for material, soft shadows, layered depth.
+// Painted layers (paths, soil, pipe, valve, plants) come from assets/leak-water/game; water, wetness and
+// shadows stay live here so they can change.
+import * as k from './kit.js';
+const A = n => k.asset('leak-water', n);
 
 const LEAF = (x, y, r, c1, c2, rot = 0) =>
   `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.55}" transform="rotate(${rot} ${x} ${y})" fill="${c1}"/><path d="M${x - r * 0.8} ${y} Q ${x} ${y - r * 0.12} ${x + r * 0.8} ${y}" transform="rotate(${rot} ${x} ${y})" stroke="${c2}" stroke-width="1.2" fill="none" opacity=".7"/>`;
@@ -20,64 +24,30 @@ function plants(x0, y0, w, seed, scale = 1) {
   return out;
 }
 
-/** The school path seen from the same spot as the article photo, at two times of day. */
+/** The school path at two times of day (painted backgrounds). The wet stain is the same in both; at noon the
+ *  tree's shade lies right beside it, so it looks bigger. Coordinates in an 800×450 box. */
+export const STAIN = { x: 472, y: 304 };
 export function pathScene(time, uid) {
   const noon = time === 'noon';
   const id = s => `${uid}-${s}`;
-  const pathPoly = '40,450 210,330 360,230 470,150 520,110 590,110 610,150 640,230 690,330 760,450';
-  // dappled tree shade: morning falls on the grass at the left; at noon it lies across the path
-  const shadeMorning = [[70, 330, 46, 20], [120, 372, 52, 22], [40, 400, 40, 18], [150, 300, 30, 13], [95, 420, 36, 15], [700, 160, 40, 14], [735, 190, 30, 12]];
-  const shadeNoon = [[264, 333, 58, 24], [300, 360, 42, 18], [225, 350, 34, 14], [332, 312, 30, 14], [616, 216, 44, 18], [640, 236, 30, 13], [590, 200, 26, 11], [250, 300, 22, 10]];
-  const shade = (noon ? shadeNoon : shadeMorning)
-    .map(([x, y, rx, ry], i) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${-28 + (i % 3) * 8} ${x} ${y})"/>`).join('');
-  const joints = [168, 205, 245, 290, 340, 395].map((y, i) => {
-    const t = (450 - y) / 340, xl = 40 + (480 - 40) * t * 1.02, xr = 760 - (760 - 600) * t;
-    return `<path d="M${xl.toFixed(0)} ${y} L${xr.toFixed(0)} ${y + 6 - i}" />`;
-  }).join('');
-  const wet = 'M330 292 C 300 270 340 246 380 252 C 410 240 452 232 470 248 C 500 236 520 214 548 196 C 560 186 574 170 566 160 C 580 166 586 186 574 206 C 560 230 532 248 506 266 C 496 290 470 318 430 322 C 396 330 352 318 330 292 Z';
-  const tint = noon ? 'rgba(255,250,235,.06)' : 'rgba(255,190,120,.10)';
+  const { x: cx, y: cy } = STAIN;
+  const wet = `M${cx - 78} ${cy + 6} C${cx - 92} ${cy - 10} ${cx - 54} ${cy - 22} ${cx - 22} ${cy - 18} C${cx + 4} ${cy - 30} ${cx + 44} ${cy - 26} ${cx + 58} ${cy - 12} C${cx + 82} ${cy - 10} ${cx + 88} ${cy + 8} ${cx + 66} ${cy + 18} C${cx + 44} ${cy + 30} ${cx + 2} ${cy + 26} ${cx - 24} ${cy + 24} C${cx - 52} ${cy + 28} ${cx - 72} ${cy + 20} ${cx - 78} ${cy + 6}Z`;
+  // dappled shade of the tree: in the morning it falls on the bed at the left; at noon on the path, beside the stain
+  const dapple = (x0, y0, w, hh, n, seed) => { let r = seed; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    return Array.from({ length: n }, () => { const x = x0 + rnd() * w, y = y0 + rnd() * hh, rx = 6 + rnd() * 16; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(1)}" ry="${(rx * (.3 + rnd() * .2)).toFixed(1)}" transform="rotate(${(-20 + rnd() * 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join(''); };
+  const shade = noon ? dapple(300, 330, 150, 70, 60, 3) + dapple(290, 196, 110, 22, 22, 9)
+    : dapple(20, 300, 150, 120, 50, 5);
   return `<svg class="scene" viewBox="0 0 800 450" role="img" aria-label="${noon ? 'השביל בצהריים' : 'השביל בבוקר'}" preserveAspectRatio="xMidYMid slice">
 <defs>
-  <linearGradient id="${id('grass')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8f43"/><stop offset="1" stop-color="#3f7232"/></linearGradient>
-  <linearGradient id="${id('mulch')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset="1" stop-color="#6b4325"/></linearGradient>
-  <linearGradient id="${id('pave')}" x1="0" y1="1" x2=".4" y2="0"><stop offset="0" stop-color="${noon ? '#d9d3c7' : '#cfc4b2'}"/><stop offset="1" stop-color="${noon ? '#c9c2b4' : '#bfb3a0'}"/></linearGradient>
-  <radialGradient id="${id('wet')}" cx=".45" cy=".55" r=".7"><stop offset="0" stop-color="#5a5547"/><stop offset=".75" stop-color="#6d665a"/><stop offset="1" stop-color="#857d70"/></radialGradient>
-  <linearGradient id="${id('wood')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a2754c"/><stop offset="1" stop-color="#6f4b2c"/></linearGradient>
-  <linearGradient id="${id('wall')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a65a44"/><stop offset="1" stop-color="#8c4836"/></linearGradient>
-  <filter id="${id('soft')}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
-  <clipPath id="${id('pathclip')}"><polygon points="${pathPoly}"/></clipPath>
+  <radialGradient id="${id('wet')}" cx=".45" cy=".55" r=".7"><stop offset="0" stop-color="#4a4236"/><stop offset=".75" stop-color="#5f5649"/><stop offset="1" stop-color="#7a7062"/></radialGradient>
+  <filter id="${id('soft')}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  <filter id="${id('edge')}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4"/></filter>
 </defs>
-<rect width="800" height="450" fill="url(#${id('grass')})"/>
-<rect x="0" y="0" width="800" height="120" fill="url(#${id('wall')})"/>
-<g stroke="#7a3e2f" stroke-width="1" opacity=".55">${Array.from({ length: 6 }, (_, i) => `<path d="M0 ${20 * i + 10} H800"/>`).join('')}</g>
-<rect x="420" y="10" width="300" height="70" rx="3" fill="#a9c4d3" stroke="#e8eef2" stroke-width="5"/>
-<path d="M520 10v70M620 10v70" stroke="#e8eef2" stroke-width="4"/>
-<rect x="0" y="108" width="800" height="40" fill="#3d6d31"/>
-${plants(10, 150, 400, 7, 1.1)}${plants(600, 150, 200, 21, 1)}
-<path d="M0 160 L800 160 L800 450 L0 450 Z" fill="url(#${id('mulch')})" opacity=".9"/>
-<g opacity=".35" fill="#4d2f18">${Array.from({ length: 70 }, (_, i) => `<rect x="${(i * 97) % 800}" y="${165 + ((i * 53) % 280)}" width="7" height="2.4" rx="1" transform="rotate(${(i * 37) % 180} ${(i * 97) % 800} ${165 + ((i * 53) % 280)})"/>`).join('')}</g>
-<g>
-  <path d="M30 212 L330 186 L330 236 L30 268 Z" fill="url(#${id('wood')})"/>
-  <path d="M30 212 L330 186 L352 192 L54 220 Z" fill="#b98a5d"/>
-  <path d="M54 220 L352 192 L352 200 L54 230Z" fill="#4b3020"/>
-  <path d="M30 240 L330 211" stroke="#5c3d24" stroke-width="2" opacity=".6"/>
-  ${plants(60, 212, 270, 3, 1.15)}
-</g>
-<polygon points="${pathPoly}" fill="url(#${id('pave')})"/>
-<g clip-path="url(#${id('pathclip')})" stroke="#9d9384" stroke-width="2" opacity=".55">${joints}</g>
-<g clip-path="url(#${id('pathclip')})">
-  <path d="${wet}" fill="url(#${id('wet')})" opacity=".92"/>
-  <path d="${wet}" fill="none" stroke="#4a463b" stroke-width="3" opacity=".45"/>
-  <g fill="#e9f3fb" opacity="${noon ? 0.55 : 0.4}">
-    <ellipse cx="402" cy="282" rx="26" ry="3.5" transform="rotate(-14 402 282)"/>
-    <ellipse cx="456" cy="262" rx="16" ry="2.5" transform="rotate(-20 456 262)"/>
-    <ellipse cx="520" cy="230" rx="12" ry="2" transform="rotate(-35 520 230)"/>
-    <ellipse cx="372" cy="300" rx="10" ry="2" transform="rotate(-10 372 300)"/>
-  </g>
-  <g fill="#1d2416" opacity="${noon ? 0.42 : 0.3}" filter="url(#${id('soft')})">${noon ? shade : ''}</g>
-</g>
-<g fill="#1d2416" opacity=".33" filter="url(#${id('soft')})">${noon ? '' : shade}</g>
-<rect width="800" height="450" fill="${tint}"/>
+${k.img(A(noon ? 'garden-path-noon' : 'garden-path-morning'), 0, 0, 800, 450, { fit: 'slice' })}
+<g class="stain"><path d="${wet}" fill="url(#${id('wet')})" opacity=".78" filter="url(#${id('edge')})" style="mix-blend-mode:multiply"/><path d="${wet}" fill="none" stroke="#3e372d" stroke-width="2.5" opacity=".35" filter="url(#${id('edge')})"/>
+  <g fill="#eef6fb" opacity="${noon ? .6 : .45}"><ellipse cx="${cx - 18}" cy="${cy - 4}" rx="26" ry="3" transform="rotate(-6 ${cx - 18} ${cy - 4})"/><ellipse cx="${cx + 30}" cy="${cy - 12}" rx="15" ry="2.2"/><ellipse cx="${cx - 50}" cy="${cy + 10}" rx="10" ry="1.8"/></g></g>
+<g fill="#2a2a1c" opacity="${noon ? .55 : .4}" filter="url(#${id('soft')})" style="mix-blend-mode:multiply">${shade}</g>
+<rect width="800" height="450" fill="${noon ? 'rgba(255,250,235,.05)' : 'rgba(255,190,120,.08)'}"/>
 </svg>`;
 }
 
@@ -115,6 +85,18 @@ function stones(seed, n, x0, x1, top, depth) {
   return out;
 }
 
+/** The painted irrigation pipe as a chain: plain lengths (coupling to coupling) then the end piece whose elbow
+ *  rises at x = riserX. Nothing is stretched; t is the pipe's thickness, rot a small tilt about the elbow. */
+const PIPE = { seg0: 100, seg1: 800, end: 1254, tube: 738, thick: 136, riser: 1180 };
+function pipeChain(uid, riserX, y, t, rot = 0, n = 6) {
+  const sc = t / PIPE.thick, segW = (PIPE.seg1 - PIPE.seg0) * sc, endX = riserX - (PIPE.riser - PIPE.seg1) * sc;
+  const cid = `${uid}-pseg`, eid = `${uid}-pend`;
+  const piece = (x0src, x1src, at, clip) => `<g clip-path="url(#${clip})" transform="translate(${(at - x0src * sc).toFixed(1)} 0)">${k.img(A('garden-water-pipe'), 0, y - PIPE.tube * sc, 1254 * sc, 1254 * sc)}</g>`;
+  return `<defs><clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><rect x="${(PIPE.seg0 * sc).toFixed(1)}" y="${y - t * 2}" width="${segW.toFixed(1)}" height="${t * 4}"/></clipPath>
+<clipPath id="${eid}" clipPathUnits="userSpaceOnUse"><rect x="${(PIPE.seg1 * sc).toFixed(1)}" y="${y - t * 5}" width="${((PIPE.end - PIPE.seg1) * sc).toFixed(1)}" height="${t * 7}"/></clipPath></defs>
+<g transform="rotate(${rot} ${riserX} ${y})">${Array.from({ length: n }, (_, i) => piece(PIPE.seg0, PIPE.seg1, endX - segW * (n - i), cid)).join('')}${piece(PIPE.seg1, PIPE.end, endX, eid)}</g>`;
+}
+
 export function soilScene(uid) {
   const id = s => `${uid}-${s}`;
   const S = SOIL;
@@ -147,17 +129,15 @@ export function soilScene(uid) {
 </defs>
 <rect width="1000" height="520" fill="url(#${id('sky')})"/>
 <rect width="1000" height="520" fill="url(#${id('sun')})"/>
-<g fill="#fff" opacity=".75"><ellipse cx="180" cy="62" rx="70" ry="16"/><ellipse cx="225" cy="52" rx="40" ry="16"/><ellipse cx="560" cy="88" rx="56" ry="12"/><ellipse cx="596" cy="80" rx="30" ry="11"/></g>
-<g opacity=".42" filter="url(#${id('blur')})" class="far"><path d="M370 96 L630 80 L890 96 L890 240 L370 240Z" fill="#c9a48d"/><path d="M360 98 L630 78 L900 98" stroke="#a9826b" stroke-width="6" fill="none"/><g fill="#e8f1f4"><rect x="392" y="118" width="34" height="24" rx="2"/><rect x="454" y="118" width="34" height="24" rx="2"/><rect x="516" y="118" width="34" height="24" rx="2"/><rect x="578" y="118" width="34" height="24" rx="2"/><rect x="640" y="118" width="34" height="24" rx="2"/><rect x="702" y="118" width="34" height="24" rx="2"/><rect x="764" y="118" width="34" height="24" rx="2"/><rect x="826" y="118" width="34" height="24" rx="2"/><rect x="392" y="156" width="34" height="24" rx="2"/><rect x="454" y="156" width="34" height="24" rx="2"/><rect x="516" y="156" width="34" height="24" rx="2"/><rect x="578" y="156" width="34" height="24" rx="2"/><rect x="640" y="156" width="34" height="24" rx="2"/><rect x="702" y="156" width="34" height="24" rx="2"/><rect x="764" y="156" width="34" height="24" rx="2"/><rect x="826" y="156" width="34" height="24" rx="2"/></g></g><g fill="#6f8f5a" opacity=".55"><ellipse cx="360" cy="200" rx="60" ry="44"/><ellipse cx="430" cy="214" rx="48" ry="34"/><ellipse cx="900" cy="196" rx="64" ry="48"/><ellipse cx="830" cy="214" rx="44" ry="32"/></g>
+${k.img(A('garden-path-background'), 0, -20, 1000, 562, { fit: 'slice', align: 'xMidYMin', style: 'filter:blur(1.2px) saturate(.9)', op: .9 })}
 <g clip-path="url(#${id('ground')})">
   <polygon points="0,520 ${line(0)} 1000,520" fill="url(#${id('top')})"/>
+  ${k.img(A('garden-soil-cutaway'), -140, 40, 1280, 640)}
   <polygon points="0,520 ${wave(S.clayDepth, 3, 1)} 1000,520" fill="url(#${id('clay')})"/>
   <g stroke="#b56a44" stroke-width="1.4" fill="none" opacity=".5"><polyline points="${wave(S.clayDepth + 18, 2, 2)}"/><polyline points="${wave(S.clayDepth + 38, 2.5, 3)}"/><polyline points="${wave(S.clayDepth + 56, 2, 4)}"/></g>
   <polygon points="0,520 ${wave(S.clayDepth + 72, 4, 5)} 1000,520" fill="url(#${id('deep')})"/>
   <rect width="1000" height="520" fill="#000" filter="url(#${id('grain')})" opacity=".35"/>
-  ${stones(11, 26, 20, 990, S.surface, 40).replaceAll('url(#STONE)', `url(#STONE)`)}
   ${stones(29, 14, 20, 990, x => S.surface(x) + S.clayDepth + 70, 60)}
-  ${roots}
   <polygon points="600,${S.surface(600) + 3} 900,${S.surface(900) + 3} 900,${S.surface(900) + 22} 600,${S.surface(600) + 22}" fill="#8c8273"/>
   <g fill="#b3aa9b">${Array.from({ length: 30 }, (_, i) => { const x = 604 + i * 10; return `<circle cx="${x}" cy="${(S.surface(x) + 10 + (i % 3) * 3).toFixed(1)}" r="${1.6 + (i % 2)}"/>`; }).join('')}</g>
 </g>
@@ -170,15 +150,11 @@ export function soilScene(uid) {
   <g stroke="#5e3d22" stroke-width="1" opacity=".35" fill="none"><path d="M80 146c20 3 40-2 60 1s50 3 70 0"/><path d="M90 168c25 2 45-3 70 0s40 2 70-1"/><path d="M76 190c30 3 50-2 80 1s50 2 80-1"/></g>
   <rect x="58" y="132" width="214" height="11" rx="2" fill="#d2a776"/><rect x="58" y="132" width="214" height="3" fill="#ecc89b"/>
   <rect x="62" y="200" width="206" height="4" fill="#3d2816" opacity=".5"/>
-  ${plants(74, 134, 182, 5, 1.3)}
+  ${[[96, 74], [165, 84], [234, 70]].map(([x, hh]) => k.img(A('plant-healthy'), x - hh * .375, 136 - hh, hh * .75, hh)).join('')}
 </g>
-<g class="pipe-line">
-  <path d="M24 ${S.pipeY} H 424" stroke="url(#${id('pipe')})" stroke-width="16" stroke-linecap="round"/>
-  ${[100, 220, 340].map(x => `<rect x="${x - 6}" y="${S.pipeY - 11}" width="12" height="22" rx="3" fill="url(#${id('metal')})"/>`).join('')}
-  <path d="M424 ${S.pipeY} q 30 0 46 ${S.surface(S.tapX) - S.pipeY}" stroke="url(#${id('pipe')})" stroke-width="10" fill="none" opacity=".9"/>
-</g>
+<g class="pipe-line">${pipeChain(uid, S.tapX, 262, 18, 3)}</g>
 <g class="faucet" transform="translate(${S.tapX} ${S.surface(S.tapX)})">
-  <rect x="-8" y="-66" width="16" height="68" rx="3" fill="url(#${id('metal')})"/>
+  <rect x="-6" y="-66" width="12" height="36" rx="3" fill="url(#${id('metal')})"/>
   <path d="M0 -60 h24 v12" stroke="#9aa7b1" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 -62 h22" stroke="#e3e9ed" stroke-width="2.5" stroke-linecap="round"/>
   <circle cx="0" cy="-70" r="9" fill="#c8402f"/><circle cx="-3" cy="-73" r="3" fill="#f08a78"/>
 </g>
@@ -238,17 +214,18 @@ export function tradeScene(uid) {
   <radialGradient id="${id('dial')}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#16314d"/><stop offset="1" stop-color="#06121f"/></radialGradient>
   <radialGradient id="${id('pud')}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7cc6ee"/><stop offset="1" stop-color="#3b84b8" stop-opacity=".6"/></radialGradient>
 </defs>
-<rect width="600" height="300" fill="url(#${id('day')})"/>
-<g class="night"><rect width="600" height="300" fill="url(#${id('night')})"/><circle cx="90" cy="50" r="18" fill="#f4f1dc"/><circle cx="98" cy="44" r="16" fill="#0b1d3a"/><g fill="#fff">${[[200, 30], [260, 70], [330, 24], [400, 60], [470, 26], [540, 80], [150, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4"/>`).join('')}</g></g>
-<g opacity=".55"><rect x="0" y="120" width="600" height="80" fill="#a65a44"/><path d="M0 140H600M0 160H600M0 180H600" stroke="#7a3e2f" stroke-width="1"/></g>
-<rect x="0" y="196" width="600" height="104" fill="url(#${id('soil')})"/>
+${k.img(A('garden-path-background'), 0, -40, 600, 338, { fit: 'slice', align: 'xMidYMin', style: 'filter:blur(1.6px) saturate(.85) brightness(1.05)' })}
+<g class="night"><rect width="600" height="300" fill="url(#${id('night')})" opacity=".88"/><circle cx="90" cy="50" r="18" fill="#f4f1dc"/><circle cx="98" cy="44" r="16" fill="#0b1d3a"/><g fill="#fff">${[[200, 30], [260, 70], [330, 24], [400, 60], [470, 26], [540, 80], [150, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4"/>`).join('')}</g></g>
+<clipPath id="${id('gr')}"><rect y="184" width="600" height="116"/></clipPath>
+<g class="ground" clip-path="url(#${id('gr')})">${k.img(A('garden-soil-cutaway'), 0, 160, 600, 300)}<rect y="184" width="600" height="116" fill="#000" opacity=".12"/></g>
 <g class="cracks" stroke="#2e1d10" stroke-width="2" fill="none"><path d="M40 250l20 8 10-6 18 10M120 262l14-10 22 6M230 248l16 10 14-4 12 10M300 270l18-8"/></g>
-${[30, 190].map((x, i) => `<g class="bed bed-${i}"><rect x="${x}" y="172" width="140" height="50" fill="url(#${id('wood')})"/><path d="M${x} 190h140M${x} 206h140" stroke="#6a4729" stroke-width="1.5" opacity=".5"/><rect x="${x - 4}" y="166" width="148" height="9" rx="2" fill="#d2a776"/><g class="crop">${plants(x + 8, 170, 124, 11 + i * 7, 1.3)}</g></g>`).join('')}
-<path d="M12 246 H 400" stroke="#2f3740" stroke-width="11" stroke-linecap="round"/><path d="M12 243 H 400" stroke="#6b7884" stroke-width="3" stroke-linecap="round"/>
-${[100, 260].map(x => `<path d="M${x} 246 V 222" stroke="#2f3740" stroke-width="6"/>`).join('')}
+${[30, 190].map((x, i) => `<g class="bed bed-${i}"><rect x="${x}" y="172" width="140" height="50" fill="url(#${id('wood')})"/><path d="M${x} 190h140M${x} 206h140" stroke="#6a4729" stroke-width="1.5" opacity=".5"/><rect x="${x - 4}" y="166" width="148" height="9" rx="2" fill="#d2a776"/><g class="crop crop-img">${[[x + 26, 58], [x + 70, 66], [x + 114, 56]].map(([px, ph]) => `<g class="pl-ok">${k.img(A('plant-healthy'), px - ph * .375, 170 - ph, ph * .75, ph)}</g><g class="pl-wilt">${k.img(A('plant-wilted'), px - ph * .375, 172 - ph, ph * .75, ph)}</g>`).join('')}</g></g>`).join('')}
+${[100, 260].map(x => `<path d="M${x} 244 V 222" stroke="#1d3a78" stroke-width="7"/><path d="M${x - 1.5} 244 V 222" stroke="#5f86c8" stroke-width="2" opacity=".7"/>`).join('')}
+<defs><clipPath id="${uid}-pcut"><rect x="0" y="200" width="384" height="80"/></clipPath></defs>
+<g clip-path="url(#${uid}-pcut)">${pipeChain(uid, 400, 246, 12, 0, 7)}</g>
 <ellipse class="puddle" cx="330" cy="268" rx="46" ry="10" fill="url(#${id('pud')})"/>
 <g class="leak" transform="translate(330 252)"><circle class="drip d1" r="4" fill="#6cc8ff"/><circle class="drip d2" r="3" fill="#6cc8ff"/><circle class="drip d3" r="3.5" fill="#6cc8ff"/></g>
-<g class="valve" transform="translate(410 246)"><rect x="-16" y="-18" width="32" height="36" rx="6" fill="url(#${id('metal')})"/><g class="valve-wheel"><circle r="22" cy="-42" fill="none" stroke="#c8402f" stroke-width="7"/><path d="M-22 -42h44M0 -64v44" stroke="#c8402f" stroke-width="5"/><circle cy="-42" r="6" fill="#e86a57"/></g></g>
+<g class="valve" transform="translate(410 246)">${k.img(A('garden-valve'), -627 * 0.075, -860 * 0.075, 1254 * 0.075, 1254 * 0.075)}<g class="valve-wheel"><path d="M-30 ${-470 * 0.075} a30 14 0 1 1 8 10" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M-26 ${-470 * 0.075 + 14} l-6 -2 l3 -6" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
 <g class="meter" transform="translate(515 120)"><rect x="-62" y="-70" width="124" height="166" rx="16" fill="#0b1d30" stroke="#4beeff" stroke-opacity=".55" stroke-width="2"/>
   <text x="0" y="-48" text-anchor="middle" fill="#cfe9f7" font-family="Heebo, Arial" font-size="15" font-weight="700">מונה המים</text>
   <g transform="translate(0 6)"><circle r="50" fill="url(#${id('dial')})" stroke="url(#${id('metal')})" stroke-width="5"/>${ticks}
