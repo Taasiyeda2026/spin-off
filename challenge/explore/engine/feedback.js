@@ -1,6 +1,6 @@
 // Immediate feedback: a spoken-for-screen-readers toast and soft synthesized tones.
 // Nothing is stored; the sound preference lives only in memory for this visit.
-import { h, pulse } from './dom.js';
+import { h, pulse, keepClear } from './dom.js';
 
 let audio = null;
 let soundOn = true;
@@ -52,16 +52,18 @@ export function play(name) {
 export function createToaster(root) {
   const region = h('div', { class: 'toast-region', role: 'status', 'aria-live': 'polite' });
   root.append(region);
-  let timer = 0;
+  let timer = 0, release = () => {};
+  const hide = () => { release(); region.replaceChildren(); };
   const toast = function (kind, text, ms = 3600) {
-    clearTimeout(timer);
+    clearTimeout(timer); release();
     region.replaceChildren(h('div', { class: `toast toast-${kind}` }, h('span', { class: 'toast-dot', 'aria-hidden': 'true' }), text));
     pulse(region.firstChild, 'toast-in');
-    timer = setTimeout(() => region.replaceChildren(), ms);
+    release = keepClear(region, () => region.firstChild);
+    timer = setTimeout(hide, ms);
     if (kind === 'good') play('good');
     else if (kind === 'oops') play('oops');
   };
-  toast.clear = () => { clearTimeout(timer); region.replaceChildren(); };
+  toast.clear = () => { clearTimeout(timer); hide(); };
   return toast;
 }
 

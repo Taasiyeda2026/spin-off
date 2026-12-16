@@ -1,6 +1,6 @@
 // Mission runner: six stages, each made of steps; every step is one mechanic.
 // State lives only in this object, in memory. Restart replaces it; leaving the page drops it.
-import { h, wait, pulse } from './dom.js';
+import { h, wait, pulse, keepClear } from './dom.js';
 import { STRINGS } from './strings.js';
 import { createToaster, play, setSound, isSoundOn } from './feedback.js';
 import { MECHANICS } from './registry.js';
@@ -155,8 +155,11 @@ export function runMission(mission, { root, lang }) {
     const card = h('div', { class: 'discovery', role: 'status' },
       h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)));
     root.append(card);
+    const release = keepClear(card);
     play('find');
     setTimeout(() => {
+      release();
+      card.classList.add('flying');
       const to = caseBtn.getBoundingClientRect(), from = card.getBoundingClientRect();
       const anim = card.animate?.([{ transform: 'none', opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top - from.top}px) scale(.12)`, opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
       const done = () => { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); };

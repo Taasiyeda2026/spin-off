@@ -59,3 +59,46 @@ export function pulse(el, cls) {
   void el.offsetWidth;
   el.classList.add(cls);
 }
+
+// Feedback must never hide a control the child needs next. keepClear() moves a fixed element
+// (a toast or a discovery card) between a few spots and keeps the one that covers no control;
+// it checks again while the element is on screen, since the page scrolls and controls appear.
+const CONTROLS = 'button, a[href], input, select, textarea, [role=button], .scene-hit';
+export function coveredArea(box, skip) {
+  let area = 0;
+  for (const c of document.querySelectorAll(CONTROLS)) {
+    if (c.disabled || skip.contains(c) || c.closest('[hidden], [inert]')) continue;
+    const r = c.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
+    const w = Math.min(box.right, r.right) - Math.max(box.left, r.left), hh = Math.min(box.bottom, r.bottom) - Math.max(box.top, r.top);
+    if (w > 0 && hh > 0) area += w * hh;
+  }
+  return area;
+}
+export function keepClear(host, box = () => host) {
+  const spot = s => {
+    host.style.top = s.top != null ? `${s.top}px` : s.bottom != null ? 'auto' : '';
+    host.style.bottom = s.bottom != null ? `${s.bottom}px` : s.top != null ? 'auto' : '';
+    host.classList.toggle('placed', s.top != null || s.bottom != null);
+  };
+  const place = () => {
+    const b = box();
+    if (!b || !host.isConnected) return;
+    const hud = document.querySelector('.hud')?.getBoundingClientRect().bottom || 0;
+    const dock = document.querySelector('.dock .next-btn:not([hidden])')?.getBoundingClientRect();
+    const hgt = b.getBoundingClientRect().height;
+    const spots = [{}, { top: hud + 8 }, { top: Math.max(hud + 8, (innerHeight - hgt) / 2) }, { bottom: dock && dock.height ? innerHeight - dock.top + 8 : 16 }];
+    let best = null;
+    for (const s of spots) {
+      spot(s);
+      const a = coveredArea(b.getBoundingClientRect(), host);
+      if (!best || a < best.a) best = { s, a };
+      if (!a) break;
+    }
+    spot(best.s);
+  };
+  place();
+  const tick = setInterval(place, 300);
+  addEventListener('scroll', place, { passive: true });
+  return () => { clearInterval(tick); removeEventListener('scroll', place); };
+}

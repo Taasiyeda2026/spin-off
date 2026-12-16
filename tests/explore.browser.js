@@ -15,7 +15,7 @@ const path = require('path');
 const [,, name = 'desk', W = '1280', H = '800', device = ''] = process.argv;
 const BASE = process.env.BASE || 'http://localhost:8123';
 const OUT = process.env.OUT || '';
-const ALL = ['leak-water', 'navigation-equipment', 'cool-drink'];
+const ALL = fs.readdirSync(path.join(__dirname, 'explore')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 const ONLY = (process.env.MISSIONS || '').split(',').filter(Boolean);
 const problems = [];
 let axeSource = null;
@@ -33,6 +33,26 @@ async function runMission(b, id) {
     const d = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
     Object.defineProperty(document, 'cookie', { get() { return d.get.call(document); }, set(v) { window.__writes.push('cookie:' + v); d.set.call(document, v); } });
     const oo = indexedDB.open.bind(indexedDB); indexedDB.open = (...a) => { window.__writes.push('idb'); return oo(...a); };
+    // feedback must not cover a control: sample every 250ms, report an overlap that lasts 0.5s or more
+    window.__cover = [];
+    const SEL = 'button, a[href], input, select, textarea, [role=button], .scene-hit';
+    let streak = 0;
+    setInterval(() => {
+      const fb = [...document.querySelectorAll('.toast, .discovery:not(.flying)')];
+      const hits = [];
+      for (const f of fb) {
+        const a = f.getBoundingClientRect();
+        for (const c of document.querySelectorAll(SEL)) {
+          if (c.disabled || f.contains(c) || c.closest('[hidden], [inert], .toast-region')) continue;
+          const r = c.getBoundingClientRect();
+          if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top);
+          if (w > 6 && h > 6) hits.push(`${(f.innerText || '').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).trim().slice(0, 24)}`);
+        }
+      }
+      streak = hits.length ? streak + 1 : 0;
+      if (streak >= 2 && !window.__cover.includes(hits[0])) window.__cover.push(hits[0]);
+    }, 250);
   });
   const p = await ctx.newPage();
   const errs = [];
@@ -54,6 +74,9 @@ async function runMission(b, id) {
   let tStep = Date.now();
 
   async function audit(step) {
+    const cover = await p.evaluate(() => window.__cover.splice(0));
+    if (cover.length) fail(`${step}: feedback covers a control: ${cover.join(' | ')}`);
+    if (!(await p.locator('.hud-back').isVisible())) fail(`${step}: "back to the article" is not visible`);
     const small = await p.evaluate(() => [...document.querySelectorAll('#app button, #app a, #app [role=button], #app input')]
       .filter(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width && r.height && cs.visibility !== 'hidden' && !e.closest('[hidden]') && !e.disabled; })
       .map(e => { const r = e.getBoundingClientRect(); const min = e.classList.contains('scene-hit') ? 24 : 44; return { t: (e.getAttribute('aria-label') || e.innerText || e.className).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height), min }; })
@@ -80,12 +103,18 @@ async function runMission(b, id) {
 
   console.log(`— ${id}`);
   const t0 = Date.now();
+  let bytes = 0;
+  const sizes = r => r.url().includes('/explore')  && r.request().sizes().then(z => { bytes += z.responseBodySize; }).catch(() => {});
+  p.on('response', sizes);
   await p.goto(`${BASE}/challenge/${id}.html`);
   await shot('00-article');
   await tap(p.locator('.explore-entry'));
   await p.waitForURL(new RegExp(`explore\\.html.*#${id}`));
   await p.waitForSelector('.brief-go:not(.pending)');
-  ok(`article → mission, briefing ready in ${Date.now() - t0} ms`);
+  p.off('response', sizes);
+  const ready = Date.now() - t0;
+  ok(`article → mission, briefing ready in ${ready} ms, ${Math.round(bytes / 1024)} KB of the space loaded`);
+  if (ready > 8000) fail(`briefing took ${ready} ms (budget 8000 on the local server)`);
   await shot('01-brief'); await audit('briefing');
   await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
   tStep = Date.now();
