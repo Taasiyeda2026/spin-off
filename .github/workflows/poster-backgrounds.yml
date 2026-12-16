@@ -76,6 +76,17 @@ jobs:
               assert query.get('lang') == ['he'], page.url
               assert query.get('mode') == ['cloud'], page.url
               assert 'token' not in query and 'release' not in query, page.url
-              assert page.locator('#poster-access, #poster-access-title').first.wait_for(state='attached', timeout=30000) is None
+              # Cloud entry intentionally continues to the shared group login.
+              page.wait_for_url('https://taasiyeda2026.github.io/poster-prompt-pitch/app/spacetech/hub/**', timeout=30000)
+              final = urlparse(page.url)
+              params = parse_qs(final.query)
+              assert final.path.rstrip('/') == '/poster-prompt-pitch/app/spacetech/hub', page.url
+              assert params.get('open') == ['poster'], page.url
+              assert params.get('mode') == ['cloud'], page.url
+              assert params.get('lang') == ['he'], page.url
+              assert 'token' not in params and 'release' not in params, page.url
+              page.locator('#module-shell #group-code').wait_for(state='visible', timeout=30000)
+              assert page.locator('#module-shell form button[type=submit]').is_visible()
+              assert page.locator('#group-code').get_attribute('required') is not None
               browser.close()
           PY
