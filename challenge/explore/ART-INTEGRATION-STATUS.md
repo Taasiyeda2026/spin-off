@@ -13,8 +13,8 @@ Scope: integrate the 119 painted assets in `challenge/explore/assets/{game,share
 | leak-light | done | PASS (after figure update) |
 | leak-door | done | PASS (after figure update) |
 | navigation-equipment | done | PASS |
-| message-calls | in progress | — |
-| message-broadcast | not started | — |
+| message-calls | done | PASS |
+| message-broadcast | in progress | — |
 | message-field | not started | — |
 | inspect-bridge | not started | — |
 | inspect-pipe | not started | — |
@@ -27,6 +27,7 @@ Scope: integrate the 119 painted assets in `challenge/explore/assets/{game,share
 ## Checks
 - 2026-12-16: merged main b0349cb (8 updated figures) and updated `R` for them.
 - 2026-12-16: desktop runs PASS, no console errors: cool-food, cool-comfort, leak-light, leak-door, navigation-equipment.
+- message-calls: PASS. Road stretches mapped onto the painted road (`ROAD[].at`), with a live highlight on the current stretch and leader lines from the labels; order and signal values unchanged.
 
 ## Known gaps
 - shared/tree-02 has white patches (not used).
@@ -36,6 +37,6 @@ Scope: integrate the 119 painted assets in `challenge/explore/assets/{game,share
 - navigation-equipment/sports-bench has a checker pattern baked in between the legs; clipped in code (`BENCH_CLIP`).
 
 ## Resume point
-1. message-calls: wire painted road zones (forest, descent, hills, open hills, village, tunnel, open area), moon and Apollo 8; make the village distinct using existing art only. Then `t.sh message-calls desk`.
-2. Then message-broadcast → message-field → inspect-bridge → inspect-pipe → inspect-pole.
+1. message-broadcast: stage, performer, camera, living room, grandparents, TV frame (live broadcast inside the frame), router. Then `t.sh message-broadcast desk`.
+2. Then message-field → inspect-bridge → inspect-pipe → inspect-pole.
 3. Final: desktop run of all 13, `node tests/explore-budget.mjs`, CI, acceptance report.
