@@ -9,7 +9,8 @@ const MISSIONS = {
   'navigation-equipment': () => import('../missions/he/navigation-equipment.js'),
   'cool-drink': () => import('../missions/he/cool-drink.js'),
   'cool-comfort': () => import('../missions/he/cool-comfort.js'),
-  'cool-food': () => import('../missions/he/cool-food.js')
+  'cool-food': () => import('../missions/he/cool-food.js'),
+  'inspect-bridge': () => import('../missions/he/inspect-bridge.js')
 };
 
 const root = document.getElementById('app');

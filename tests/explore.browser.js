@@ -155,6 +155,8 @@ async function runMission(b, id) {
 function autoPlay(mission) {
   const steps = mission.stages.map(st => st.steps[0]);
   return async ({ p, tap, expectToast, next, shot, wait, fail }) => {
+    // a coach hand may scroll the page smoothly: tap only once the page stands still
+    const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
     async function demo(list, scope, tagName) {
       for (const d of list || []) { if (process.env.DBG) console.log('   ·', JSON.stringify(d));
         const sc = p.locator(scope);
@@ -163,7 +165,8 @@ function autoPlay(mission) {
         else if (d.shot) await shot(d.shot);
         else if (d.toast) await expectToast(d.toast, `${tagName}: ${d.what || d.toast}`);
         else if (d.see) await sc.locator(d.see).first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => fail(`${tagName}: ${d.see} should appear`));
-        else if (d.k) await tap(sc.locator(`.sim-hit[data-k="${d.k}"]`));
+        else if (d.k || d.c) await settle();
+        if (d.k) await tap(sc.locator(`.sim-hit[data-k="${d.k}"]`));
         else if (d.c && d.v !== undefined && await sc.locator(`input[data-c="${d.c}"]`).count()) await sc.locator(`input[data-c="${d.c}"]`).fill(String(d.v));
         else if (d.c && d.v !== undefined) await tap(sc.locator(`.sim-opt[data-c="${d.c}"][data-v="${d.v}"]`));
         else if (d.c) await tap(sc.locator(`button[data-c="${d.c}"]`));
