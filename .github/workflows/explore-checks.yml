@@ -33,6 +33,7 @@ jobs:
       matrix:
         include:
           - { name: desk, size: '1280 800', device: '' }
+          - { name: desk-short, size: '1280 560', device: '' }
           - { name: phone, size: '0 0', device: 'iPhone 13' }
           - { name: tablet, size: '0 0', device: 'iPad Mini' }
     name: Playthrough (${{ matrix.name }})

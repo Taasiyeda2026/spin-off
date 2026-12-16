@@ -118,6 +118,14 @@ async function runMission(b, id) {
   const ready = Date.now() - t0;
   ok(`article → mission, briefing ready in ${ready} ms, ${Math.round(bytes / 1024)} KB of the space loaded`);
   if (ready > 8000) fail(`briefing took ${ready} ms (budget 8000 on the local server)`);
+  if (!device) {
+    const fit = await p.evaluate(() => {
+      const b = document.querySelector('.brief-go').getBoundingClientRect();
+      return { bottom: b.bottom, viewport: innerHeight, overflow: document.documentElement.scrollHeight - innerHeight };
+    });
+    if (fit.bottom > fit.viewport + 2 || fit.overflow > 2) fail('briefing requires unnecessary desktop scrolling: ' + JSON.stringify(fit));
+    else ok('briefing fits desktop viewport without scrolling');
+  }
   await shot('01-brief'); await audit('briefing');
   await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
   tStep = Date.now();
