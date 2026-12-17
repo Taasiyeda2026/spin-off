@@ -395,6 +395,32 @@ const THEME_CSS = `
   }
 }
 
+/* Short desktop briefing: reserve the existing dock/header space rather than
+   stretching the opening illustration past the available play area. */
+@media (min-width: 961px) and (max-height: 680px) {
+  .app.mission-inspect-pipe .stage-briefing .brief {
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 12px;
+  }
+  .app.mission-inspect-pipe .stage-briefing .brief-screen {
+    max-width: calc((100dvh - 255px) * 16 / 9);
+    max-height: calc(100dvh - 255px);
+    justify-self: center;
+  }
+  .app.mission-inspect-pipe .stage-briefing .brief-card {
+    padding: 12px 14px;
+    gap: 5px;
+  }
+  .app.mission-inspect-pipe .stage-briefing .brief-quote {
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+  .app.mission-inspect-pipe .stage-briefing .brief-mission {
+    margin-block: 2px;
+    padding: 6px 10px;
+  }
+}
+
 @media (max-width: 960px) {
   .app.mission-inspect-pipe .trade-row {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
