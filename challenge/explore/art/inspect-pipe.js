@@ -33,38 +33,41 @@ export function cutUpdate(svg, s) {
 
 /** Act 2: the picture from a small camera on a cable, moving forward in the pipe. */
 export function camScene(uid) {
-  const id = s => `${uid}-${s}`;
-  return k.svg('0 0 1000 500', 'תמונה ממצלמה קטנה בתוך הצינור', `${k.defs(id)}
-<rect width="1000" height="500" fill="#0b1a33"/>
-<g transform="translate(500 250)">
-  ${k.img(A('pipe-interior-background'), -240, -240, 480, 480)}
-  <g class="obj tr"><g class="obj-in">${k.img(A('pipe-leaf-blockage'), -66, 0, 132, 132 / R('pipe-leaf-blockage'))}</g></g>
-  <g class="nums tr" opacity="0">${[1, .72, .5, .34].map((r, i) => `<g transform="translate(${(240 * r * .7).toFixed(0)} ${(-240 * r * .7).toFixed(0)})"><circle r="20" fill="#ffd36b"/><text y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#2a1a00" font-family="${FONT}">${i + 1}</text></g>`).join('')}</g>
-</g>
-<rect x="16" y="16" width="150" height="40" rx="8" fill="#e2503c"/><text x="91" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">REC</text>
-<g class="guess tr" opacity="0">${k.tag(820, 60, '—', { w: 230, bg: '#c2512e', tcls: 'guess-t' })}</g>`, 'cam');
+  const id = s => uid+'-'+s;
+  return k.svg('0 0 1000 520', 'מצלמת צינור: טבעות חיבור וערמת עלים', `${k.defs(id)}
+<defs><clipPath id="${id('view')}"><rect x="100" y="12" width="800" height="496" rx="28"/></clipPath>
+<radialGradient id="${id('tube')}"><stop stop-color="#0c1116"/><stop offset=".45" stop-color="#41474a"/><stop offset="1" stop-color="#969b97"/></radialGradient></defs>
+<rect width="1000" height="520" fill="#101d2b"/>
+<g clip-path="url(#${id('view')})">
+<rect x="100" y="12" width="800" height="496" fill="url(#${id('tube')})"/>
+<g class="tunnel">${[0,1,2,3,4].map(i=>`<ellipse class="ring-${i}" cx="500" cy="250" rx="20" ry="16" fill="none" stroke="#b8bdb5" stroke-width="5"/>`).join('')}
+<g class="obj"><g class="obj-in">${k.img(A('pipe-leaf-blockage'),-66,0,132,132/R('pipe-leaf-blockage'))}</g></g>
+</g></g>
+<rect x="100" y="12" width="800" height="496" rx="28" fill="none" stroke="#50647a" stroke-width="4"/>
+${k.tag(200,48,'מצלמה',{w:150})}
+<g>${k.tag(800,48,'0 מ׳',{w:140,tcls:'depth-t'})}</g>
+<g>${k.tag(500,470,'המחשה',{w:150})}</g>`, 'cam');
 }
-export const DEPTH = [{ s: .38, y: 0, label: 'קטן?' }, { s: .7, y: 20, label: 'בינוני?' }, { s: 1.5, y: 60, label: 'ענק?!' }];
-export function camUpdate(svg, s) {
-  const d = DEPTH[s.step];
-  svg.querySelector('.obj').style.transform = `translateY(${d.y}px)`;
-  svg.querySelector('.obj-in').style.transform = `scale(${d.s})`;
-  svg.querySelector('.obj-in').style.transition = 'transform .9s';
-  svg.querySelector('.obj').setAttribute('transform', '');
-  const g = svg.querySelector('.guess');
-  g.style.opacity = s.looked ? 1 : 0;
-  g.querySelector('.guess-t').textContent = d.label;
-  svg.querySelector('.nums').style.opacity = s.counted ? 1 : 0;
+export function camUpdate(svg,s) {
+  const depth=s.step;
+  // Pinhole projection: equal physical intervals; the camera moves one metre.
+  for(let i=0;i<5;i++){
+    const z=i+1-depth, e=svg.querySelector('.ring-'+i);
+    e.style.opacity=z<=0?'0':'1';
+    if(z>0){e.setAttribute('rx',String(400/z));e.setAttribute('ry',String(300/z));e.setAttribute('stroke-width',String(Math.max(2,12/z)));}
+  }
+  const z=5-depth;
+  svg.querySelector('.obj').setAttribute('transform','translate(500 '+(250+120/z)+') scale('+(2.4/z)+')');
+  svg.querySelector('.depth-t').textContent=depth+' מ׳';
 }
-
 /** What matters: guess from the leaves, or check first. */
 export function fixScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'איש התחזוקה ליד פתח הצינור', `${k.defs(id)}
 ${k.img(A('drain-ground-cutaway'), 0, 0, 1000, 420, { fit: 'slice', align: 'xMidYMin' })}
-${k.img(A('drain-pipe-straight'), 110, 300 - 46, 780, 780 / R('drain-pipe-straight'))}
+${k.img(A('drain-pipe-cutaway'), 110, 250, 780, 780 / R('drain-pipe-cutaway'))}
 <g class="rake tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 150, 232 - 90 / R('pipe-leaf-blockage'), 90, 90 / R('pipe-leaf-blockage'))}${k.tag(300, 96, 'עדיין שלולית', { w: 190, bg: '#c2512e' })}</g>
-<g class="far tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 660, 300 - 30, 80, 80 / R('pipe-leaf-blockage'))}${k.tag(700, 140, 'החסימה כאן', { w: 170, bg: '#2a8a5c' })}<path d="M300 300 H660" stroke="#ffd36b" stroke-width="6" stroke-dasharray="12 10"/>${k.tag(480, 380, 'לוקח זמן', { w: 140 })}</g>
+<g class="far tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 660, 300 - 30, 80, 80 / R('pipe-leaf-blockage'))}${k.tag(700, 140, 'מיקום לבדיקה', { w: 170, bg: '#2a8a5c' })}<path d="M300 300 H660" stroke="#ffd36b" stroke-width="6" stroke-dasharray="12 10"/>${k.tag(480, 380, 'לוקח זמן', { w: 140 })}</g>
 <ellipse cx="60" cy="232" rx="34" ry="6" fill="#000" opacity=".25"/>${k.put('shared/maintenance-worker', 60, 232, 170)}`, 'fix');
 }
 export function fixUpdate(svg, e) {
