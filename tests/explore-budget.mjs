@@ -21,7 +21,7 @@ const BUDGET = { min: 5, max: 8, slowMax: 10 }; // minutes: typical within the t
 const SPREAD = 0.2;                        // words and minutes within ±20% of the mean
 
 const OPTIONAL = new Set(['hints', 'hint', 'think']);   // shown only when a child asks
-const SPOKEN = new Set(['bagLabel', 'floatLabel', 'labels']); // screen reader labels, not on screen
+const SPOKEN = new Set(['bagLabel', 'floatLabel', 'labels', 'paths']); // screen reader labels, not on screen; test-only paths
 const MISTAKE = new Set(['miss', 'wrong', 'msgs', 'outMsg', 'notHereMsg', 'earlyMsg', 'normalMsg', 'wrongPlace',
   'nomatch', 'matchAgain', 'none', 'tooMany', 'breakMsg', 'plainMsg',
   'decoys', 'match']); // only after a wrong try (or one of match/miss after a guess): half weight

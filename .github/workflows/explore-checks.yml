@@ -131,6 +131,12 @@ jobs:
         run: |
           mkdir -p shots
           node tests/explore.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
+      - name: Wrong tries, each on its own (desk only)
+        if: matrix.view == 'desk'
+        timeout-minutes: 8
+        env:
+          MISSIONS: ${{ matrix.shard }}
+        run: node tests/explore.paths.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -14,7 +14,7 @@ const ICON = {
 };
 const icon = name => { const t = document.createElement('template'); t.innerHTML = ICON[name]; return t.content.firstChild; };
 
-export function runMission(mission, { root, lang }) {
+export function runMission(mission, { root, lang, startAt = 0 }) {
   const t = STRINGS[lang] || STRINGS.he;
   let state, current = null, hintLevel = 0, busy = false, curHost = null, curStep = null, coached = false;
 
@@ -92,6 +92,10 @@ export function runMission(mission, { root, lang }) {
     coached = false;
     state = { index: -1, found: {}, done: new Set(), discoveries: [] };
     caseCount.textContent = '0';
+    // a link to one stage (#id/3, used by the focused tests of wrong tries) opens there once; a restart starts over
+    const at = startAt > 0 ? steps.findIndex(x => x.stage === startAt) : -1;
+    startAt = 0;
+    if (at > 0) { state.index = at - 1; for (let si = 0; si < steps[at].stage; si++) state.done.add(si); }
     advance(true);
   }
 

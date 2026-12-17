@@ -85,6 +85,7 @@ export default {
       conclusion: 'פתיחה ארוכה היא לא תמיד תקלה. לפעמים הדלת שומרת על מי שעובר.',
       rememberKey: 'normal',
       discovery: { id: 'normal', icon: 'person', text: 'דלת שמחכה למבקרת איטית עושה את עבודתה.' },
+      paths: [{ name: 'same visitor twice', demo: [{ c: 'watch' }, { wait: 300 }, { c: 'watch' }, { toast: /כבר צפיתם/ }] }],
       demo: [{ c: 'predict', v: 'same' }, { c: 'watch' }, { wait: 300 }, { c: 'pick', v: 'slow' }, { c: 'watch' }, { wait: 300 }, { toast: /חיכתה/, what: 'the long opening was for safety' }, { shot: '02a-slow' }, { c: 'pick', v: 'group' }, { c: 'watch' }, { wait: 300 }]
     } }] },
 
