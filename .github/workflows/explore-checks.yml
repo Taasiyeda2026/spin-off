@@ -98,7 +98,8 @@ jobs:
       - name: Install Playwright and axe-core
         run: |
           npm i --no-save --no-package-lock playwright@1 axe-core@4
-          npx playwright install --with-deps chromium
+          # a package mirror sometimes refuses for a moment (403 from packages.microsoft.com): try again before failing
+          for a in 1 2 3; do npx playwright install --with-deps chromium && break; [ $a = 3 ] && exit 1; echo "install failed, retry $a"; sleep 20; done
       - name: Serve the site
         run: |
           python3 -m http.server 8123 >/dev/null 2>&1 &
