@@ -61,7 +61,7 @@ export const BOXES = { a: [150, 190, 260, 230], b: [590, 190, 260, 230] };
 export function boxScene(uid) {
   const id = s => `${uid}-${s}`;
   // a cooler built from painted layers: body (with the open inside), the food, the front wall that hides
-  // the bottom of the food, and the lid, which tips back on its hinge
+  // the bottom of the food, and the closed lid (painted on the body's own canvas, so it takes the body's box)
   const box = (key, x) => `<g class="bx bx-${key}" transform="translate(${x} 400)">
   <ellipse cx="0" cy="4" rx="140" ry="16" fill="#000" opacity=".28"/>
   <g class="lid-up tr-fast" opacity="0">${LID_OPEN}</g>
@@ -69,7 +69,7 @@ export function boxScene(uid) {
   <g class="inside tr" opacity="0">${k.box('cool-food/cooler-food-insert', -104, -170, 208)}
     <g class="gust tr" opacity="0" stroke="#ffb48a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-80 -190 q20 30 0 60"/><path d="M0 -200 q20 30 0 60"/><path d="M80 -190 q20 30 0 60"/></g></g>
   ${k.box('cool-food/cooler-front-layer', -130, -178, 260)}
-  <g class="lid tr-fast">${k.box('cool-food/cooler-lid', -140, -184, 280)}</g>
+  <g class="lid tr-fast">${k.box('cool-food/cooler-lid', -130, -260 / k.R['cool-food/cooler-lid'], 260)}</g>
   <g class="therm-g tr" opacity="0" transform="translate(160 0)">${k.thermo(0, -20, .7)}<g transform="translate(0 -150)"><rect x="-40" y="-22" width="80" height="40" rx="20" fill="#0b1a33"/><text class="th-text" y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>
   <text x="0" y="-48" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#0b2a4a" stroke-width="2" paint-order="stroke" font-family="${FONT}" class="bx-name">${key === 'a' ? 'א׳' : 'ב׳'}</text>
 </g>`;
@@ -111,7 +111,7 @@ ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 440, { align: '
   ${k.box('cool-food/cooler-body', -130, -260 / k.R['cool-food/cooler-body'], 260)}
   <g class="food2 tr" opacity="0">${k.box('cool-food/cooler-food-insert', -104, -170, 208)}</g>
   ${k.box('cool-food/cooler-front-layer', -130, -178, 260)}
-  <g class="lid2 tr-fast">${k.box('cool-food/cooler-lid', -140, -184, 280)}</g>
+  <g class="lid2 tr-fast">${k.box('cool-food/cooler-lid', -130, -260 / k.R['cool-food/cooler-lid'], 260)}</g>
   <g class="gust2 tr" opacity="0" stroke="#ffb48a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-60 -200 q20 30 0 60"/><path d="M20 -210 q20 30 0 60"/></g>
   <g class="q tr" opacity="0">${k.tag(0, -240, 'מה קרה בפנים?', { w: 220 })}</g></g>
 ${k.put('shared/guide-standing', 250, 425, 330)}`, 'wait');

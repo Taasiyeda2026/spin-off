@@ -161,7 +161,7 @@ export const R = {
   'cool-food/cooler-body': 1.5000,
   'cool-food/cooler-food-insert': 1.8733,
   'cool-food/cooler-front-layer': 1.4608,
-  'cool-food/cooler-lid': 2.6122,
+  'cool-food/cooler-lid': 1.5000,
   'cool-food/cooler-lid-open': 1.8286,
   'cool-food/rest-area-background': 2.0982,
   'cool-food/road-background': 2.6253,

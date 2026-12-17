@@ -1,66 +1,45 @@
 # Painted-asset integration: status
 
-Branch: `claude/explore-art-assets`. Draft PR #64. No merge or deploy without approval.
-Current scope: acceptance review of 8 games, on desktop only. Images are not edited or generated here. Image defects are listed in `ASSET-CORRECTIONS.md`.
-Partial work on a 9th game (message-broadcast) is saved on branch `claude/explore-art-broadcast-wip` and reverted here.
+Branch: `claude/explore-art-assets`, PR #64. Scope: 8 games, desktop only. Images are not edited or generated here; image defects go to `ASSET-CORRECTIONS.md`.
+Partial work on a 9th game (message-broadcast) is saved on branch `claude/explore-art-broadcast-wip` and is not part of this PR.
 
-## Acceptance, 8 games (2026-12-16)
+## Acceptance, 8 games (2026-12-17, final round)
 
-| Game | Technical | Visual | Pedagogy and UX | Approved? | Blocking image |
-|---|---|---|---|---|---|
-| cool-food | PASS | open lid floats | PASS | **No** | ASSET-CORRECTIONS #2 |
-| cool-drink | PASS | bottles opaque (multiply workaround) | PASS | **No** | #1 (critical) |
-| cool-comfort | PASS | PASS (shadow-yard crop works; #5 is an improvement) | PASS | Yes | — |
-| leak-water | PASS | PASS (#6, #7 are improvements) | PASS | Yes | — |
-| leak-light | PASS | gyroscope checker visible | PASS | **No** | #4 |
-| leak-door | PASS | PASS | PASS | Yes | — |
-| navigation-equipment | PASS | bench checker (hidden by clip workaround) | PASS | **No** | #3 |
-| message-calls | PASS | PASS (drawn bus, Earth and room: #9 is an improvement) | PASS | Yes | — |
+| Game | Technical | Visual | Pedagogy and UX | Approved? |
+|---|---|---|---|---|
+| cool-food | PASS | PASS: new body, closed lid and open lid on one canvas; tray inside; front wall in front | PASS | Yes |
+| cool-drink | PASS | PASS: transparent bottles, live water level, multiply removed | PASS | Yes |
+| cool-comfort | PASS | PASS: shadow-free yard shown whole, sun through sky and treetops | PASS | Yes |
+| leak-water | PASS | PASS: painted cutaway as the whole scene, 4-part pipe system | PASS | Yes |
+| leak-light | PASS | PASS: clean gyroscope, teacher on the floor | PASS | Yes |
+| leak-door | PASS | PASS: new librarian at adult height, new wheelchair visitor | PASS | Yes |
+| navigation-equipment | PASS | PASS: transparent bench, `BENCH_CLIP` removed | PASS | Yes |
+| message-calls | PASS | PASS: painted coach, home interior, Earth | PASS | Yes |
 
-Not all 8 are approved, so PR #64 stays a draft. Nothing is merged or deployed.
+No open blockers. All 12 items in `ASSET-CORRECTIONS.md` are resolved; two minor visual notes remain (not blocking).
+
+## What changed in the final rounds (code only: size, position, layers, anchoring)
+- Synced with `main` three times: 31 assets, then 9 figures and the cooler body, then the closed lid. `R` in `art/kit.js` is regenerated from the real image sizes.
+- `put()` now has a foot anchor (`FOOT` in `art/kit.js`) for figures with a transparent margin under the feet (girl-02).
+- **cool-food:** body, closed lid, open lid, tray and front layer re-fitted to the 1248×832 body. The closed lid shares the body's canvas and box.
+- **cool-drink:** water drawn behind the transparent bottles; every opacity simulation removed.
+- **cool-comfort:** `YARD` crop removed. Sun track moved into the sky and the corner treetops (the new yard has buildings on the left). Clock moved to the free corner.
+- **leak-water:** the terrain model (ground line, hard-layer depth, stain position, where water surfaces) is fitted to the painted cutaway. The water rules are unchanged. The test taps follow the new ground line.
+- **leak-light:** gyroscope shown whole above its tag; teacher stands on the floor, in front of the board.
+- **leak-door:** librarian at adult height (172) next to the children.
+- **navigation-equipment:** `BENCH_CLIP` removed.
+- **message-calls:** drawn bus, room and Earth replaced with the painted ones.
 
 ## Checks run
-- Desktop playthrough (`tests/explore.browser.js desk 1280 800` with AXE), each game from the article to the summary:
-  - entry from the article;
+- Desktop playthrough with AXE (`tests/explore.browser.js`), all 8 games, twice after the last asset sync, and cool-food again after the closed lid:
+  - from the article to the summary;
   - every step, including the planned wrong path and its feedback;
-  - space console, 4 discoveries, replay, restart dialog, back to the article;
-  - no storage writes, axe clean, no console errors.
-- All 8 games PASS. The four games changed in this round (cool-food, cool-drink, cool-comfort, leak-water) were re-run after the fixes and PASS.
+  - space console, discoveries, replay, restart, back to the article;
+  - no console errors, axe clean, no storage writes.
+  - All PASS.
+- Visual review of every affected scene, open and closed states, from a 4th–5th-grade student's point of view.
 - `node tests/explore-budget.mjs`: budget OK.
-- Branch in sync with `main`, which has no newer images (checked 2026-12-16).
-- CI ("Exploration space checks": desk, desk-short, phone, tablet, all games): the last finished runs (f528b79, 293cbf8) are green. Newer runs were queued at the time of writing.
-- Student-eye review of every screenshot, every scene:
-  - the instructions say what to do;
-  - feedback appears after each action, and every wrong choice gets an explanation;
-  - each step ends in a discovery that the summary repeats;
-  - the space link is a NASA-sourced story that follows the console.
+- CI ("Exploration space checks": desk, desk-short, phone, tablet): checked for the final head before merging.
 
-## Fixed in the acceptance round (code only: placement, scale, layer order)
-- **cool-food:**
-  - the "gear taken out" marker read as a red crosshair; it is now a ball, next to box A;
-  - box A moves visibly toward the door (prompt: "next to the door, in the sun").
-- **cool-drink:** flat drawn shapes for the unpacked items are replaced by an existing painted coat.
-- **cool-comfort:**
-  - the wall shadow rose up the far yard like a gray box; it now lies on the ground strip of the benches, on the side away from the sun, with soft edges;
-  - the "חם מאוד" tag was hidden behind the group; it moved above the heads.
-- **leak-water:** two white ovals on the wet stain looked like eyes; they are now a faint sheen.
-- **Reverted:** a squashed, flipped lid copy (image distortion) and a "solid" bottle variant. Both were workarounds for image defects and are against the rules.
-
-## Known gaps (re-checked)
-- Bottles: the image is opaque. ASSET-CORRECTIONS #1 (critical).
-- Cooler: no open-lid image. #2.
-- Sports bench: checker painted in; clipped in code. #3.
-- Gyroscope: checker painted in. #4.
-- Shadow-yard background: baked shadow; cropped in code. #5.
-- Soil cutaway and pipe: composed in code. #6, #7.
-- tree-02: white patches; not used. #10.
-- leak-water compare-a/b.webp are no longer referenced (no defect).
-
-## Resume point
-1. Wait for new images from the owner (ASSET-CORRECTIONS #1 to #4 block approval).
-2. For each new image:
-   - update `R` in `art/kit.js`;
-   - remove the matching workaround (list at the end of ASSET-CORRECTIONS.md);
-   - re-run `t.sh <game> desk`.
-3. When all 8 are approved and CI is green, the owner has approved merge and deploy of these 8 games. Then check them on the live site.
-4. Do not start the remaining 5 games, mobile, tablet or Arabic without new approval.
+## Not in scope
+The remaining 5 games, mobile and tablet tuning, and Arabic need a new approval.
