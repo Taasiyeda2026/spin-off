@@ -12,12 +12,9 @@ export const ROAD = [
 ];
 const Y = 296;   // the near lane of the painted road
 
-const bus = () => `<g transform="scale(.82)"><ellipse cy="4" rx="70" ry="7" fill="#000" opacity=".3"/>
-<path d="M-70 -8 V-48 Q-70 -60 -56 -60 H60 Q70 -60 70 -50 V-8 Q70 0 62 0 H-62 Q-70 0 -70 -8Z" fill="#f2c94c" stroke="#8a6a1a" stroke-width="2"/>
-<path d="M-70 -30 H70" stroke="#d9a52a" stroke-width="3"/><rect x="-66" y="-54" width="16" height="22" rx="3" fill="#2a3a4a"/>
-${[-44, -18, 8, 34].map(x => `<rect x="${x}" y="-54" width="22" height="18" rx="3" fill="#9fd0ea" stroke="#5b6b78" stroke-width="1.5"/>`).join('')}
-<rect x="-70" y="-16" width="140" height="6" fill="#5b6b78"/><circle cx="-68" cy="-10" r="3" fill="#ffe9a0"/>
-${[-42, 42].map(x => `<circle cx="${x}" cy="0" r="12" fill="#232323"/><circle cx="${x}" cy="0" r="5" fill="#9aa3ab"/>`).join('')}</g>`;
+// the painted coach (bus-side, 900×360, front to the left, the way it drives); wheels rest on y = 0
+const BUS_W = 124, BUS_SC = BUS_W / 900;
+const bus = () => `<ellipse cy="2" rx="${BUS_W * .46}" ry="6" fill="#000" opacity=".32"/>${k.img(k.asset('message-calls', 'bus-side'), -BUS_W / 2, -300 * BUS_SC, BUS_W, 360 * BUS_SC)}`;
 
 /** Act 1: the painted road from the forest to the open country, a bus, and the signal on every stretch. */
 export function rideScene(uid) {
@@ -50,9 +47,7 @@ export function rideUpdate(svg, s) {
 export function noteScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 460', 'ההודעה של יואב, ואמא בבית שקוראת אותה', `${k.defs(id)}
-<defs><radialGradient id="${id('room')}" cx=".3" cy=".45" r=".9"><stop offset="0" stop-color="#f6ead4"/><stop offset=".7" stop-color="#e6d3b3"/><stop offset="1" stop-color="#cdb48e"/></radialGradient></defs>
-<rect width="1000" height="460" fill="url(#${id('room')})"/><rect y="404" width="1000" height="56" fill="#a87b4f"/><rect y="400" width="1000" height="6" fill="#8a6440"/>
-<rect x="40" y="70" width="150" height="190" rx="6" fill="#cfe6f2" stroke="#fff" stroke-width="10"/><path d="M115 70 V260 M40 165 H190" stroke="#fff" stroke-width="6"/>
+${k.img(k.asset('message-calls', 'home-interior-background'), 0, 0, 1000, 460, { fit: 'slice' })}
 <ellipse cx="270" cy="440" rx="58" ry="9" fill="#3a2a1a" opacity=".28"/>${k.put('message-calls/mother-at-home', 270, 444, 380)}
 <g transform="translate(680 150)"><path d="M-260 -110 H260 Q280 -110 280 -90 V90 Q280 110 260 110 H-160 L-220 150 L-200 110 H-260 Q-280 110 -280 90 V-90 Q-280 -110 -260 -110Z" fill="#fff" stroke="#c0b090" stroke-width="3"/>
 <text class="msg" x="250" y="-56" text-anchor="start" font-size="34" font-weight="800" fill="#1a2a3a" font-family="${FONT}"></text>
@@ -90,7 +85,7 @@ export function moonScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 440', 'הירח, החללית אפולו 8 סביבו, וכדור הארץ הרחוק', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 440, 17)}
-<g transform="translate(120 220)"><circle r="56" fill="url(#${id('earth')})"/>${k.tag(0, 90, 'כדור הארץ', { w: 140, size: 20 })}</g>
+<g transform="translate(120 220)">${k.img(k.asset('message-calls', 'earth-globe'), -56, -56, 112, 112)}${k.tag(0, 90, 'כדור הארץ', { w: 140, size: 20 })}</g>
 <g transform="translate(640 220)"><circle r="190" fill="none" stroke="#4beeff" stroke-opacity=".25" stroke-width="3" stroke-dasharray="8 10"/>${k.img(k.asset('message-calls', 'moon'), -131, -132, 262, 264)}
 <g class="craft tr-slow"><g transform="translate(-190 0) rotate(-90)">${k.img(k.asset('message-calls', 'apollo-8'), -41, -19, 82, 38)}</g></g></g>
 <path class="link tr" d="M176 220 L450 220" stroke="#5ee3a1" stroke-width="5" stroke-dasharray="12 10"/>
