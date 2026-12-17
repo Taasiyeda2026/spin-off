@@ -36,9 +36,8 @@ ${station('c', 800, `<ellipse cx="${756}" cy="${G + 2}" rx="26" ry="6" fill="#26
 
 /** Act 2: the shade runs away. A wall, a tree and three benches; the sun crosses the sky. */
 export const BENCHES = { wall: [450, 330, 190, 150], tree: [765, 330, 200, 150], east: [140, 330, 190, 150] };
-export const SUN = [{ x: 90, y: 170 }, { x: 500, y: 60 }, { x: 910, y: 170 }];
-// the sunny part of the painted yard (its left side carries a baked shadow, so it stays out of the frame)
-const YARD = { sx: 1300, sy: 300, sw: 1100 }, YS = 1000 / YARD.sw;
+// the painted yard has sky only in the middle; morning and afternoon suns shine through the corner treetops
+export const SUN = [{ x: 30, y: 52 }, { x: 510, y: 30 }, { x: 968, y: 40 }];
 export function shadowScene(uid) {
   const id = s => `${uid}-${s}`;
   const b = (key, x) => `<g class="bn bn-${key}">${benchAt(x, 452, 190)}<g class="bn-mark tr" opacity="0" transform="translate(${x} 486)"><rect x="-60" y="-16" width="120" height="30" rx="15" fill="#0b1a33"/><text class="bn-text" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>`;
@@ -46,8 +45,8 @@ export function shadowScene(uid) {
   const WH = 304 / 345 * 529, WW = WH * k.R['cool-comfort/schoolyard-wall'];
   return k.svg('0 0 1000 520', 'חצר עם קיר, עץ ושלושה ספסלים. השמש עוברת בשמים', `${k.defs(id)}
 <clipPath id="${id('wc')}"><rect x="380" y="136" width="80" height="304"/></clipPath>
-${k.img(k.asset('cool-comfort', 'shadow-yard-background'), -YARD.sx * YS, -YARD.sy * YS, 2400 * YS, 1350 * YS)}
-<path d="M80 200 Q500 -40 920 200" stroke="#fff" stroke-width="3" stroke-dasharray="6 10" fill="none" opacity=".6"/>
+${k.img(k.asset('cool-comfort', 'shadow-yard-background'), 0, 0, 1000, 520)}
+<path d="M30 52 Q510 -12 968 40" stroke="#fff" stroke-width="3" stroke-dasharray="6 10" fill="none" opacity=".6"/>
 <g class="sun-g tr-slow">${k.sun(id, 0, 0, 52)}</g>
 <g class="chalk" stroke="#fff" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity=".8"><rect x="462" y="420" width="166" height="40" rx="4"/></g>
 <path class="sh sh-wall tr-slow" d="" fill="#2c3a44" opacity=".42" filter="url(#${id('soft')})"/>
@@ -56,7 +55,7 @@ ${k.img(k.asset('cool-comfort', 'shadow-yard-background'), -YARD.sx * YS, -YARD.
 ${k.put('shared/tree-01', 900, 446, 300)}
 ${b('east', 235)}${b('wall', 545)}${b('tree', 860)}
 
-<g class="clock" transform="translate(70 60)"><circle r="40" fill="#0b1a33" stroke="#4beeff" stroke-width="3"/><text class="clock-t" y="9" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="${FONT}">9:00</text></g>`, 'shadow');
+<g class="clock" transform="translate(62 470)"><circle r="40" fill="#0b1a33" stroke="#4beeff" stroke-width="3"/><text class="clock-t" y="9" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="${FONT}">9:00</text></g>`, 'shadow');
 }
 /** Shadow polygons for time t (0 morning, 1 noon, 2 afternoon). The sun is low on one side, then high. */
 export function shadows(t) {
