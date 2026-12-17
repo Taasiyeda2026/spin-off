@@ -52,49 +52,46 @@ ${k.img(A(noon ? 'garden-path-noon' : 'garden-path-morning'), 0, 0, 800, 450, { 
 }
 
 /** Cross-section of the garden: raised bed and pipe up the slope, the path below. Coordinates in a 1000×520 box. */
+const GROUND = [[0, 252], [400, 253], [450, 268], [500, 285], [550, 302], [600, 320], [650, 336], [700, 347], [750, 355], [800, 360], [815, 342], [1000, 344]];
+const lerp = (pts, x) => {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  return pts[pts.length - 1][1];
+};
 export const SOIL = {
   W: 1000, H: 520,
-  surface: x => (x <= 280 ? 200 : x <= 600 ? 200 + (x - 280) * (100 / 320) : x <= 900 ? 300 + (x - 600) * 0.035 : 310.5 + (x - 900) * 0.02),
-  clayDepth: 62,
-  spot: { x0: 640, x1: 760 },
-  pipeY: 236,
+  // the front edge of the painted cutaway (garden-soil-cutaway, drawn 1000 wide): bed, slope, then the path's kerb
+  surface: x => lerp(GROUND, x),
+  clayDepth: 105,
+  spot: { x0: 820, x1: 940 },
+  pipeY: 326,
   tapX: 470,
-  emerge(x) { return x < 600 ? 688 + (x / 600) * 24 : Math.min(x + 165, 960); }
+  emerge(x) { return x < 780 ? 862 + (x / 780) * 30 : Math.min(x + 160, 975); }
 };
 
 const lbl = (x, y, text, cls = '', fg = '#0b1b2c', bg = 'rgba(255,255,255,.92)') => {
   const w = text.length * 10.5 + 22;
   return `<g class="lbl ${cls}"><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="28" rx="14" fill="${bg}"/><text x="${x}" y="${y + 5}" fill="${fg}" text-anchor="middle">${text}</text></g>`;
 };
-function tufts(seed, from, to, surface) {
-  let r = seed, out = '';
-  const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
-  for (let x = from; x < to; x += 7 + rnd() * 9) {
-    const y = surface(x), h = 6 + rnd() * 12, lean = -4 + rnd() * 8, c = rnd() > .5 ? '#4f8a35' : '#6aa244';
-    out += `<path d="M${x.toFixed(1)} ${(y + 1).toFixed(1)} q ${lean / 2} ${-h / 2} ${lean} ${-h}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-  }
-  return out;
+/** The painted pipe kit (pipe-straight, pipe-elbow, pipe-riser, pipe-joint-leak) joined at one scale: every tube is
+ *  62 px thick in its picture, so sc = t / 62 keeps the joins continuous. Nothing is stretched or cut. */
+const TUBE = 62;
+const PK = {
+  straight: { w: 1600, h: 80, cy: 39 },
+  elbow: { w: 240, h: 240, cy: 183, cx: 186 },   // inlet on the left (centre y), outlet at the top (centre x)
+  riser: { w: 120, h: 400, cx: 59, top: 12, bottom: 395 },
+  joint: { w: 240, h: 120, cy: 59.5, crack: 130 }
+};
+/** Straight lengths laid end to end from x0 to x1 (the last one ends at x1; the first may start off the picture). */
+function pipeRun(x0, x1, cy, t) {
+  const sc = t / TUBE, L = PK.straight.w * sc, out = [];
+  for (let x = x1 - L; x + L > x0; x -= L * .995) out.push(k.img(A('pipe-straight'), x, cy - PK.straight.cy * sc, L, PK.straight.h * sc));
+  return out.reverse().join('');
 }
-function stones(seed, n, x0, x1, top, depth) {
-  let r = seed, out = '';
-  const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
-  for (let i = 0; i < n; i++) {
-    const x = x0 + rnd() * (x1 - x0), y = top(x) + 14 + rnd() * depth, rx = 4 + rnd() * 9, ry = rx * (.5 + rnd() * .3);
-    out += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#STONE)" transform="rotate(${(rnd() * 40 - 20).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
-  }
-  return out;
-}
-
-/** The painted irrigation pipe as a chain: plain lengths (coupling to coupling) then the end piece whose elbow
- *  rises at x = riserX. Nothing is stretched; t is the pipe's thickness, rot a small tilt about the elbow. */
-const PIPE = { seg0: 100, seg1: 800, end: 1254, tube: 738, thick: 136, riser: 1180 };
-function pipeChain(uid, riserX, y, t, rot = 0, n = 6) {
-  const sc = t / PIPE.thick, segW = (PIPE.seg1 - PIPE.seg0) * sc, endX = riserX - (PIPE.riser - PIPE.seg1) * sc;
-  const cid = `${uid}-pseg`, eid = `${uid}-pend`;
-  const piece = (x0src, x1src, at, clip) => `<g clip-path="url(#${clip})" transform="translate(${(at - x0src * sc).toFixed(1)} 0)">${k.img(A('garden-water-pipe'), 0, y - PIPE.tube * sc, 1254 * sc, 1254 * sc)}</g>`;
-  return `<defs><clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><rect x="${(PIPE.seg0 * sc).toFixed(1)}" y="${y - t * 2}" width="${segW.toFixed(1)}" height="${t * 4}"/></clipPath>
-<clipPath id="${eid}" clipPathUnits="userSpaceOnUse"><rect x="${(PIPE.seg1 * sc).toFixed(1)}" y="${y - t * 5}" width="${((PIPE.end - PIPE.seg1) * sc).toFixed(1)}" height="${t * 7}"/></clipPath></defs>
-<g transform="rotate(${rot} ${riserX} ${y})">${Array.from({ length: n }, (_, i) => piece(PIPE.seg0, PIPE.seg1, endX - segW * (n - i), cid)).join('')}${piece(PIPE.seg1, PIPE.end, endX, eid)}</g>`;
+/** A riser standing on a horizontal pipe at (x, cy); returns the picture and the y of its threaded top. */
+function riserAt(x, bottomY, t) {
+  const sc = t / TUBE, y = bottomY - PK.riser.bottom * sc;
+  return { svg: k.img(A('pipe-riser'), x - PK.riser.cx * sc, y, PK.riser.w * sc, PK.riser.h * sc), top: y + PK.riser.top * sc };
 }
 
 export function soilScene(uid) {
@@ -102,74 +99,34 @@ export function soilScene(uid) {
   const S = SOIL;
   const pts = [];
   for (let x = 0; x <= 1000; x += 10) pts.push([x, S.surface(x)]);
-  const line = dy => pts.map(([x, y]) => `${x},${(y + dy).toFixed(1)}`).join(' ');
   const wave = (dy, amp, seed) => pts.map(([x, y]) => `${x},${(y + dy + Math.sin(x / 37 + seed) * amp + Math.sin(x / 13 + seed * 2) * amp * .4).toFixed(1)}`).join(' ');
   const sx = S.spot;
-  const roots = [[110, 200], [150, 200], [200, 200], [240, 200]].map(([x, y], i) =>
-    `<path d="M${x} ${y} c ${-6 + i * 3} 14 ${4 - i * 2} 26 ${-3 + i} 40 m ${3 - i} -22 c 8 6 12 12 18 22 m -22 -8 c -8 4 -12 10 -16 18" stroke="#d8c08f" stroke-width="1.6" fill="none" opacity=".55"/>`).join('');
-  const slabs = Array.from({ length: 6 }, (_, i) => {
-    const x = 600 + i * 50, y0 = S.surface(x) - 9, y1 = S.surface(x + 50) - 9;
-    return `<polygon points="${x + 2},${y0} ${x + 48},${y1} ${x + 48},${y1 + 12} ${x + 2},${y0 + 12}" fill="url(#${id('pave')})"/><path d="M${x + 2} ${y0} L${x + 48} ${y1}" stroke="#f2ede4" stroke-width="2"/>`;
-  }).join('');
+  // pipe: under the bed, an elbow below the tap, then a riser up out of the ground to the tap
+  const PT = 15, psc = PT / TUBE, elbowX = S.tapX - PK.elbow.cx * psc;
+  const riser = riserAt(S.tapX, S.pipeY - PK.elbow.cy * psc + 8, PT);
+  const spoutY = S.surface(S.tapX) - 62;
   return `<svg class="soil" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="חתך של הגינה: ערוגה גבוהה, מדרון ושביל">
 <defs>
-  <linearGradient id="${id('sky')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb7dc"/><stop offset=".65" stop-color="#cfe3e6"/><stop offset="1" stop-color="#f1e2c2"/></linearGradient>
-  <radialGradient id="${id('sun')}" cx=".86" cy=".08" r=".45"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe6a8" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>
-  <linearGradient id="${id('top')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e4a2c"/><stop offset="1" stop-color="#553720"/></linearGradient>
-  <linearGradient id="${id('clay')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5536"/><stop offset="1" stop-color="#7a3f27"/></linearGradient>
-  <linearGradient id="${id('deep')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3322"/><stop offset="1" stop-color="#2a1c12"/></linearGradient>
-  <linearGradient id="${id('wood')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5b"/><stop offset=".5" stop-color="#9c6e43"/><stop offset="1" stop-color="#7a522f"/></linearGradient>
-  <linearGradient id="${id('pave')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2dccf"/><stop offset="1" stop-color="#a89f90"/></linearGradient>
   <linearGradient id="${id('metal')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa7b1"/><stop offset=".35" stop-color="#e3e9ed"/><stop offset=".6" stop-color="#7c8892"/><stop offset="1" stop-color="#47525b"/></linearGradient>
-  <linearGradient id="${id('pipe')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3138"/><stop offset=".3" stop-color="#6b7884"/><stop offset=".55" stop-color="#363d45"/><stop offset="1" stop-color="#1b2026"/></linearGradient>
-  <radialGradient id="STONE" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b9ad9b"/><stop offset="1" stop-color="#6b6052"/></radialGradient>
-  <filter id="${id('grain')}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-  <filter id="${id('blur')}"><feGaussianBlur stdDeviation="2.5"/></filter>
-  <clipPath id="${id('ground')}"><polygon points="0,520 ${line(0)} 1000,520"/></clipPath>
 </defs>
-<rect width="1000" height="520" fill="url(#${id('sky')})"/>
-<rect width="1000" height="520" fill="url(#${id('sun')})"/>
-${k.img(A('garden-path-background'), 0, -20, 1000, 562, { fit: 'slice', align: 'xMidYMin', style: 'filter:blur(1.2px) saturate(.9)', op: .9 })}
-<g clip-path="url(#${id('ground')})">
-  <polygon points="0,520 ${line(0)} 1000,520" fill="url(#${id('top')})"/>
-  ${k.img(A('garden-soil-cutaway'), -140, 40, 1280, 640)}
-  <polygon points="0,520 ${wave(S.clayDepth, 3, 1)} 1000,520" fill="url(#${id('clay')})"/>
-  <g stroke="#b56a44" stroke-width="1.4" fill="none" opacity=".5"><polyline points="${wave(S.clayDepth + 18, 2, 2)}"/><polyline points="${wave(S.clayDepth + 38, 2.5, 3)}"/><polyline points="${wave(S.clayDepth + 56, 2, 4)}"/></g>
-  <polygon points="0,520 ${wave(S.clayDepth + 72, 4, 5)} 1000,520" fill="url(#${id('deep')})"/>
-  <rect width="1000" height="520" fill="#000" filter="url(#${id('grain')})" opacity=".35"/>
-  ${stones(29, 14, 20, 990, x => S.surface(x) + S.clayDepth + 70, 60)}
-  <polygon points="600,${S.surface(600) + 3} 900,${S.surface(900) + 3} 900,${S.surface(900) + 22} 600,${S.surface(600) + 22}" fill="#8c8273"/>
-  <g fill="#b3aa9b">${Array.from({ length: 30 }, (_, i) => { const x = 604 + i * 10; return `<circle cx="${x}" cy="${(S.surface(x) + 10 + (i % 3) * 3).toFixed(1)}" r="${1.6 + (i % 2)}"/>`; }).join('')}</g>
+${k.img(A('garden-soil-cutaway'), 0, 0, 1000, 534)}
+<polyline class="clay-line" points="${wave(S.clayDepth, 3, 1)}" fill="none" stroke="#ffd2b3" stroke-width="2.6" stroke-dasharray="3 7" stroke-linecap="round" opacity=".85"/>
+<g class="pipe-line">${pipeRun(-10, elbowX + 6, S.pipeY, PT)}${riser.svg}${k.img(A('pipe-elbow'), elbowX, S.pipeY - PK.elbow.cy * psc, PK.elbow.w * psc, PK.elbow.h * psc)}</g>
+<g class="faucet">
+  <rect x="${S.tapX - 7}" y="${(riser.top - 2).toFixed(1)}" width="14" height="22" rx="3" fill="url(#${id('metal')})"/>
+  <path d="M${S.tapX} ${spoutY.toFixed(1)} h24 v12" stroke="#9aa7b1" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${S.tapX} ${(spoutY - 2).toFixed(1)} h22" stroke="#e3e9ed" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="${S.tapX}" cy="${(riser.top - 7).toFixed(1)}" r="9" fill="#c8402f"/><circle cx="${S.tapX - 3}" cy="${(riser.top - 10).toFixed(1)}" r="3" fill="#f08a78"/>
 </g>
-<polyline class="clay-line" points="${wave(S.clayDepth, 3, 1)}" fill="none" stroke="#e3a27a" stroke-width="2" stroke-dasharray="2 7" opacity=".7"/>
-<polyline points="${line(0)}" fill="none" stroke="#3d2a1a" stroke-width="2"/>
-<g>${tufts(3, 0, 58, S.surface)}${tufts(7, 280, 600, S.surface)}${tufts(13, 905, 1000, S.surface)}</g>
-<g class="bed">
-  <rect x="62" y="140" width="206" height="62" fill="url(#${id('wood')})"/>
-  <path d="M62 160h206M62 181h206" stroke="#6a4729" stroke-width="2" opacity=".55"/>
-  <g stroke="#5e3d22" stroke-width="1" opacity=".35" fill="none"><path d="M80 146c20 3 40-2 60 1s50 3 70 0"/><path d="M90 168c25 2 45-3 70 0s40 2 70-1"/><path d="M76 190c30 3 50-2 80 1s50 2 80-1"/></g>
-  <rect x="58" y="132" width="214" height="11" rx="2" fill="#d2a776"/><rect x="58" y="132" width="214" height="3" fill="#ecc89b"/>
-  <rect x="62" y="200" width="206" height="4" fill="#3d2816" opacity=".5"/>
-  ${[[96, 74], [165, 84], [234, 70]].map(([x, hh]) => k.img(A('plant-healthy'), x - hh * .375, 136 - hh, hh * .75, hh)).join('')}
-</g>
-<g class="pipe-line">${pipeChain(uid, S.tapX, 262, 18, 3)}</g>
-<g class="faucet" transform="translate(${S.tapX} ${S.surface(S.tapX)})">
-  <rect x="-6" y="-66" width="12" height="36" rx="3" fill="url(#${id('metal')})"/>
-  <path d="M0 -60 h24 v12" stroke="#9aa7b1" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 -62 h22" stroke="#e3e9ed" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="0" cy="-70" r="9" fill="#c8402f"/><circle cx="-3" cy="-73" r="3" fill="#f08a78"/>
-</g>
-<g class="path-slabs">${slabs}</g>
-<g class="mulch">${Array.from({ length: 22 }, (_, i) => { const x = 905 + (i * 31) % 92; const y = S.surface(x) - 3 + (i % 3); return `<rect x="${x}" y="${y.toFixed(1)}" width="9" height="3.4" rx="1" fill="${i % 2 ? '#8b5a33' : '#a06a3c'}" transform="rotate(${(i * 41) % 90} ${x} ${y.toFixed(1)})"/>`; }).join('')}</g>
 <g class="observed">
   <path d="M${sx.x0} ${S.surface(sx.x0) - 16} H ${sx.x1}" stroke="#ffb400" stroke-width="3.5" stroke-dasharray="9 7"/>
   <path d="M${sx.x0} ${S.surface(sx.x0) - 24} v16 M${sx.x1} ${S.surface(sx.x1) - 24} v16" stroke="#ffb400" stroke-width="3.5"/>
 </g>
 <g class="labels" font-family="Heebo, Arial" font-size="17" font-weight="700">
-  ${lbl(165, 112, 'ערוגה')}
+  ${lbl(205, 214, 'ערוגה')}
   ${lbl(225, S.pipeY + 34, 'צינור השקיה', '', '#fff', 'rgba(20,28,36,.82)')}
-  ${lbl(S.tapX + 6, S.surface(S.tapX) - 100, 'ברזייה')}
-  ${lbl(850, S.surface(850) - 46, 'שביל')}
-  ${lbl((sx.x0 + sx.x1) / 2, S.surface(sx.x0) - 48, 'הכתם שראינו', 'lbl-spot', '#3a2600', '#ffcf4d')}
+  ${lbl(S.tapX + 6, S.surface(S.tapX) - 112, 'ברזייה')}
+  ${lbl(964, S.surface(964) - 46, 'שביל')}
+  ${lbl((sx.x0 + sx.x1) / 2 - 22, S.surface(sx.x0) - 52, 'הכתם שראינו', 'lbl-spot', '#3a2600', '#ffcf4d')}
   ${lbl(560, 492, 'שכבת אדמה קשה: המים לא עוברים דרכה', '', '#ffe9da', 'rgba(60,24,12,.75)')}
 </g>
 <g class="wet-layer"></g>
@@ -217,12 +174,11 @@ export function tradeScene(uid) {
 ${k.img(A('garden-path-background'), 0, -40, 600, 338, { fit: 'slice', align: 'xMidYMin', style: 'filter:blur(1.6px) saturate(.85) brightness(1.05)' })}
 <g class="night"><rect width="600" height="300" fill="url(#${id('night')})" opacity=".88"/><circle cx="90" cy="50" r="18" fill="#f4f1dc"/><circle cx="98" cy="44" r="16" fill="#0b1d3a"/><g fill="#fff">${[[200, 30], [260, 70], [330, 24], [400, 60], [470, 26], [540, 80], [150, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4"/>`).join('')}</g></g>
 <clipPath id="${id('gr')}"><rect y="184" width="600" height="116"/></clipPath>
-<g class="ground" clip-path="url(#${id('gr')})">${k.img(A('garden-soil-cutaway'), 0, 160, 600, 300)}<rect y="184" width="600" height="116" fill="#000" opacity=".12"/></g>
+<g class="ground" clip-path="url(#${id('gr')})">${k.img(A('garden-soil-cutaway'), -20, -196, 1000, 534)}<rect y="184" width="600" height="116" fill="#000" opacity=".12"/></g>
 <g class="cracks" stroke="#2e1d10" stroke-width="2" fill="none"><path d="M40 250l20 8 10-6 18 10M120 262l14-10 22 6M230 248l16 10 14-4 12 10M300 270l18-8"/></g>
+<g class="feeds">${[100, 260].map(x => riserAt(x, 248, 12).svg).join('')}</g>
 ${[30, 190].map((x, i) => `<g class="bed bed-${i}"><rect x="${x}" y="172" width="140" height="50" fill="url(#${id('wood')})"/><path d="M${x} 190h140M${x} 206h140" stroke="#6a4729" stroke-width="1.5" opacity=".5"/><rect x="${x - 4}" y="166" width="148" height="9" rx="2" fill="#d2a776"/><g class="crop crop-img">${[[x + 26, 58], [x + 70, 66], [x + 114, 56]].map(([px, ph]) => `<g class="pl-ok">${k.img(A('plant-healthy'), px - ph * .375, 170 - ph, ph * .75, ph)}</g><g class="pl-wilt">${k.img(A('plant-wilted'), px - ph * .375, 172 - ph, ph * .75, ph)}</g>`).join('')}</g></g>`).join('')}
-${[100, 260].map(x => `<path d="M${x} 244 V 222" stroke="#1d3a78" stroke-width="7"/><path d="M${x - 1.5} 244 V 222" stroke="#5f86c8" stroke-width="2" opacity=".7"/>`).join('')}
-<defs><clipPath id="${uid}-pcut"><rect x="0" y="200" width="384" height="80"/></clipPath></defs>
-<g clip-path="url(#${uid}-pcut)">${pipeChain(uid, 400, 246, 12, 0, 7)}</g>
+<g class="pipe-line">${pipeRun(-10, 392, 246, 12)}${k.img(A('pipe-joint-leak'), 330 - PK.joint.crack * 12 / TUBE, 246 - PK.joint.cy * 12 / TUBE, PK.joint.w * 12 / TUBE, PK.joint.h * 12 / TUBE)}</g>
 <ellipse class="puddle" cx="330" cy="268" rx="46" ry="10" fill="url(#${id('pud')})"/>
 <g class="leak" transform="translate(330 252)"><circle class="drip d1" r="4" fill="#6cc8ff"/><circle class="drip d2" r="3" fill="#6cc8ff"/><circle class="drip d3" r="3.5" fill="#6cc8ff"/></g>
 <g class="valve" transform="translate(410 246)">${k.img(A('garden-valve'), -627 * 0.075, -860 * 0.075, 1254 * 0.075, 1254 * 0.075)}<g class="valve-wheel"><path d="M-30 ${-470 * 0.075} a30 14 0 1 1 8 10" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M-26 ${-470 * 0.075 + 14} l-6 -2 l3 -6" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>

@@ -9,10 +9,10 @@ module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait })
 
   // act 2: soil lab, Sahar's guess first (surprise), then a leak higher up
   const soilTap = async (x, y) => { const [sx, sy] = await p.evaluate(([x, y]) => { const s = document.querySelector('.soil-view svg'); s.scrollIntoView({ block: 'center' }); const pt = s.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; }, [x, y]); await tapXY(sx, sy); };
-  await soilTap(700, 330); await wait(4200);
+  await soilTap(880, 400); await wait(4200);
   await expectToast(/הפתעה/, 'soil: surprise after Sahar\'s guess');
   await shot('03a-soil-surprise');
-  await soilTap(200, 240); await wait(5500);
+  await soilTap(200, 300); await wait(5500);
   await next('03-soil');
 
   // what matters
