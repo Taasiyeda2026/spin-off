@@ -80,9 +80,9 @@ export function roverScene(uid) {
   return k.svg('0 0 1000 420', 'כדור הארץ שולח פקודה לרובוט רחוק', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 9)}
 <g transform="translate(100 200)"><circle r="60" fill="url(#${id('earth')})"/>${k.tag(0, 96, 'כדור הארץ', { w: 140, size: 20 })}</g>
-${k.box('message-field/mars-terrain', 400, 61, 760)}
-<g class="rover tr-slow"><g transform="translate(700 308)">${k.box('message-field/mars-rover', -60, -120 / k.R['message-field/mars-rover'], 120)}</g></g>
-<g class="cliff">${k.tag(930, 200, 'מצוק', { w: 90, size: 20, bg: '#c2512e' })}</g>
+${k.box('message-field/mars-terrain', 0, -52, 1000)}
+<g class="rover tr-slow"><g transform="translate(700 336)">${k.box('message-field/mars-rover', -60, -120 / k.R['message-field/mars-rover'], 120)}</g></g>
+<g class="cliff">${k.tag(900, 140, 'מצוק', { w: 90, size: 20, bg: '#c2512e' })}</g>
 <circle class="cmd" cx="170" cy="200" r="12" fill="#ffd36b" opacity="0"/>
 <text class="dly" x="420" y="80" text-anchor="middle" font-size="30" font-weight="900" fill="#ecf8ff" font-family="${FONT}"></text>`, 'rover');
 }
