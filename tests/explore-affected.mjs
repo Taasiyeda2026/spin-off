@@ -4,7 +4,7 @@
 // A file that belongs to one game (its mission, its art, its play script, its own pictures) selects
 // that game. A shared picture selects the games whose art uses it. Anything else that the games
 // load (kit, engine, mechanics, space console, styles, the page, the test runner) selects every game.
-// Documents and asset-correction screenshots select nothing.
+// Documents and asset-correction screenshots select nothing. A change to the CI wiring alone plays one game.
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ const ex = join(root, 'challenge/explore');
 const ALL = readdirSync(join(ex, 'missions/he')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 const art = Object.fromEntries(ALL.map(id => { try { return [id, readFileSync(join(ex, 'art', `${id}.js`), 'utf8')]; } catch { return [id, '']; } }));
 
+const SMOKE = 'inspect-pole';
 const files = readFileSync(0, 'utf8').split('\n').map(s => s.trim()).filter(Boolean);
 const picked = new Set();
 let all = false;
@@ -31,7 +32,9 @@ for (const f of files) {
     continue;
   }
   if (f.startsWith('challenge/explore/assets/')) continue;   // other files next to the pictures (previews, notes)
-  if (f.startsWith('challenge/') || f.startsWith('tests/explore') || f.startsWith('.github/workflows/explore-checks')) { all = true; continue; }
+  // the CI wiring itself (workflow, this picker, the picture check) changes no game: one game on every screen size proves the run works
+  if (f === '.github/workflows/explore-checks.yml' || f === 'tests/explore-affected.mjs' || f === 'tests/explore-assets.check.py') { picked.add(SMOKE); continue; }
+  if (f.startsWith('challenge/') || f.startsWith('tests/explore')) { all = true; continue; }
 }
 const missions = all ? ALL : ALL.filter(id => picked.has(id));
 const i = process.argv.indexOf('--shards');
