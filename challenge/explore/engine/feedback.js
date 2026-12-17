@@ -128,7 +128,8 @@ export function createToaster(root, slot = null, { closeLabel = 'סגירה' } =
     if (region.contains(e.target) || Date.now() - shownAt < 400) return;
     held.filter(x => x.mode === 'act' && x.seen).forEach(x => drop(x, 'acted'));
   };
-  root.addEventListener('pointerdown', onAct, true);
+  // on click, not on pointerdown: the press has already found its target, so the task bar may change height safely
+  root.addEventListener('click', onAct, true);
   root.addEventListener('keydown', onAct, true);
   /** Clear everything (a new step): held discoveries are filed, not lost. */
   toast.clear = () => {

@@ -131,8 +131,8 @@ svg.ico { width: 1.25em; height: 1.25em; flex: none; }
 /* held feedback (an explanation, a hint, a discovery) is closed by the child */
 .toast-x { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px -6px; border: 0; border-radius: 12px; background: transparent; color: var(--muted, #9fb3c8); font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .toast-x:hover, .toast-x:focus-visible { background: rgba(255, 255, 255, .08); color: #fff; }
-.toast-region .discovery { position: static; left: auto; top: auto; transform: none; width: auto; max-width: min(520px, calc(100vw - 24px)); }
-.disc-ok { flex: none; min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--good); background: rgba(94, 227, 161, .14); color: #eafff4; font: inherit; font-weight: 800; cursor: pointer; }
+.toast-region .discovery { position: static; left: auto; top: auto; transform: none; width: auto; max-width: min(520px, calc(100vw - 24px)); animation: none; }
+.disc-ok { flex: none; min-height: 48px; min-width: 66px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--good); background: rgba(94, 227, 161, .14); color: #eafff4; font: inherit; font-weight: 800; cursor: pointer; }
 .disc-ok:hover, .disc-ok:focus-visible { background: rgba(94, 227, 161, .28); }
 .toast-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: .45em; flex: none; background: var(--cyan); }
 .toast-good { border-color: rgba(94, 227, 161, .55); } .toast-good .toast-dot { background: var(--good); box-shadow: 0 0 10px var(--good); }
