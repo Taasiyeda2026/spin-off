@@ -1,5 +1,5 @@
 // "מוצאים נזילה": compare the painted path at two times · soil lab · decision · space console (dials).
-module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait }) => {
+module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait, stage, bridge }) => {
   // act 1: slide both ways, guess, probe the three dark areas
   await p.locator('.cmp-range').fill('3'); await p.locator('.cmp-range').fill('97');
   await tap(p.locator('.cmp-ask .btn').first()); await wait(900);
@@ -16,9 +16,7 @@ module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait })
   await next('03-soil');
 
   // what matters
-  await tap(p.locator('.trade-btn').first()); await wait(2200); await shot('04a-close');
-  await tap(p.locator('.trade-btn').nth(1)); await wait(2200);
-  await next('04-decision');
+  await stage(3, '04');
 
   // space: a normal dial first, then the falling one, then the bridge
   await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
@@ -29,6 +27,6 @@ module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait })
   await tap(p.locator('.gauge[data-id=air]'));
   await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 12000 });
   await shot('05b-story');
-  for (let i = 0; i < 2; i++) { await tap(p.locator('.tw-garden:not(.is-linked)').first()); await wait(700); }
+  await bridge(4);
   await next('05-space');
 };

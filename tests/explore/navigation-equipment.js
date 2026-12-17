@@ -1,5 +1,5 @@
 // "איתור ציוד": bags move during practice · the lens and crouching · name tag decision · space cargo.
-module.exports = async ({ p, tap, expectToast, next, shot, wait }) => {
+module.exports = async ({ p, tap, expectToast, next, shot, wait, stage, bridge }) => {
   // act 1: watch practice, then tap the bench end where Ori left the bag (surprise)
   await shot('02a-hall');
   await tap(p.locator('.hall-go'));
@@ -19,9 +19,7 @@ module.exports = async ({ p, tap, expectToast, next, shot, wait }) => {
   await next('03-lens');
 
   // what matters
-  await tap(p.locator('.trade-btn').first()); await wait(2200); await shot('04a-expose');
-  await tap(p.locator('.trade-btn').nth(1)); await wait(2200);
-  await next('04-decision');
+  await stage(3, '04');
 
   // space: any bag, a wrong one in the zone, the empty place, then catch the floating bag
   await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
@@ -36,6 +34,6 @@ module.exports = async ({ p, tap, expectToast, next, shot, wait }) => {
   await tap(p.locator('.cargo-float'));
   await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 12000 });
   await shot('05b-story');
-  for (let i = 0; i < 2; i++) { await tap(p.locator('.tw-garden:not(.is-linked)').first()); await wait(700); }
+  await bridge(4);
   await next('05-space');
 };

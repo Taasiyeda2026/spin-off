@@ -8,12 +8,16 @@
 //   readout(s)        live readings under the scene: [{icon, label, value, tone}] (aria-live)
 //   act(s, a)         the rule: a = {k} for a tap in the scene, {c, v} for a control. It may change s and
 //                     returns {toast:[kind,text,ms], prompt, coach:'k:id'|'c:id', play, after:[ms, action], done}
-//   hint(s)           → [text, 'k:id'|'c:id'|null]
+//   hint(s)           → [action, 'k:id'|'c:id'|null, think?]: the first hint asks a question that makes the child
+//                     think (think); the second gives the action and lights the control
+//   predict           optional guess before the act starts (engine/predict.js); the guess returns with the result
+//   modelTag          the corner tag that says the scene is an illustration ('המחשה' by default; false hides it)
 //   say               every text the rule shows (kept in the config, so the reading budget sees it)
 //   demo              the shortest full play, for the automated tests (tests/explore.browser.js)
 // Every target is a real button or input: tap, click, keyboard and screen readers all work. No drag.
 import { h, svgFrom, wait, pulse, clamp } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
+import { askPredict, verdict } from '../engine/predict.js';
 
 let uidN = 0;
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -25,7 +29,8 @@ export function runSim(host, cfg, api, finish) {
   const svg = svgFrom(cfg.scene(uid));
   const vb = svg.viewBox.baseVal;
   const hitsEl = h('div', { class: 'sim-hits' });
-  const view = h('div', { class: `sim-view ${cfg.viewClass || ''}` }, svg, hitsEl);
+  const view = h('div', { class: `sim-view ${cfg.viewClass || ''}` }, svg, hitsEl,
+    cfg.modelTag === false ? null : h('span', { class: 'sim-model', 'aria-hidden': 'true' }, cfg.modelTag || 'המחשה'));
   const read = h('div', { class: 'sim-read', 'aria-live': 'polite' });
   const ctrlEl = h('div', { class: 'sim-ctrls' });
   host.append(view, read, ctrlEl);
@@ -123,15 +128,21 @@ export function runSim(host, cfg, api, finish) {
   }
 
   render();
-  if (cfg.prompt) api.prompt(cfg.prompt);
-  if (cfg.coach) api.coach(target(cfg.coach), 'tap');
+  if (!cfg.predict) {
+    if (cfg.prompt) api.prompt(cfg.prompt);
+    if (cfg.coach) api.coach(target(cfg.coach), 'tap');
+  }
   if (cfg.start) later(cfg.start[0], cfg.start[1]);
 
   return {
     hint(level) {
-      const [text, ref] = cfg.hint ? cfg.hint(st) || [] : [];
+      const [text, ref, think] = cfg.hint ? cfg.hint(st) || [] : [];
+      if (level === 1 && think) return { text: think };
       return { text: text || cfg.hints?.[0] || '', el: level === 2 ? target(ref) : null };
     },
+    /** before a guess: the scene is visible, but nothing can be pressed yet */
+    gate(on) { view.inert = on; ctrlEl.inert = on; view.classList.toggle('is-gated', on); ctrlEl.classList.toggle('is-gated', on); },
+    start() { if (cfg.prompt) api.prompt(cfg.prompt); if (cfg.coach) api.coach(target(cfg.coach), 'tap'); },
     destroy() { alive = false; timers.forEach(clearTimeout); }
   };
 }
@@ -140,11 +151,13 @@ export function mount(el, cfg, api) {
   const out = h('div', { class: 'trade-out', 'aria-live': 'polite' });
   const body = h('div', { class: 'sim' });
   el.append(h('section', { class: `sim-act sim-${cfg.play}` }, h('h2', { class: 'step-title' }, cfg.title), body, out));
-  let alive = true;
+  let alive = true, guess = null;
   const sim = runSim(body, cfg, api, async () => {
     await wait(cfg.concludeAfter ?? 1200);
     if (!alive) return;
-    out.replaceChildren(h('div', { class: 'insight' }, icon(cfg.discovery?.icon || 'spark'), h('p', {}, cfg.conclusion)));
+    const check = guess ? verdict(cfg.predict, guess.chosen()) : '';
+    out.replaceChildren(...(guess ? [guess.el] : []), h('div', { class: 'insight' }, icon(cfg.discovery?.icon || 'spark'),
+      h('div', {}, check ? h('p', { class: 'pred-check' }, check) : null, h('p', {}, cfg.conclusion))));
     pulse(out, 'pop');
     api.prompt(cfg.conclusion);
     api.remember(cfg.rememberKey, true);
@@ -153,5 +166,13 @@ export function mount(el, cfg, api) {
     api.ready();
     out.scrollIntoView?.({ block: 'nearest' });
   });
-  return { hint: l => sim.hint(l), destroy() { alive = false; sim.destroy(); } };
+  // a guess first: the act opens once the child has chosen
+  if (cfg.predict) {
+    sim.gate(true);
+    guess = askPredict(out, cfg.predict, api, () => { sim.gate(false); sim.start(); });
+  }
+  return {
+    hint: l => guess && !guess.chosen() ? { text: cfg.predict.hint || 'אין תשובה לא נכונה. בחרו מה שנראה לכם, ובדקו.' } : sim.hint(l),
+    destroy() { alive = false; sim.destroy(); }
+  };
 }

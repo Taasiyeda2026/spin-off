@@ -56,7 +56,8 @@ export const SLOT_MQ = '(min-width: 700px)';
  *    each also gets enough time to read its text (READ_MS per character after a pause of READ_PAUSE).
  *  - an explanation (an 'info' of EXPLAIN_CHARS characters or more, or a mission's own 'hint' message): stays until the
  *    child's next action.
- *  - a hint from the hint button, and a new discovery: stay until the child closes them.
+ *  - a hint from the hint button: stays until the child closes it or acts in the step (it is then out of date).
+ *  - a discovery that has no place in its step: stays until the child closes it.
  *  A timed message that arrives while one of these is held shows for its time; then the held one comes back. */
 export const SHOW_MS = { info: 3000, good: 5000, oops: 8000 };
 export const READ_MS = 70, READ_PAUSE = 1200, EXPLAIN_CHARS = 40;
@@ -126,7 +127,8 @@ export function createToaster(root, slot = null, { closeLabel = 'סגירה' } =
   // an explanation stays until the child's next action (a tap or a key anywhere outside the feedback itself)
   const onAct = e => {
     if (region.contains(e.target) || Date.now() - shownAt < 400) return;
-    held.filter(x => x.mode === 'act' && x.seen).forEach(x => drop(x, 'acted'));
+    const inStage = !!e.target.closest?.('.stage') && !!e.target.closest?.('button, input, [role=button]');
+    held.filter(x => x.seen && (x.mode === 'act' || (x.mode === 'stage' && inStage))).forEach(x => drop(x, 'acted'));
   };
   // on click, not on pointerdown: the press has already found its target, so the task bar may change height safely
   root.addEventListener('click', onAct, true);
