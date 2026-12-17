@@ -24,6 +24,9 @@ on:
       - '.github/workflows/poster-gallery-checks.yml'
       - 'scripts/build-poster-backgrounds.py'
   workflow_dispatch:
+concurrency:
+  group: poster-gallery-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
