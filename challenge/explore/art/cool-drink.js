@@ -2,22 +2,21 @@
 // The same two bottles appear in every scene: A (darker, from the side pocket) and B (clear, from inside).
 import * as k from './kit.js';
 
-// The painted bottles are opaque pictures of clear plastic. Multiplied over the scene they read as clear, and
-// the water is a live layer behind them, clipped to the inside of the bottle, so its level can change.
+// The painted bottles are empty, with real transparency. The water is a live layer behind the bottle picture,
+// clipped to the inside of the bottle, so its level can change.
 const BW = 70, BH = 230, BX = 10, BY = 2; // the picture inside the bottle's 90×240 local box
 const bp = (u, v) => `${(BX + u * BW).toFixed(1)} ${(BY + v * BH).toFixed(1)}`;
 const INSIDE = `M${bp(.3, .14)} H${bp(.7, .14).split(' ')[0]} Q${bp(.97, .2)} ${bp(.97, .3)} V${bp(.97, .95).split(' ')[1]} Q${bp(.97, .985)} ${bp(.88, .985)} H${bp(.12, .985).split(' ')[0]} Q${bp(.03, .985)} ${bp(.03, .95)} V${bp(.03, .3).split(' ')[1]} Q${bp(.03, .2)} ${bp(.3, .14)}Z`;
 function bottle(id, o) {
-  // o: { tint: 'dark'|'light', level: 0..1, x, y, s, solid }: solid where it stands against the dark pack
+  // o: { tint: 'dark'|'light', level: 0..1, x, y, s }
   const top = BY + BH * (.24 + (1 - o.level) * .72);
   const pic = k.asset('cool-drink', o.tint === 'dark' ? 'bottle-dark' : 'bottle-light');
   return `<g class="bottle bottle-${id}" transform="translate(${o.x} ${o.y}) scale(${o.s || 1})">
 <ellipse cx="45" cy="231" rx="44" ry="7" fill="#000" opacity=".28"/>
 <defs><linearGradient id="${id}-w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f86c8"/><stop offset=".5" stop-color="#8cccf0"/><stop offset="1" stop-color="#2a78b6"/></linearGradient>
 <clipPath id="${id}-c"><path d="${INSIDE}"/></clipPath></defs>
-<g clip-path="url(#${id}-c)"><rect x="0" y="0" width="90" height="240" fill="#fff" opacity="${o.tint === 'dark' ? .1 : .2}"/><rect class="water" x="0" y="${top.toFixed(1)}" width="90" height="240" fill="url(#${id}-w)" opacity=".8"/><path d="M0 ${top.toFixed(1)} Q22 ${(top - 4).toFixed(1)} 45 ${top.toFixed(1)} T90 ${top.toFixed(1)}" stroke="#eaf7ff" stroke-width="3" fill="none" opacity=".9"/></g>
-${k.img(pic, BX, BY, BW, BH, o.solid ? { op: .85 } : { style: 'mix-blend-mode:multiply' })}
-${k.img(pic, BX, BY, BW, BH, { op: o.solid ? .3 : .22 })}
+<g clip-path="url(#${id}-c)"><rect class="water" x="0" y="${top.toFixed(1)}" width="90" height="240" fill="url(#${id}-w)" opacity=".8"/><path d="M0 ${top.toFixed(1)} Q22 ${(top - 4).toFixed(1)} 45 ${top.toFixed(1)} T90 ${top.toFixed(1)}" stroke="#eaf7ff" stroke-width="3" fill="none" opacity=".9"/></g>
+${k.img(pic, BX, BY, BW, BH)}
 ${o.drops ? '<g fill="#eef9ff" opacity=".9"><circle cx="58" cy="96" r="2.6"/><circle cx="64" cy="130" r="2"/><circle cx="50" cy="176" r="2.4"/><circle cx="36" cy="150" r="1.8"/></g>' : ''}
 </g>`;
 }
@@ -75,9 +74,9 @@ ${k.img(k.asset('cool-drink', 'trail-panorama'), 0, 0, 1000, 440, { fit: 'slice'
 <rect width="1000" height="440" fill="url(#${id('sun')})"/>
 <ellipse cx="${PK.x + PK.w / 2}" cy="${PK.y + PK.h - 6}" rx="${PK.w * .52}" ry="16" fill="#2b1d0e" opacity=".35"/>
 ${layer('backpack')}
-<g class="b-deep">${bottle(id('D'), { tint: 'dark', level: .7, x: PK.x + PK.w / 2 - 24, y: PK.y + 22, s: .5, solid: true })}</g>
+<g class="b-deep">${bottle(id('D'), { tint: 'dark', level: .7, x: PK.x + PK.w / 2 - 24, y: PK.y + 22, s: .5})}</g>
 ${layer('backpack-front-layer')}
-<g class="b-side">${bottle(id('S'), { tint: 'dark', level: .7, x: mx0 + 3 - 10 * sideS, y: pk(0, 896)[1] - 232 * sideS, s: sideS, solid: true })}</g>
+<g class="b-side">${bottle(id('S'), { tint: 'dark', level: .7, x: mx0 + 3 - 10 * sideS, y: pk(0, 896)[1] - 232 * sideS, s: sideS})}</g>
 ${layer('backpack-mesh-pocket')}
 <g class="items"><ellipse cx="275" cy="404" rx="84" ry="8" fill="#2b1d0e" opacity=".35"/>${k.box('navigation-equipment/coat-olive', 195, 334, 160)}</g>
 <g class="heat" stroke="#ff9b4a" stroke-width="5" fill="none" stroke-linecap="round"><path d="M${mx1 + 30} 230 q12 -16 0 -32 t0 -32"/><path d="M${mx1 + 66} 250 q12 -16 0 -32 t0 -32"/></g>

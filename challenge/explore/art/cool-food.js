@@ -53,6 +53,9 @@ export function tripUpdate(svg, s) {
   svg.querySelector('.log-hide rect').setAttribute('width', s.opened && !s.log ? '560' : '790');
 }
 
+// The open lid (painted, hinged at the back). Same scale as the body (260 wide); its hinge edge, the bottom
+// 50 px of the 1024-wide image, hides behind the body's back rim, which is drawn over it.
+const LID_OPEN = k.box('cool-food/cooler-lid-open', -130, -178 - (560 - 50) * 260 / 1024, 260);
 /** Act 2: two lunch boxes that look the same. One is opened again and again, and waits by the door. */
 export const BOXES = { a: [150, 190, 260, 230], b: [590, 190, 260, 230] };
 export function boxScene(uid) {
@@ -61,7 +64,7 @@ export function boxScene(uid) {
   // the bottom of the food, and the lid, which tips back on its hinge
   const box = (key, x) => `<g class="bx bx-${key}" transform="translate(${x} 400)">
   <ellipse cx="0" cy="4" rx="140" ry="16" fill="#000" opacity=".28"/>
-  <g class="lid-up tr-fast" opacity="0">${k.box('cool-food/cooler-lid', -128, -262, 256, { style: 'filter:brightness(.88)' })}</g>
+  <g class="lid-up tr-fast" opacity="0">${LID_OPEN}</g>
   ${k.box('cool-food/cooler-body', -130, -178, 260)}
   <g class="inside tr" opacity="0">${k.box('cool-food/cooler-food-insert', -104, -170, 208)}
     <g class="gust tr" opacity="0" stroke="#ffb48a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-80 -190 q20 30 0 60"/><path d="M0 -200 q20 30 0 60"/><path d="M80 -190 q20 30 0 60"/></g></g>
@@ -77,8 +80,7 @@ ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 480, { align: '
 <g class="ball tr" opacity="0" transform="translate(372 436)"><ellipse cy="20" rx="22" ry="5" fill="#000" opacity=".3"/><defs><radialGradient id="${id('ball')}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".6" stop-color="#e2503c"/><stop offset="1" stop-color="#9a2a1e"/></radialGradient></defs><circle r="21" fill="url(#${id('ball')})"/><path d="M-20 -4 Q0 6 20 -4 M-6 -20 Q4 0 -6 20" stroke="#fff3e0" stroke-width="3" fill="none" opacity=".85"/></g>
 ${box('a', 280)}${box('b', 720)}`, 'boxes');
 }
-// open: the lid stands up on its back hinge, above the rim, seen from below
-// open: the closed lid fades out and its twin, leaning behind the back rim, fades in
+// open: the closed lid fades out and the painted open lid, hinged behind the back rim, fades in
 const lid = (g, open) => { g.querySelector('.lid, .lid2').style.opacity = open ? 0 : 1; g.querySelector('.lid-up, .lid2-up').style.opacity = open ? 1 : 0; };
 export function boxUpdate(svg, s) {
   const a = svg.querySelector('.bx-a'), b = svg.querySelector('.bx-b');
@@ -105,7 +107,7 @@ export function waitScene(uid) {
 ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 440, { align: 'xMidYMax' })}
 <g class="clk tr" opacity="0" transform="translate(820 110)"><circle r="56" fill="#0b1a33" stroke="#ffd36b" stroke-width="5"/><path d="M0 0 V-38 M0 0 L26 14" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${k.tag(0, 92, 'עוד שעה…', { w: 140, size: 22 })}</g>
 <g transform="translate(520 410)"><ellipse cy="4" rx="140" ry="16" fill="#000" opacity=".28"/>
-  <g class="lid2-up tr-fast" opacity="0">${k.box('cool-food/cooler-lid', -128, -262, 256, { style: 'filter:brightness(.88)' })}</g>
+  <g class="lid2-up tr-fast" opacity="0">${LID_OPEN}</g>
   ${k.box('cool-food/cooler-body', -130, -178, 260)}
   <g class="food2 tr" opacity="0">${k.box('cool-food/cooler-food-insert', -104, -170, 208)}</g>
   ${k.box('cool-food/cooler-front-layer', -130, -178, 260)}
