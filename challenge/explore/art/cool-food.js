@@ -15,7 +15,8 @@ function bus(id) {
 export const TRIP = { cabin: [330, 120, 300, 90], hold: [370, 216, 230, 80] };
 export function tripScene(uid) {
   const id = s => `${uid}-${s}`;
-  const cars = [60, 820, 940].map((x, i) => `<g transform="translate(${x} 352)">${k.put('cool-food/traffic-car', 0, 0, 58, { style: i ? 'filter:hue-rotate(' + (i * 150) + 'deg) saturate(.6)' : '' })}</g>`).join('');
+  // the other cars share the far lane, behind the bus: about 0.4 of its height, as a car is beside a bus
+  const cars = [[110, 0], [880, 1], [1080, 2]].map(([x, i]) => `<g transform="translate(${x} 318)"><ellipse cx="0" cy="-2" rx="104" ry="7" fill="#000" opacity=".25"/>${k.put('cool-food/traffic-car', 0, 0, 84, { style: i ? 'filter:hue-rotate(' + (i * 150) + 'deg) saturate(.6)' : '' })}</g>`).join('');
   return k.svg('0 0 1000 600', 'האוטובוס של הכיתה בדרך, עם תא נוסעים ותא מטען', `${k.defs(id)}
 ${k.img(k.asset('cool-food', 'road-background'), 0, 0, 1000, 400, { fit: 'slice', align: 'xMidYMax' })}
 <g class="sun-g tr-slow" opacity=".75">${k.sun(id, 860, 60, 46)}</g>
@@ -26,16 +27,16 @@ ${k.img(k.asset('cool-food', 'road-background'), 0, 0, 1000, 400, { fit: 'slice'
 <rect y="396" width="1000" height="204" fill="#0b1a33"/>
 <g class="log" transform="translate(60 402)">
   <rect width="880" height="190" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4" stroke-width="2"/>
-  <text x="850" y="34" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">חום בתא המטען לאורך הדרך</text>
-  <path d="M60 150 H840" stroke="#2a4a6a" stroke-width="2"/><path d="M60 150 V50" stroke="#2a4a6a" stroke-width="2"/>
-  <path d="M60 96 H840" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>
-  ${['8:00', 'פקק', 'עומדים', 'הגענו'].map((t, i) => `<text x="${120 + i * 230}" y="178" text-anchor="middle" font-size="18" fill="#b9d3e5" font-family="${FONT}">${t}</text>`).join('')}
+  <text x="850" y="30" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">חום בתא המטען לאורך הדרך</text>
+  <path d="M60 165 H840" stroke="#2a4a6a" stroke-width="2"/><path d="M60 165 V50" stroke="#2a4a6a" stroke-width="2"/>
+  <path d="M60 130 H840" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>
+  ${['8:00', 'פקק', 'עומדים', 'הגענו'].map((t, i) => `<text x="${120 + i * 230}" y="184" text-anchor="middle" font-size="18" fill="#b9d3e5" font-family="${FONT}">${t}</text>`).join('')}
   <polyline class="log-line" points="" fill="none" stroke="#ffb48a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
   <g class="log-dots"></g>
-  <g class="log-hide tr"><rect x="62" y="44" width="790" height="110" fill="#07172d"/><text x="455" y="108" text-anchor="middle" font-size="22" font-weight="800" fill="#6a8aa8" font-family="${FONT}">אין רישום. רואים רק את הסוף.</text></g>
+  <g class="log-hide tr"><rect x="62" y="44" width="790" height="119" fill="#07172d"/><text x="455" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#6a8aa8" font-family="${FONT}">אין רישום. רואים רק את הסוף.</text></g>
 </g>`, 'trip');
 }
-const LOG_X = i => 120 + i * 230, LOG_Y = t => 150 - (t - 16) * 6.5;
+const LOG_X = i => 120 + i * 230, LOG_Y = t => 160 - (t - 20) * 7;   // plot from y 160 (20°) up; the title stays clear
 export const TRUNK = [26, 31, 33, 23];
 export function tripUpdate(svg, s) {
   const pos = [240, 140, 140, 40][s.seg];
@@ -67,9 +68,14 @@ export function boxScene(uid) {
   <g class="lid-up tr-fast" opacity="0">${LID_OPEN}</g>
   ${k.box('cool-food/cooler-body', -130, -260 / k.R['cool-food/cooler-body'], 260)}
   <g class="inside tr" opacity="0">${k.box('cool-food/cooler-food-insert', -104, -170, 208)}
-    <g class="gust tr" opacity="0" stroke="#ffb48a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-80 -190 q20 30 0 60"/><path d="M0 -200 q20 30 0 60"/><path d="M80 -190 q20 30 0 60"/></g></g>
+</g>
   ${k.box('cool-food/cooler-front-layer', -130, -178, 260)}
   <g class="lid tr-fast">${k.box('cool-food/cooler-lid', -130, -260 / k.R['cool-food/cooler-lid'], 260)}</g>
+<g class="gust tr" opacity="0"><g class="hot-air" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-150 -330 C-110 -300 -130 -260 -80 -235" stroke="#ff9a5a" stroke-width="9"/><path d="M-92 -248 L-76 -232 L-98 -226" stroke="#ff9a5a" stroke-width="9"/>
+    <path d="M-30 -350 C10 -320 -20 -280 20 -250" stroke="#ffb067" stroke-width="9"/><path d="M8 -262 L22 -246 L0 -240" stroke="#ffb067" stroke-width="9"/>
+    <path d="M100 -335 C130 -300 100 -270 110 -240" stroke="#ff8a5a" stroke-width="9"/><path d="M96 -254 L110 -236 L122 -256" stroke="#ff8a5a" stroke-width="9"/></g>
+    <g transform="translate(-10 -372)"><rect x="-82" y="-20" width="164" height="38" rx="19" fill="#c2512e"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">אוויר חם נכנס</text></g></g>
   <g class="therm-g tr" opacity="0" transform="translate(160 0)">${k.thermo(0, -20, .7)}<g transform="translate(0 -150)"><rect x="-40" y="-22" width="80" height="40" rx="20" fill="#0b1a33"/><text class="th-text" y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>
   <text x="0" y="-48" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#0b2a4a" stroke-width="2" paint-order="stroke" font-family="${FONT}" class="bx-name">${key === 'a' ? 'א׳' : 'ב׳'}</text>
 </g>`;
@@ -100,21 +106,26 @@ export function boxUpdate(svg, s) {
   }
 }
 
+const GUST2 = `<g class="gust2 tr" opacity="0"><g class="hot-air" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-150 -330 C-110 -300 -130 -260 -80 -235" stroke="#ff9a5a" stroke-width="9"/><path d="M-92 -248 L-76 -232 L-98 -226" stroke="#ff9a5a" stroke-width="9"/>
+    <path d="M-30 -350 C10 -320 -20 -280 20 -250" stroke="#ffb067" stroke-width="9"/><path d="M8 -262 L22 -246 L0 -240" stroke="#ffb067" stroke-width="9"/>
+    <path d="M100 -335 C130 -300 100 -270 110 -240" stroke="#ff8a5a" stroke-width="9"/><path d="M96 -254 L110 -236 L122 -256" stroke="#ff8a5a" stroke-width="9"/></g>
+    <g transform="translate(-10 -372)"><rect x="-82" y="-20" width="164" height="38" rx="19" fill="#c2512e"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">אוויר חם נכנס</text></g></g>`;
 /** What matters: open the box to check now, or keep it closed until the break. */
 export function waitScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 440', 'המדריכה ליד ארגזי האוכל', `${k.defs(id)}
 ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 440, { align: 'xMidYMax' })}
 <g class="clk tr" opacity="0" transform="translate(820 110)"><circle r="56" fill="#0b1a33" stroke="#ffd36b" stroke-width="5"/><path d="M0 0 V-38 M0 0 L26 14" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${k.tag(0, 92, 'עוד שעה…', { w: 140, size: 22 })}</g>
-<g transform="translate(520 410)"><ellipse cy="4" rx="140" ry="16" fill="#000" opacity=".28"/>
+<g transform="translate(540 430) scale(.64)"><ellipse cy="4" rx="140" ry="16" fill="#000" opacity=".28"/>
   <g class="lid2-up tr-fast" opacity="0">${LID_OPEN}</g>
   ${k.box('cool-food/cooler-body', -130, -260 / k.R['cool-food/cooler-body'], 260)}
   <g class="food2 tr" opacity="0">${k.box('cool-food/cooler-food-insert', -104, -170, 208)}</g>
   ${k.box('cool-food/cooler-front-layer', -130, -178, 260)}
   <g class="lid2 tr-fast">${k.box('cool-food/cooler-lid', -130, -260 / k.R['cool-food/cooler-lid'], 260)}</g>
-  <g class="gust2 tr" opacity="0" stroke="#ffb48a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-60 -200 q20 30 0 60"/><path d="M20 -210 q20 30 0 60"/></g>
-  <g class="q tr" opacity="0">${k.tag(0, -240, 'מה קרה בפנים?', { w: 220 })}</g></g>
-${k.put('shared/guide-standing', 250, 425, 330)}`, 'wait');
+  ${GUST2}</g>
+<g class="q tr" opacity="0">${k.tag(560, 250, 'מה קרה בפנים?', { w: 220 })}</g>
+<ellipse cx="300" cy="426" rx="46" ry="8" fill="#000" opacity=".25"/>${k.put('shared/guide-standing', 300, 428, 330)}`, 'wait');
 }
 export function waitUpdate(svg, e) {
   lid(svg, e === 'open');

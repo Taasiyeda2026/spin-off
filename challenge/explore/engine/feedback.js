@@ -48,22 +48,31 @@ export function play(name) {
   try { SOUNDS[name]?.(); } catch { /* audio unavailable */ }
 }
 
-/** Mount the toast region once per app. */
-export function createToaster(root) {
+/** Mount the toast region once per app. On a desktop screen the toasts live in a fixed slot of the
+ *  task bar (the slot), so they never cover the game; on a small screen they float where they cover no control. */
+/** From this width up, feedback lives in the task bar's slot (tablet and desktop). */
+export const SLOT_MQ = '(min-width: 700px)';
+
+export function createToaster(root, slot = null) {
   const region = h('div', { class: 'toast-region', role: 'status', 'aria-live': 'polite' });
-  root.append(region);
-  let timer = 0, release = () => {};
-  const hide = () => { release(); region.replaceChildren(); };
+  const inSlot = () => slot && matchMedia(SLOT_MQ).matches;
+  (inSlot() ? slot : root).append(region);
+  let timer = 0, release = () => {}, until = 0;
+  const hide = () => { release(); region.replaceChildren(); slot?.classList.remove('has-toast'); until = 0; };
   const toast = function (kind, text, ms = 3600) {
     clearTimeout(timer); release();
+    const home = inSlot() ? slot : root;
+    if (region.parentNode !== home) { home.append(region); region.className = 'toast-region'; region.style.cssText = ''; }
     region.replaceChildren(h('div', { class: `toast toast-${kind}` }, h('span', { class: 'toast-dot', 'aria-hidden': 'true' }), text));
     pulse(region.firstChild, 'toast-in');
-    release = keepClear(region, () => region.firstChild);
-    timer = setTimeout(hide, ms);
+    if (home === slot) { slot.classList.add('has-toast'); release = () => {}; toast.onShow?.(); }
+    else release = keepClear(region, () => region.firstChild);
+    timer = setTimeout(hide, ms); until = Date.now() + ms;
     if (kind === 'good') play('good');
     else if (kind === 'oops') play('oops');
   };
   toast.clear = () => { clearTimeout(timer); hide(); };
+  toast.left = () => Math.max(0, until - Date.now());   // how long the toast on screen still stays
   return toast;
 }
 

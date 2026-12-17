@@ -87,7 +87,7 @@ ${k.img(A('bridge-full'), 120, 196, 760, 760 / k.R['inspect-bridge/bridge-full']
 <g class="tape tr">${k.img(A('bridge-barrier'), 118, 262 - 84 / k.R['inspect-bridge/bridge-barrier'], 84, 84 / k.R['inspect-bridge/bridge-barrier'])}</g>
 <g class="detour tr" opacity="0"><path d="M150 380 Q500 440 870 380" stroke="#ffd36b" stroke-width="8" stroke-dasharray="16 12" fill="none"/>${k.tag(500, 395, 'שביל ארוך יותר', { w: 190 })}</g>
 <g class="walkers tr"><ellipse cx="150" cy="332" rx="46" ry="6" fill="#000" opacity=".25"/>${k.put('shared/guide-male', 130, 332, 118)}${k.put('shared/girl-01', 172, 332, 84)}</g>
-<g class="unknown tr" opacity="0">${k.tag(500, 120, 'מה מתחת לגשר?', { w: 220, bg: '#c2512e' })}</g>`, 'gate');
+<g class="unknown tr" opacity="0">${k.tag(500, 60, 'מה מתחת לגשר?', { w: 220, bg: '#c2512e' })}</g>`, 'gate');
 }
 export function gateUpdate(svg, e) {
   svg.querySelector('.detour').style.opacity = e === 'wait' ? 1 : 0;

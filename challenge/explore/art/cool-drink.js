@@ -61,7 +61,7 @@ export function bottleMini(uid, tint, level) {
 
 /** "מה חשוב?": the backpack on the trail. Deep inside (cool, but hard to reach) or the side pocket (easy, warm).
  *  Layers: the open pack, the bottle deep inside, the pack's front, the side bottle, then the mesh in front of it. */
-const PK = { x: 383, y: 64, h: 332 }; PK.w = PK.h * k.R['cool-drink/backpack'];
+const PK = { x: 383, y: 98, h: 332 }; PK.w = PK.h * k.R['cool-drink/backpack'];   // standing on the near ground of the trail
 const pk = (u, v) => [PK.x + u / 746 * PK.w, PK.y + v / 1057 * PK.h];
 export function packScene(uid) {
   const id = s => `${uid}-${s}`;
@@ -78,10 +78,10 @@ ${layer('backpack')}
 ${layer('backpack-front-layer')}
 <g class="b-side">${bottle(id('S'), { tint: 'dark', level: .7, x: mx0 + 3 - 10 * sideS, y: pk(0, 896)[1] - 232 * sideS, s: sideS})}</g>
 ${layer('backpack-mesh-pocket')}
-<g class="items"><ellipse cx="275" cy="404" rx="84" ry="8" fill="#2b1d0e" opacity=".35"/>${k.box('navigation-equipment/coat-olive', 195, 334, 160)}</g>
+<g class="items"><ellipse cx="${PK.x - 92}" cy="${PK.y + PK.h - 8}" rx="88" ry="9" fill="#2b1d0e" opacity=".35"/>${k.box('navigation-equipment/coat-olive', PK.x - 176, PK.y + PK.h - 2 - 170 / k.R['navigation-equipment/coat-olive'], 170)}</g>
 <g class="heat" stroke="#ff9b4a" stroke-width="5" fill="none" stroke-linecap="round"><path d="M${mx1 + 30} 230 q12 -16 0 -32 t0 -32"/><path d="M${mx1 + 66} 250 q12 -16 0 -32 t0 -32"/></g>
-<g class="sign-stop" transform="translate(220 150)"><circle r="56" fill="#0b1a33" stroke="#ffd36b" stroke-width="5"/><rect x="-20" y="-24" width="14" height="48" rx="4" fill="#ffd36b"/><rect x="6" y="-24" width="14" height="48" rx="4" fill="#ffd36b"/></g>
-<g class="mini-therm" transform="translate(820 140)"><rect x="-14" y="0" width="28" height="170" rx="14" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><circle cx="0" cy="176" r="22" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><rect class="mt-fill" x="-7" y="110" width="14" height="66" rx="7"/><circle class="mt-bulb" cx="0" cy="176" r="14"/></g>
+<g class="sign-stop" transform="translate(${PK.x - 70} ${PK.y + 70}) scale(.68)"><circle r="56" fill="#0b1a33" stroke="#ffd36b" stroke-width="5"/><rect x="-20" y="-24" width="14" height="48" rx="4" fill="#ffd36b"/><rect x="6" y="-24" width="14" height="48" rx="4" fill="#ffd36b"/></g>
+<g class="mini-therm" transform="translate(${mx1 + 96} ${PK.y + 96}) scale(.78)"><rect x="-14" y="0" width="28" height="170" rx="14" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><circle cx="0" cy="176" r="22" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><rect class="mt-fill" x="-7" y="110" width="14" height="66" rx="7"/><circle class="mt-bulb" cx="0" cy="176" r="14"/></g>
 </svg>`;
 }
 

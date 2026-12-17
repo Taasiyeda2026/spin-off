@@ -23,10 +23,13 @@ export function yardScene(uid) {
   ${o.shade ? k.img(k.asset('cool-comfort', 'shade-canopy'), x - 160, G - 300, 320, 300 / 1, { fit: 'meet', align: 'xMidYMax' }) : ''}
   <g class="therm-g therm-${key} tr" opacity="0">${k.thermo(x + 92, 452, .62)}<g transform="translate(${x + 92} 330)"><rect x="-38" y="-22" width="76" height="40" rx="20" fill="#0b1a33"/><text class="th-text" y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>
   ${bubble(key, x - 30, 270)}
+  <g transform="translate(${x - 112} ${G + 40})"><circle r="19" fill="#0b1a33" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${{ a: 'א', b: 'ב', c: 'ג' }[key]}</text></g>
 </g>`;
   return k.svg('0 0 1000 560', 'חצר בית הספר ביום ספורט: שלוש תחנות המתנה עם ספסלים', `${k.defs(id)}
+<linearGradient id="${id('beam')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25e" stop-opacity=".3"/></linearGradient>
 ${k.img(k.asset('cool-comfort', 'schoolyard-background'), 0, 0, 1000, 560, { fit: 'slice' })}
-<g class="sunrays-a tr" opacity="0"><path d="M120 240 L200 380 M160 236 L230 370 M80 250 L170 400" stroke="#ffd25e" stroke-width="10" stroke-linecap="round" opacity=".75"/><g class="heat" stroke="#ff9a5a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M150 420 q8 -12 0 -24 t0 -24"/><path d="M200 420 q8 -12 0 -24 t0 -24"/><path d="M250 420 q8 -12 0 -24 t0 -24"/></g></g>
+${k.sun(id, 92, 64, 34)}
+<g class="sunrays-a tr" opacity="0"><path d="M92 64 L${200 - 150} ${G + 8} L${200 + 150} ${G + 8}Z" fill="url(#${id('beam')})"/><g class="heat" stroke="#ff9a5a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M92 ${G - 30} q8 -12 0 -24 t0 -24"/><path d="M118 ${G - 52} q8 -12 0 -24 t0 -24"/><path d="M262 ${G - 52} q8 -12 0 -24 t0 -24"/></g></g>
 <g class="flagpole"><ellipse cx="934" cy="${G}" rx="16" ry="5" fill="#26323a" opacity=".35"/><path d="M930 ${G} V250" stroke="#8a949c" stroke-width="7"/><circle cx="930" cy="248" r="6" fill="#c9d1d7"/><path class="flag tr" d="M930 254 Q890 262 850 252 Q870 272 850 292 Q890 300 930 292Z" fill="#2f83ff" style="transform-origin:930px 270px"/></g>
 <g class="wind-c tr" opacity="0" stroke="#e8f4ff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M990 330 H760 q-30 0 -30 -24"/><path d="M990 380 H720"/><path d="M990 420 H780 q-26 0 -26 22"/><g fill="#7aa85a" stroke="none"><ellipse cx="740" cy="352" rx="10" ry="5" transform="rotate(-30 740 352)"/><ellipse cx="700" cy="398" rx="9" ry="4" transform="rotate(20 700 398)"/></g></g>
 ${station('a', 200, seated('shared/boy-sitting', 170, G, BENCH_W))}
@@ -47,10 +50,11 @@ export function shadowScene(uid) {
 <clipPath id="${id('wc')}"><rect x="380" y="136" width="80" height="304"/></clipPath>
 ${k.img(k.asset('cool-comfort', 'shadow-yard-background'), 0, 0, 1000, 520)}
 <path d="M30 52 Q510 -12 968 40" stroke="#fff" stroke-width="3" stroke-dasharray="6 10" fill="none" opacity=".6"/>
+<rect class="daylight tr-slow" width="1000" height="520" fill="#ffb15a" opacity=".14" style="mix-blend-mode:multiply"/>
 <g class="sun-g tr-slow">${k.sun(id, 0, 0, 52)}</g>
 <g class="chalk" stroke="#fff" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity=".8"><rect x="462" y="420" width="166" height="40" rx="4"/></g>
-<path class="sh sh-wall tr-slow" d="" fill="#2c3a44" opacity=".42" filter="url(#${id('soft')})"/>
-<path class="sh sh-tree tr-slow" d="" fill="#2c3a44" opacity=".42" filter="url(#${id('soft')})"/>
+<path class="sh sh-wall tr-slow" d="" fill="#26323c" opacity=".52" filter="url(#${id('soft')})"/>
+<path class="sh sh-tree tr-slow" d="" fill="#26323c" opacity=".52" filter="url(#${id('soft')})"/>
 <g><g clip-path="url(#${id('wc')})">${k.img(k.asset('cool-comfort', 'schoolyard-wall'), 460 - WW * .985, 136, WW, WH)}</g><path d="M380 440 H460" stroke="#5d564a" stroke-width="3" opacity=".5"/></g>
 ${k.put('shared/tree-01', 900, 446, 300)}
 ${b('east', 235)}${b('wall', 545)}${b('tree', 860)}
@@ -125,6 +129,8 @@ export function shadowUpdate(svg, s) {
   const p = SUN[s.t];
   svg.querySelector('.sun-g').style.transform = `translate(${p.x}px, ${p.y}px)`;
   svg.querySelector('.clock-t').textContent = CLOCK[s.t];
+  const light = svg.querySelector('.daylight'); // low warm light in the morning and afternoon, none at noon
+  light.style.opacity = [.14, 0, .2][s.t]; light.style.fill = ['#ffc27a', '#ffb15a', '#ff9a4a'][s.t];
   for (const key of GOOD) {
     const i = GOOD.indexOf(key), m = svg.querySelector(`.bn-${key} .bn-mark`);
     m.style.opacity = s.picked[i] ? 1 : 0;

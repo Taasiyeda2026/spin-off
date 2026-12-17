@@ -8,7 +8,7 @@ const R = n => k.R['inspect-pipe/' + n];
 const LP = { x: 150, y: 265, w: 806 };
 
 /** Act 1: the ground cut open. The pipe runs from the opening, straight, then bends away. */
-export const PIPE = { leaves: [60, 250, 160, 120], bend: [640, 300, 200, 160], open: [120, 250, 130, 140] };
+export const PIPE = { leaves: [60, 250, 160, 120], bend: [800, 280, 170, 220], open: [120, 250, 130, 140] };
 export function cutScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 520', 'חתך של האדמה: צינור ניקוז ישר, ואחריו פנייה', `${k.defs(id)}
@@ -16,8 +16,9 @@ ${k.img(A('drain-ground-cutaway'), 0, 0, 1000, 520)}
 <path d="M60 230 Q160 212 300 228 L300 240 Q160 226 60 244Z" fill="url(#${id('water')})" opacity=".85"/>
 <g class="pipe">${k.img(A('drain-pipe-cutaway'), LP.x, LP.y, LP.w, LP.w / R('drain-pipe-cutaway'))}</g>
 <path class="beam tr" d="M160 300 L700 262 L700 338Z" fill="#fff3bf" opacity="0"/>
-<g class="dark tr"><path d="M700 268 Q818 268 818 370 V520 H748 V372 Q748 332 700 332Z" fill="#05070a" opacity=".92"/>${k.tag(760, 420, '?', { w: 56, bg: '#c2512e', size: 32 })}</g>
-<g class="block tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 750, 470, 64, 64 / R('pipe-leaf-blockage'))}</g>
+<linearGradient id="${id('dk')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05070a" stop-opacity="0"/><stop offset=".22" stop-color="#05070a" stop-opacity=".9"/></linearGradient>
+<g class="dark tr"><path d="M680 274 H806 Q946 274 946 412 V520 H866 V414 Q866 354 806 354 H680Z" fill="url(#${id('dk')})"/>${k.tag(906, 446, '?', { w: 56, bg: '#c2512e', size: 32 })}</g>
+<g class="block tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 874, 470, 64, 64 / R('pipe-leaf-blockage'))}</g>
 ${k.img(A('pipe-leaf-blockage'), 104, 236 - 84 / R('pipe-leaf-blockage'), 84, 84 / R('pipe-leaf-blockage'))}
 <ellipse cx="390" cy="232" rx="26" ry="5" fill="#000" opacity=".25"/>${k.put('shared/boy-02', 390, 232, 118)}<ellipse cx="530" cy="232" rx="34" ry="6" fill="#000" opacity=".25"/>${k.put('shared/maintenance-worker', 530, 232, 160)}
 <g class="lamp tr" opacity="0" transform="translate(150 300)"><circle r="16" fill="#ffd36b"/></g>`, 'cut');
@@ -61,7 +62,7 @@ export function fixScene(uid) {
   return k.svg('0 0 1000 420', 'איש התחזוקה ליד פתח הצינור', `${k.defs(id)}
 ${k.img(A('drain-ground-cutaway'), 0, 0, 1000, 420, { fit: 'slice', align: 'xMidYMin' })}
 ${k.img(A('drain-pipe-straight'), 110, 300 - 46, 780, 780 / R('drain-pipe-straight'))}
-<g class="rake tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 150, 232 - 90 / R('pipe-leaf-blockage'), 90, 90 / R('pipe-leaf-blockage'))}${k.tag(260, 140, 'עדיין שלולית', { w: 190, bg: '#c2512e' })}</g>
+<g class="rake tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 150, 232 - 90 / R('pipe-leaf-blockage'), 90, 90 / R('pipe-leaf-blockage'))}${k.tag(300, 96, 'עדיין שלולית', { w: 190, bg: '#c2512e' })}</g>
 <g class="far tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 660, 300 - 30, 80, 80 / R('pipe-leaf-blockage'))}${k.tag(700, 140, 'החסימה כאן', { w: 170, bg: '#2a8a5c' })}<path d="M300 300 H660" stroke="#ffd36b" stroke-width="6" stroke-dasharray="12 10"/>${k.tag(480, 380, 'לוקח זמן', { w: 140 })}</g>
 <ellipse cx="60" cy="232" rx="34" ry="6" fill="#000" opacity=".25"/>${k.put('shared/maintenance-worker', 60, 232, 170)}`, 'fix');
 }
@@ -82,7 +83,11 @@ ${k.spaceBg(id, 1000, 420, 31)}
 <circle cx="940" cy="50" r="28" fill="#fffbe6"/><circle cx="940" cy="50" r="80" fill="#fff6c9" opacity=".2" filter="url(#${id('glow')})"/>
 ${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD.w / R('station-inspection-module'))}
 <g class="panel"><g class="crack tr" opacity="0"><path d="M${PANEL.x + 120} ${PANEL.y + 14} l-18 26 l12 6 l-16 28" stroke="#1a1a1a" stroke-width="4" fill="none"/></g></g>
-<rect class="shadow tr" x="${PANEL.x - 40}" y="${MOD.y + 8}" width="${PANEL.w + 80}" height="${MOD.w / R('station-inspection-module') - 16}" rx="18" fill="#000" opacity=".96"/>
+<filter id="${id('wh')}"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+<linearGradient id="${id('sh')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="${id('mm')}"><g filter="url(#${id('wh')})">${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD.w / R('station-inspection-module'))}</g></mask>
+<mask id="${id('sm')}"><rect x="${PANEL.x - 70}" y="0" width="${PANEL.w + 140}" height="420" fill="url(#${id('sh')})"/></mask>
+<g class="shadow tr" opacity=".96" mask="url(#${id('sm')})"><rect x="${MOD.x}" y="${MOD.y}" width="${MOD.w}" height="${MOD.w / R('station-inspection-module')}" fill="#000" mask="url(#${id('mm')})"/></g>
 <path class="lamp-beam tr" d="M${CAM.x} ${CAM.y} L${PANEL.x - 10} ${PANEL.y + 10} L${PANEL.x + PANEL.w} ${PANEL.y + PANEL.h + 20}Z" fill="#fff3bf" opacity="0"/>
 <g transform="translate(${ARM.x} ${ARM.y}) scale(-1 1)">${k.img(A('station-camera-light-arm'), 0, -ARM.w / R('station-camera-light-arm') / 2, ARM.w, ARM.w / R('station-camera-light-arm'))}</g>
 </g>`, 'dark');

@@ -2,7 +2,7 @@
 // State lives only in this object, in memory. Restart replaces it; leaving the page drops it.
 import { h, wait, pulse, keepClear } from './dom.js';
 import { STRINGS } from './strings.js';
-import { createToaster, play, setSound, isSoundOn } from './feedback.js';
+import { createToaster, SLOT_MQ, play, setSound, isSoundOn } from './feedback.js';
 import { MECHANICS } from './registry.js';
 import { icon as iconFrom } from './icons.js';
 
@@ -38,7 +38,9 @@ export function runMission(mission, { root, lang }) {
   const promptText = h('p', { class: 'prompt-text', id: 'prompt-text' });
   const promptStage = h('span', { class: 'prompt-stage' });
   const goalText = h('p', { class: 'prompt-goal', hidden: true });
-  const prompt = h('div', { class: 'prompt', 'aria-live': 'polite' }, promptStage, h('div', { class: 'prompt-body' }, promptText, goalText));
+  // feedback slot: toasts and discoveries appear here, in the task bar, never over the game (desktop)
+  const fbSlot = h('div', { class: 'fb-slot' });
+  const prompt = h('div', { class: 'prompt', 'aria-live': 'polite' }, promptStage, h('div', { class: 'prompt-body' }, promptText, goalText), fbSlot);
   const stageEl = h('main', { class: 'stage', id: 'stage', 'aria-describedby': 'prompt-text' });
   const nextBtn = h('button', { class: 'next-btn', type: 'button', hidden: true, onclick: () => advance() }, h('span', {}, t.next), icon('back'));
   const dock = h('div', { class: 'dock' }, nextBtn);
@@ -50,13 +52,22 @@ export function runMission(mission, { root, lang }) {
         h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { closeDialog(); restart(); } }, t.yes),
         h('button', { type: 'button', class: 'btn', onclick: () => closeDialog() }, t.no))));
   root.replaceChildren(hud, prompt, stageEl, dock, warp, dialog);
-  const toast = createToaster(root);
+  const toast = createToaster(root, fbSlot);
 
   // Keep responsive scenes within the actual remaining viewport; no scroll lock.
+  // --bars: the sticky header and task bar; --stage-room: the height left for the scene below them,
+  // above the dock that holds the next button.
   function fitViewport() {
-    const top = stageEl.getBoundingClientRect().top + window.scrollY;
-    const reserve = nextBtn.hidden ? 12 : 86;
-    root.style.setProperty('--stage-room', Math.max(160, window.innerHeight - top - reserve) + 'px');
+    const desk = matchMedia('(min-width: 961px)').matches;
+    const bars = matchMedia(SLOT_MQ).matches ? hud.offsetHeight + prompt.offsetHeight + 10 : hud.offsetHeight;
+    root.style.setProperty('--hud-h', hud.offsetHeight + 'px');
+    root.style.setProperty('--bars', bars + 'px');
+    if (desk) root.style.setProperty('--stage-room', Math.max(260, window.innerHeight - bars - 84 - 44) + 'px');
+    else {
+      const top = stageEl.getBoundingClientRect().top + window.scrollY;
+      const reserve = nextBtn.hidden ? 12 : 86;
+      root.style.setProperty('--stage-room', Math.max(160, window.innerHeight - top - reserve) + 'px');
+    }
   }
   const layoutObserver = new ResizeObserver(fitViewport);
   layoutObserver.observe(hud);
@@ -169,17 +180,39 @@ export function runMission(mission, { root, lang }) {
     state.discoveries.push(d);
     const card = h('div', { class: 'discovery', role: 'status' },
       h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)));
-    root.append(card);
-    const release = keepClear(card);
+    if (!matchMedia(SLOT_MQ).matches) {
+      root.append(card);
+      const release = keepClear(card);
+      play('find');
+      setTimeout(() => { release(); fly(card); }, 2600);
+      return;
+    }
+    // tablet and desktop: the discovery takes the task bar's feedback slot once the toast there has been read,
+    // and flies to the file early if new feedback arrives
+    discQueue.push(card);
+    if (discQueue.length === 1) setTimeout(showNext, toast.left());
+  }
+  const discQueue = [];
+  function showNext() {
+    const card = discQueue[0];
+    if (!card) return;
+    toast.clear();
+    fbSlot.append(card); fbSlot.classList.add('has-disc'); card.classList.add('in-slot');
     play('find');
-    setTimeout(() => {
-      release();
-      card.classList.add('flying');
-      const to = caseBtn.getBoundingClientRect(), from = card.getBoundingClientRect();
-      const anim = card.animate?.([{ transform: 'none', opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top - from.top}px) scale(.12)`, opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
-      const done = () => { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); };
-      if (anim) anim.onfinish = done; else done();
-    }, 2600);
+    let gone = false;
+    const leave = () => {
+      if (gone) return; gone = true; toast.onShow = null; fbSlot.classList.remove('has-disc');
+      fly(card, () => { discQueue.shift(); if (discQueue.length) setTimeout(showNext, toast.left()); });
+    };
+    toast.onShow = leave;
+    setTimeout(leave, 2600);
+  }
+  function fly(card, after) {
+    card.classList.add('flying');
+    const to = caseBtn.getBoundingClientRect(), from = card.getBoundingClientRect();
+    const anim = card.animate?.([{ transform: 'none', opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top - from.top}px) scale(.12)`, opacity: .2 }], { duration: 700, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' });
+    const done = () => { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); after?.(); };
+    if (anim) anim.onfinish = done; else done();
   }
 
   function renderPips() {
