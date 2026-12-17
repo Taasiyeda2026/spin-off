@@ -8,7 +8,7 @@ const S1 = {
   leaves: '״הנה מה שסותם!״ אבל אלה רק העלים שרואים מבחוץ.',
   weak: 'הפנס מאיר רק את ההתחלה.',
   strong: 'הפנס החזק מאיר עד הפנייה. ואחריה?',
-  bend: 'הפתעה! מעבר לפנייה חושך. אור הולך בקו ישר ולא מסתובב.',
+  bend: 'האור הישיר נעצר בפנייה. רק מעט אור מוחזר מגיע אחריה.',
   miss: { dark: 'חשוך מדי. הדליקו פנס.', weak: 'הפנס החלש לא מגיע עד הפנייה.' }
 };
 const S2 = {
@@ -48,6 +48,7 @@ export default {
       title: 'מה רואים מהפתח?',
       goal: 'אפשר לראות את כל הצינור מבחוץ?',
       scene: cutScene, update: cutUpdate,
+      predict:{q:'פנס חזק יאיר גם אחרי הפנייה?',options:[{v:'yes',label:'כן'},{v:'no',label:'לא',ok:true}],match:'נבדוק איפה האור נעצר.',miss:'נראה מה קורה כשהצינור מתעקל.'},
       init: { light: 0, leaves: false, tried: [], bend: false },
       hits: [
         { k: 'leaves', area: PIPE.leaves, label: 'העלים ליד הפתח' },
@@ -69,38 +70,47 @@ export default {
         }
       },
       hints: { leaves: 'געו בעלים ליד הפתח.', light: 'בחרו פנס ״חזק״.', bend: 'געו בפנייה של הצינור.' },
-      hint(s) { const H = this.hints; return !s.leaves ? [H.leaves, 'k:leaves'] : s.light < 2 ? [H.light, 'c:light'] : [H.bend, 'k:bend']; },
-      conclusion: 'מהפתח רואים רק עד הפנייה. מה שאחריה נשאר בחושך.',
+      hint(s) { const H = this.hints; return !s.leaves ? [H.leaves, 'k:leaves','מה רואים ליד הפתח?'] : s.light < 2 ? [H.light, 'c:light','מה משתנה כשמחזקים את הפנס?'] : [H.bend, 'k:bend','האם האור מגיע מעבר לפנייה?']; },
+      conclusion: 'מהפתח רואים עד הפנייה. מעבר לה אין קו ראייה ישיר.',
       rememberKey: 'light',
       discovery: { id: 'light', icon: 'question', text: 'מנקודה אחת לא רואים את כל הצינור: חושך ופנייה מסתירים.' },
-      demo: [{ k: 'leaves' }, { k: 'bend' }, { toast: /חשוך/, what: 'too dark' }, { c: 'light', v: 1 }, { c: 'light', v: 2 }, { shot: '02a-light' }, { k: 'bend' }, { toast: /קו ישר/, what: 'light does not turn the bend' }]
+      demo: [{c:'predict',v:'no'}, { k: 'leaves' }, { k: 'bend' }, { toast: /חשוך/, what: 'too dark' }, { c: 'light', v: 1 }, { c: 'light', v: 2 }, { shot: '02a-light' }, { k: 'bend' }, { toast: /נעצר בפנייה/, what: 'light does not turn the bend' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
       play: 'pipe-size',
       title: 'מצלמה בתוך הצינור',
-      goal: 'כמה גדול? כמה רחוק?',
+      goal: 'איך יודעים כמה רחוק?',
       scene: camScene, update: camUpdate,
-      init: { step: 0, looked: false, counted: false },
-      hits: [{ k: 'obj', area: [400, 200, 200, 160], label: 'מה שרואים בתמונה', show: s => !s.looked }],
+      predict: { q: 'העלים נראים קטנים. מה אפשר לדעת?', options: [
+        {v:'small',label:'הערמה קטנה'},
+        {v:'unknown',label:'עדיין לא יודעים',ok:true}
+      ], match:'התמונה לבדה לא מספיקה.',miss:'נבדוק מה משתנה כשמתקרבים.' },
+      init: { step: 0, looked: false, counted: false, marked: [] },
+      hits: [{ k: 'obj', area: [400, 200, 200, 180], label: 'ערמת העלים', show: s => !s.looked }],
       controls: [
-        { c: 'fwd', label: 'מקדמים את המצלמה', icon: 'arrow', primary: true, show: s => s.looked && s.step < 2 },
-        { c: 'count', label: 'סופרים חיבורים', icon: 'search', show: s => s.step === 2 && !s.counted }
+        { c: 'fwd', label: 'מתקדמים מטר', icon: 'arrow', primary: true, show: s => s.looked && s.step < 3 },
+        { c: 'back', label: 'חוזרים מטר', icon: 'arrow', show: s => s.step > 0 && !s.counted },
+        { c: 'count', type: 'seg', label: 'כמה מטרים מהפתח?', options: [
+          {v:'1',label:'1'}, {v:'3',label:'3'}, {v:'5',label:'5'}
+        ], show: s => s.step === 3 && !s.counted }
       ],
-      prompt: S2.prompt,
-      coach: 'k:obj',
-      say: S2,
-      act(s, a, t) {
-        if (a.k === 'obj') { s.looked = true; return { toast: ['info', t.look], prompt: 'קדמו את המצלמה וצפו.', coach: 'c:fwd' }; }
-        if (a.c === 'fwd') { s.step += 1; return s.step === 2 ? { toast: ['hint', t.surprise, 4200], prompt: 'איך נדע כמה רחוק? יש בצינור חיבורים.', coach: 'c:count', play: 'oops' } : { toast: ['info', t.closer, 1500] }; }
-        if (a.c === 'count') { s.counted = true; return { toast: ['good', t.count, 3400], done: true, play: 'find' }; }
+      prompt: 'הסתכלו על העלים ועל הטבעות.',
+      say: {look:'איך ייראו הטבעות כשנתקרב?',move:'הטבעות והעלים גדלים יחד.',wrong:'בדקו כמה צעדים של מטר עברתם.',right:'שלושה מטרים מהפתח. העלים לא שינו גודל.'},
+      act(s,a,t) {
+        if(a.k==='obj'){s.looked=true;return {prompt:'קדמו את המצלמה.',toast:['info',t.look]};}
+        if(a.c==='fwd' && s.step<3){s.step++;return {prompt:s.step===3?'כמה מטרים המצלמה עברה?':'מה השתנה בתמונה?',toast:['info',t.move]};}
+        if(a.c==='back' && s.step>0){s.step--;return {prompt:'השוו שוב את הטבעות לעלים.',silent:true};}
+        if(a.c==='count' && s.step===3){
+          if(a.v!=='3')return {toast:['info',t.wrong]};
+          s.counted=true;return {toast:['good',t.right],done:true,play:'find'};
+        }
       },
-      hints: { look: 'געו במה שרואים בצינור.', fwd: 'לחצו ״מקדמים את המצלמה״.', count: 'לחצו ״סופרים חיבורים״.' },
-      hint(s) { const H = this.hints; return !s.looked ? [H.look, 'k:obj'] : s.step < 2 ? [H.fwd, 'c:fwd'] : [H.count, 'c:count']; },
-      conclusion: 'תמונה לבד לא מספרת גודל ומרחק. צריך משהו קבוע להשוואה.',
-      rememberKey: 'size',
-      discovery: { id: 'size', icon: 'search', text: 'בתמונה מבפנים צריך לדעת גם איפה צולמה וכמה רחוק.' },
-      demo: [{ k: 'obj' }, { c: 'fwd' }, { shot: '03a-mid' }, { c: 'fwd' }, { toast: /אותו דבר/, what: 'the same thing looks huge up close' }, { c: 'count' }]
+      hint(s){return !s.looked?['געו בעלים.','k:obj','מה רואים במרכז הצינור?']:s.step<3?['התקדמו מטר.','c:fwd','מה גדל יחד עם העלים?']:['בחרו 3.','c:count','כל צעד היה מטר. כמה צעדים עברתם?'];},
+      conclusion:'קרוב נראה גדול יותר. מרחק ידוע עוזר להבין את התמונה.',
+      rememberKey:'size',
+      discovery:{id:'size',icon:'search',text:'גודל בתמונה תלוי במרחק המצלמה.'},
+      demo:[{c:'predict',v:'unknown'},{k:'obj'},{c:'fwd'},{c:'fwd'},{shot:'03a-mid'},{c:'fwd'},{c:'count',v:'1'},{toast:/צעדים/},{c:'count',v:'3'},{toast:/שלושה מטרים/}]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
@@ -112,6 +122,12 @@ export default {
         { id: 'guess', label: 'מנקים את העלים בפתח', result: 'מהר וקל. אבל אולי החסימה בכלל עמוק יותר בצינור.', effect: 'guess', icon: 'question' },
         { id: 'check', label: 'קודם מבררים איפה הבעיה', result: 'מטפלים במקום הנכון. אבל צריך זמן וציוד.', effect: 'check', icon: 'clock' }
       ],
+      think:'מה יודעים בכל אפשרות, ומה עדיין חסר?',
+      need:{q:'מה חסר לאיש התחזוקה?',think:'העלים בחוץ אינם מספרים מה קורה בפנים.',hint:'בחרו מידע על המקום והגודל.',options:[
+        {label:'לדעת כמה עלים יש בחצר',why:'זה לא מגלה מה יש עמוק בצינור.'},
+        {label:'לדעת מתי ירד הגשם',why:'זה לא מגלה היכן החסימה.'},
+        {label:'לדעת איפה החסימה ומה גודלה',ok:true,why:'כך יודעים מה לבדוק בלי להייכנס.'}
+      ]},
       conclusion: 'איש התחזוקה צריך לדעת איפה בדיוק הבעיה, לא רק שיש בעיה.',
       rememberKey: 'why',
       discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד יכנס לצינור.' }
@@ -136,7 +152,7 @@ export default {
           if (a.c === 'lamp') { s.lamp = true; return { toast: ['good', t.lamp, 3600], done: true, play: 'find' }; }
         },
         hints: { look: 'געו בלוח שבצל.', lamp: 'לחצו ״מדליקים פנס״.' },
-        hint(s) { return !s.looked ? [this.hints.look, 'k:panel'] : [this.hints.lamp, 'c:lamp']; },
+        hint(s) { return !s.looked ? [this.hints.look, 'k:panel','מה קשה לראות באזור המוצל?'] : [this.hints.lamp, 'c:lamp','מה יכול לשנות את כמות האור?']; },
         demo: [{ k: 'panel' }, { toast: /כהה מאוד/, what: 'shade is very dark in space' }, { shot: '05a-console' }, { c: 'lamp' }] },
       where: 'בצל בחלל רואים רק מה שהאור מגיע אליו.',
       trueTag: 'זה קורה באמת',
@@ -150,10 +166,11 @@ export default {
         { id: 'dark', earth: 'החושך אחרי הפנייה', earthIcon: 'question', space: 'הצל הכהה ליד התחנה', spaceIcon: 'satellite', why: 'רואים רק מה שהאור מגיע אליו.' },
         { id: 'where', earth: 'תמונה מתוך הצינור', earthIcon: 'search', space: 'מצלמה על זרוע', spaceIcon: 'search', why: 'צריך לדעת מאיפה וכמה רחוק צילמו.' }
       ],
+      decoys:[{space:'השמש חזקה מאוד',spaceIcon:'spark',why:'אור חזק אינו עוזר אם הוא לא מגיע למקום.'}],
       sparkTitle: 'ומה עם סער?',
       spark: 'בחלל מתכננים איך לראות בחושך. מה תרצו לדעת על הצינור לפני שמחפשים רעיון?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, בחושך ובמקום צר רואים רק חלק.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, הצל מגביל את מה שהמצלמה רואה.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
@@ -167,8 +184,9 @@ export default {
         { icon: 'scale', label: 'מה הוא צריך?', text: 'לדעת איפה הבעיה ומה גודלה.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'ומה עוד הייתם רוצים לברר, לפני שחושבים על רעיונות?',
-      hint: 'הסבירו לחבר: למה הפנס לא מאיר אחרי הפנייה?',
+      open: 'מה עוד חסר לנו כדי להבין מה קורה בצינור?',
+      ask:['איך מודדים מרחק בתמונה?','מה יש אחרי הפנייה?','מה גורם לצינורות להיסתם?'],
+      hint: 'הסבירו לחבר: למה קשה לראות אחרי הפנייה?',
       replay: 'משחקים שוב',
       back: 'חזרה לכתבה',
       more: 'נושאים נוספים בתחום'
