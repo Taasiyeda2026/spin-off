@@ -1,4 +1,6 @@
 name: Exploration space checks
+# Game code checks: a browser playthrough of every game on four screen sizes.
+# Runs once per change: on the pull request, and on main after the merge (not again for every branch push).
 on:
   pull_request:
     paths:
@@ -11,7 +13,12 @@ on:
       - 'tests/explore-*'
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
+      # pictures and documents alone do not need a browser run of every game (asset-checks.yml covers pictures)
+      - '!challenge/explore/assets/**'
+      - '!challenge/explore/asset-corrections/**'
+      - '!**/*.md'
   push:
+    branches: [main]
     paths:
       - 'challenge/explore/**'
       - 'challenge/explore.html'
@@ -22,7 +29,15 @@ on:
       - 'tests/explore-*'
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
+      # pictures and documents alone do not need a browser run of every game (asset-checks.yml covers pictures)
+      - '!challenge/explore/assets/**'
+      - '!challenge/explore/asset-corrections/**'
+      - '!**/*.md'
   workflow_dispatch:
+# a newer commit on the same pull request cancels the older run; runs on main always finish
+concurrency:
+  group: explore-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:

@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths: ['poster.html', 'poster-access.css', 'tests/poster-header.browser.py', '.github/workflows/poster-header.yml']
+concurrency:
+  group: poster-header-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
