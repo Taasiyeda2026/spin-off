@@ -21,6 +21,9 @@ export const STRINGS = {
     found: (a, b) => `${a} מתוך ${b}`,
     why: 'למה?',
     caseFile: 'תיק החקירה: גילויים שנאספו',
-    newDiscovery: 'גילוי חדש לתיק החקירה'
+    newDiscovery: 'גילוי חדש לתיק החקירה',
+    gotIt: 'הבנתי',
+    close: 'סגירה',
+    readConclusion: 'קראו את המסקנה, ואז ממשיכים.'
   }
 };

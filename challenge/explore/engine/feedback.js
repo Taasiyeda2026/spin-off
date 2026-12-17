@@ -48,31 +48,95 @@ export function play(name) {
   try { SOUNDS[name]?.(); } catch { /* audio unavailable */ }
 }
 
-/** Mount the toast region once per app. On a desktop screen the toasts live in a fixed slot of the
- *  task bar (the slot), so they never cover the game; on a small screen they float where they cover no control. */
 /** From this width up, feedback lives in the task bar's slot (tablet and desktop). */
 export const SLOT_MQ = '(min-width: 700px)';
 
-export function createToaster(root, slot = null) {
+/** How long feedback stays, for grade 4-5 readers. Nothing waits for these timers: the child can act at once.
+ *  - a short confirmation ('info'): at least 3s; a positive answer ('good'): at least 5s; a wrong answer ('oops'): 8s;
+ *    each also gets enough time to read its text (READ_MS per character after a pause of READ_PAUSE).
+ *  - an explanation (an 'info' of EXPLAIN_CHARS characters or more, or a mission's own 'hint' message): stays until the
+ *    child's next action.
+ *  - a hint from the hint button, and a new discovery: stay until the child closes them.
+ *  A timed message that arrives while one of these is held shows for its time; then the held one comes back. */
+export const SHOW_MS = { info: 3000, good: 5000, oops: 8000 };
+export const READ_MS = 70, READ_PAUSE = 1200, EXPLAIN_CHARS = 40;
+export function showFor(kind, text, ms = 0) {
+  if (kind === 'oops') return Math.max(SHOW_MS.oops, ms);
+  return Math.max(SHOW_MS[kind] || SHOW_MS.info, ms, READ_PAUSE + READ_MS * String(text).length);
+}
+export function holdMode(kind, text) {
+  if (kind === 'hint') return 'act';
+  if (kind === 'info' && String(text).length >= EXPLAIN_CHARS) return 'act';
+  return '';
+}
+
+/** Mount the toast region once per app. On tablet and desktop the toasts live in a fixed slot of the task bar,
+ *  so they never cover the game; on a small screen they float where they cover no control.
+ *  toast(kind, text, ms, { hold }): hold is '' (timed), 'act' (until the next action) or 'close' (until closed). */
+export function createToaster(root, slot = null, { closeLabel = 'סגירה' } = {}) {
   const region = h('div', { class: 'toast-region', role: 'status', 'aria-live': 'polite' });
   const inSlot = () => slot && matchMedia(SLOT_MQ).matches;
   (inSlot() ? slot : root).append(region);
-  let timer = 0, release = () => {}, until = 0;
-  const hide = () => { release(); region.replaceChildren(); slot?.classList.remove('has-toast'); until = 0; };
-  const toast = function (kind, text, ms = 3600) {
-    clearTimeout(timer); release();
+  let timer = 0, release = () => {}, timed = null, shownAt = 0;
+  const held = [];   // { el, mode, seen, leave }
+  const render = () => {
+    release(); release = () => {};
+    const item = timed || held[held.length - 1] || null;
     const home = inSlot() ? slot : root;
     if (region.parentNode !== home) { home.append(region); region.className = 'toast-region'; region.style.cssText = ''; }
-    region.replaceChildren(h('div', { class: `toast toast-${kind}` }, h('span', { class: 'toast-dot', 'aria-hidden': 'true' }), text));
-    pulse(region.firstChild, 'toast-in');
-    if (home === slot) { slot.classList.add('has-toast'); release = () => {}; toast.onShow?.(); }
+    if (!item) { region.replaceChildren(); slot?.classList.remove('has-toast'); return; }
+    if (region.firstChild !== item.el) { region.replaceChildren(item.el); pulse(item.el, 'toast-in'); }
+    item.seen = true; shownAt = Date.now();
+    if (home === slot) slot.classList.add('has-toast');
     else release = keepClear(region, () => region.firstChild);
-    timer = setTimeout(hide, ms); until = Date.now() + ms;
+  };
+  const drop = (item, how) => {
+    const i = held.indexOf(item);
+    if (i < 0) return;
+    held.splice(i, 1);
+    item.leave?.(how);
+    if (!timed) render();
+  };
+  const card = (kind, text, closable, onClose) => h('div', { class: `toast toast-${kind}` },
+    h('span', { class: 'toast-dot', 'aria-hidden': 'true' }), h('span', { class: 'toast-text' }, text),
+    closable ? h('button', { type: 'button', class: 'toast-x', 'aria-label': closeLabel, onclick: onClose }, '×') : null);
+  const toast = function (kind, text, ms = 0, { hold = holdMode(kind, text) } = {}) {
+    clearTimeout(timer); timed = null;
+    // a new explanation or hint replaces the one of the same kind; a discovery stays under it
+    for (const it of held.filter(x => x.mode === hold && !x.disc)) held.splice(held.indexOf(it), 1);
+    if (hold) {
+      const item = { mode: hold };
+      item.el = card(kind, text, true, () => drop(item, 'closed'));
+      held.push(item);
+    } else {
+      timed = { el: card(kind, text, false) };
+      timer = setTimeout(() => { timed = null; render(); }, showFor(kind, text, ms));
+    }
+    render();
     if (kind === 'good') play('good');
     else if (kind === 'oops') play('oops');
   };
-  toast.clear = () => { clearTimeout(timer); hide(); };
-  toast.left = () => Math.max(0, until - Date.now());   // how long the toast on screen still stays
+  /** Keep an element (a discovery card) in the feedback place until the child closes it; leave(how) runs when it goes. */
+  toast.hold = (el, leave) => {
+    const item = { el, mode: 'close', disc: true, leave };
+    el.querySelector('.disc-ok')?.addEventListener('click', () => drop(item, 'closed'));
+    held.push(item);
+    if (!timed) render();
+  };
+  // an explanation stays until the child's next action (a tap or a key anywhere outside the feedback itself)
+  const onAct = e => {
+    if (region.contains(e.target) || Date.now() - shownAt < 400) return;
+    held.filter(x => x.mode === 'act' && x.seen).forEach(x => drop(x, 'acted'));
+  };
+  root.addEventListener('pointerdown', onAct, true);
+  root.addEventListener('keydown', onAct, true);
+  /** Clear everything (a new step): held discoveries are filed, not lost. */
+  toast.clear = () => {
+    clearTimeout(timer); timed = null;
+    const all = held.splice(0);
+    all.forEach(x => x.leave?.('cleared'));
+    render();
+  };
   return toast;
 }
 

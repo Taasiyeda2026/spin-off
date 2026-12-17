@@ -75,6 +75,8 @@ export function coveredArea(box, skip) {
   }
   return area;
 }
+const SCENES = '.stage :is(.cmp-view, .soil-view, .trade-view, .sim-view, .tx-view, .hall-stage, .row-stage, .rest-stage, .cargo-stage, .ft-trail, .ft-cards, .orbit-map, .brief-screen)';
+const READING = '.stage :is(.insight, .trade-result)';
 export function keepClear(host, box = () => host) {
   // A feedback card must fit in a genuinely free rectangle. If none exists,
   // render it in the page flow instead of covering the next action.
@@ -103,19 +105,29 @@ export function keepClear(host, box = () => host) {
       .filter(r => r.width && r.height && r.bottom > low && r.top < high);
     const otherFeedback = [...document.querySelectorAll('.toast, .discovery:not(.flying)')]
       .filter(c => c !== el && !host.contains(c)).map(c => c.getBoundingClientRect());
-    const obstacles = controls.concat(otherFeedback);
+    // feedback never covers a result or a conclusion the child reads, and avoids the scene where the screen allows
+    const scenes = [...document.querySelectorAll(SCENES)].filter(c => !host.contains(c))
+      .map(c => c.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > low && r.top < high);
+    const reading = [...document.querySelectorAll(READING)].filter(c => !host.contains(c))
+      .map(c => c.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > low && r.top < high);
+    const hard = controls.concat(otherFeedback, reading);
     const clampX = x => Math.max(8, Math.min(innerWidth - width - 8, x));
     const clampY = y => Math.max(low, Math.min(high - height, y));
-    const xs = [...new Set([clampX((innerWidth-width)/2), 8, innerWidth-width-8,
-      ...obstacles.flatMap(r => [clampX(r.left-width-8), clampX(r.right+8)])])];
-    const ys = [...new Set([clampY(high-height), low, clampY((low+high-height)/2),
-      ...obstacles.flatMap(r => [clampY(r.top-height-8), clampY(r.bottom+8)])])];
-    let best = null;
-    if (high - low >= height) for (const y of ys) for (const x of xs) {
-      if (obstacles.some(r => x < r.right+6 && x+width > r.left-6 && y < r.bottom+6 && y+height > r.top-6)) continue;
-      const score = Math.abs(x+width/2-innerWidth/2) + .5*Math.abs(y+height-high);
-      if (!best || score < best.score) best = { x, y, score };
-    }
+    const pick = obstacles => {
+      const xs = [...new Set([clampX((innerWidth-width)/2), 8, innerWidth-width-8,
+        ...obstacles.flatMap(r => [clampX(r.left-width-8), clampX(r.right+8)])])];
+      const ys = [...new Set([clampY(high-height), low, clampY((low+high-height)/2),
+        ...obstacles.flatMap(r => [clampY(r.top-height-8), clampY(r.bottom+8)])])];
+      let best = null;
+      if (high - low >= height) for (const y of ys) for (const x of xs) {
+        if (obstacles.some(r => x < r.right+6 && x+width > r.left-6 && y < r.bottom+6 && y+height > r.top-6)) continue;
+        const score = Math.abs(x+width/2-innerWidth/2) + .5*Math.abs(y+height-high);
+        if (!best || score < best.score) best = { x, y, score };
+      }
+      return best;
+    };
+    // first a place clear of the scene too; on a small screen that may not exist, then only controls are avoided
+    const best = pick(hard.concat(scenes)) || pick(hard);
     if (best) {
       Object.assign(host.style, { left: best.x+'px', right: 'auto', top: best.y+'px', bottom: 'auto', width: width+'px' });
       return;

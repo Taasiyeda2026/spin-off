@@ -52,17 +52,24 @@ export function runMission(mission, { root, lang }) {
         h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { closeDialog(); restart(); } }, t.yes),
         h('button', { type: 'button', class: 'btn', onclick: () => closeDialog() }, t.no))));
   root.replaceChildren(hud, prompt, stageEl, dock, warp, dialog);
-  const toast = createToaster(root, fbSlot);
+  const toast = createToaster(root, fbSlot, { closeLabel: t.close });
 
   // Keep responsive scenes within the actual remaining viewport; no scroll lock.
   // --bars: the sticky header and task bar; --stage-room: the height left for the scene below them,
   // above the dock that holds the next button.
+  // On a desktop the room is measured, not assumed: the screen height less the header, the task bar, the step title
+  // and the dock that is always kept for the next button, so the button is never pushed off the screen.
   function fitViewport() {
     const desk = matchMedia('(min-width: 961px)').matches;
     const bars = matchMedia(SLOT_MQ).matches ? hud.offsetHeight + prompt.offsetHeight + 10 : hud.offsetHeight;
     root.style.setProperty('--hud-h', hud.offsetHeight + 'px');
     root.style.setProperty('--bars', bars + 'px');
-    if (desk) root.style.setProperty('--stage-room', Math.max(260, window.innerHeight - bars - 84 - 44) + 'px');
+    if (desk) {
+      const title = stageEl.querySelector('.step-title');
+      const titleH = title ? title.offsetHeight + 8 : 0;
+      const top = stageEl.offsetTop;
+      root.style.setProperty('--stage-room', Math.max(240, window.innerHeight - top - titleH - dock.offsetHeight - 12) + 'px');
+    }
     else {
       const top = stageEl.getBoundingClientRect().top + window.scrollY;
       const reserve = nextBtn.hidden ? 12 : 86;
@@ -137,9 +144,18 @@ export function runMission(mission, { root, lang }) {
     const mech = MECHANICS[step.mechanic];
     const api = {
       lang, t, mission, state,
-      prompt: text => { promptText.textContent = text; pulse(prompt, 'prompt-in'); },
+      // the task bar gives the instruction; when a step's conclusion is already on screen, it is not repeated there
+      prompt: text => {
+        const shown = [...stageEl.querySelectorAll('.insight')].some(n => n.textContent.trim().includes(String(text).trim()));
+        promptText.textContent = shown ? t.readConclusion : text; pulse(prompt, 'prompt-in');
+      },
       toast, play,
-      ready: label => { nextBtn.querySelector('span').textContent = label || t.next; nextBtn.hidden = false; pulse(nextBtn, 'pop'); },
+      ready: label => {
+        nextBtn.querySelector('span').textContent = label || t.next; nextBtn.hidden = false; pulse(nextBtn, 'pop');
+        // the conclusion is not left under the next button (a phone scrolls it into view above the button)
+        const last = [...stageEl.querySelectorAll('.insight')].pop();
+        if (last) requestAnimationFrame(() => last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      },
       unready: () => { nextBtn.hidden = true; },
       done: () => advance(),
       resetHints: () => { hintLevel = 0; renderPips(); },
@@ -154,6 +170,11 @@ export function runMission(mission, { root, lang }) {
     goalText.hidden = !goal;
     goalText.replaceChildren(...(goal ? [h('b', {}, t.why), ' ', goal] : []));
     current = mech.mount(host, step.config || {}, api);
+    // the scene column follows the scene's own proportions, so it fills the room without stretching
+    const art = host.querySelector(':is(.cmp-view, .soil-view, .hall-stage, .row-stage, .rest-stage, .trade-view, .sim-view) svg[viewBox]');
+    const vb = art?.viewBox?.baseVal;
+    if (vb?.width && vb.height) stageEl.style.setProperty('--ar', (vb.width / vb.height).toFixed(3)); else stageEl.style.removeProperty('--ar');
+    fitViewport();
   }
 
   // a ghost hand shows the gesture once; it disappears at the first touch
@@ -174,38 +195,23 @@ export function runMission(mission, { root, lang }) {
     host.addEventListener('keydown', off, true);
   }
 
-  // a discovery flies into the investigation file in the HUD
+  // a discovery is shown in the feedback place until the child closes it, then flies into the investigation file;
+  // when the step ends first, it is filed without the flight
   function discover(d) {
     if (state.discoveries.some(x => x.id === d.id)) return;
     state.discoveries.push(d);
-    const card = h('div', { class: 'discovery', role: 'status' },
-      h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)));
-    if (!matchMedia(SLOT_MQ).matches) {
-      root.append(card);
-      const release = keepClear(card);
-      play('find');
-      setTimeout(() => { release(); fly(card); }, 2600);
-      return;
-    }
-    // tablet and desktop: the discovery takes the task bar's feedback slot once the toast there has been read,
-    // and flies to the file early if new feedback arrives
-    discQueue.push(card);
-    if (discQueue.length === 1) setTimeout(showNext, toast.left());
-  }
-  const discQueue = [];
-  function showNext() {
-    const card = discQueue[0];
-    if (!card) return;
-    toast.clear();
-    fbSlot.append(card); fbSlot.classList.add('has-disc'); card.classList.add('in-slot');
+    const card = h('div', { class: 'discovery in-slot' },
+      h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)),
+      h('button', { type: 'button', class: 'disc-ok' }, t.gotIt));
     play('find');
-    let gone = false;
-    const leave = () => {
-      if (gone) return; gone = true; toast.onShow = null; fbSlot.classList.remove('has-disc');
-      fly(card, () => { discQueue.shift(); if (discQueue.length) setTimeout(showNext, toast.left()); });
-    };
-    toast.onShow = leave;
-    setTimeout(leave, 2600);
+    toast.hold(card, how => {
+      if (how === 'cleared') { caseCount.textContent = String(state.discoveries.length); return; }
+      const r = card.getBoundingClientRect();
+      card.classList.remove('in-slot'); card.inert = true;   // on its way to the file: nothing to press
+      card.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;transform:none`;
+      root.append(card);
+      fly(card);
+    });
   }
   function fly(card, after) {
     card.classList.add('flying');
@@ -225,7 +231,7 @@ export function runMission(mission, { root, lang }) {
     renderPips();
     const hnt = current.hint(hintLevel);
     if (!hnt) return;
-    toast('hint', hnt.text, 6000);
+    toast('hint', hnt.text, 0, { hold: 'close' });
     if (hintLevel === 2) api0().highlight(hnt.el);
   }
   const api0 = () => ({ highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } } });
