@@ -66,8 +66,8 @@ export function mount(el, cfg, api) {
 
   function leakMarker(x, y, cls = '') {
     const g = s('g', { class: `leak-mark ${cls}`, transform: `translate(${x} ${y})` },
-      s('circle', { r: 13, fill: '#0a2340', stroke: '#6cc8ff', 'stroke-width': 3 }),
-      s('path', { d: 'M0 -7c-3 4-5 6-5 8.5a5 5 0 0 0 10 0C5 -1 3 -3 0 -7Z', fill: '#6cc8ff' }));
+      s('circle', { r: 19, fill: '#0a2340', stroke: '#6cc8ff', 'stroke-width': 4 }),
+      s('path', { d: 'M0 -10c-4 6-7 9-7 12a7 7 0 0 0 14 0C7 -1 4 -4 0 -10Z', fill: '#6cc8ff' }));
     marksL.append(g);
     return g;
   }
@@ -87,9 +87,11 @@ export function mount(el, cfg, api) {
       return points[points.length - 1];
     };
     // the wet trace stays, so the route remains visible
-    const trace = s('polyline', { points: points.map(p => p.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0, class: 'wet-trace' });
-    wetL.append(trace);
-    const drops = Array.from({ length: count }, () => s('circle', { r: 4.5, fill: color, opacity: 0.95 }));
+    const trace = s('polyline', { points: points.map(p => p.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0, class: 'wet-trace' });
+    // a moving dashed line on the trace shows which way the water went
+    const flow = s('polyline', { points: trace.getAttribute('points'), fill: 'none', stroke: '#dff4ff', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '7 11', opacity: 0, class: 'flow-dash' });
+    wetL.append(trace, flow);
+    const drops = Array.from({ length: count }, () => s('circle', { r: 6, fill: color, opacity: 0.95 }));
     waterL.append(...drops);
     const dur = reducedMotion() ? 200 : Math.max(1500, total * 2.6);
     const t0 = performance.now();
@@ -104,7 +106,8 @@ export function mount(el, cfg, api) {
           d.setAttribute('cx', x); d.setAttribute('cy', y);
           d.setAttribute('opacity', t >= 1 ? 0 : 0.95);
         });
-        trace.setAttribute('opacity', Math.min(0.35, k * 0.5));
+        trace.setAttribute('opacity', Math.min(0.6, k * 0.8));
+        flow.setAttribute('opacity', Math.min(0.9, k));
         if (k < 1.4) requestAnimationFrame(tick); else res();
       };
       requestAnimationFrame(tick);

@@ -102,7 +102,7 @@ export function soilScene(uid) {
   const wave = (dy, amp, seed) => pts.map(([x, y]) => `${x},${(y + dy + Math.sin(x / 37 + seed) * amp + Math.sin(x / 13 + seed * 2) * amp * .4).toFixed(1)}`).join(' ');
   const sx = S.spot;
   // pipe: under the bed, an elbow below the tap, then a riser up out of the ground to the tap
-  const PT = 15, psc = PT / TUBE, elbowX = S.tapX - PK.elbow.cx * psc;
+  const PT = 20, psc = PT / TUBE, elbowX = S.tapX - PK.elbow.cx * psc;
   const riser = riserAt(S.tapX, S.pipeY - PK.elbow.cy * psc + 8, PT);
   const spoutY = S.surface(S.tapX) - 62;
   return `<svg class="soil" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="חתך של הגינה: ערוגה גבוהה, מדרון ושביל">
@@ -169,9 +169,11 @@ export function tradeScene(uid) {
   <linearGradient id="${id('soil')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#4a321e"/></linearGradient>
   <linearGradient id="${id('metal')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa7b1"/><stop offset=".35" stop-color="#e3e9ed"/><stop offset=".6" stop-color="#7c8892"/><stop offset="1" stop-color="#47525b"/></linearGradient>
   <radialGradient id="${id('dial')}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#16314d"/><stop offset="1" stop-color="#06121f"/></radialGradient>
+  <radialGradient id="${id('sun')}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
   <radialGradient id="${id('pud')}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7cc6ee"/><stop offset="1" stop-color="#3b84b8" stop-opacity=".6"/></radialGradient>
 </defs>
 ${k.img(A('garden-path-background'), 0, -40, 600, 338, { fit: 'slice', align: 'xMidYMin', style: 'filter:blur(1.6px) saturate(.85) brightness(1.05)' })}
+<g class="day-sun">${k.sun(id, 90, 46, 26)}</g>
 <g class="night"><rect width="600" height="300" fill="url(#${id('night')})" opacity=".88"/><circle cx="90" cy="50" r="18" fill="#f4f1dc"/><circle cx="98" cy="44" r="16" fill="#0b1d3a"/><g fill="#fff">${[[200, 30], [260, 70], [330, 24], [400, 60], [470, 26], [540, 80], [150, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4"/>`).join('')}</g></g>
 <clipPath id="${id('gr')}"><rect y="184" width="600" height="116"/></clipPath>
 <g class="ground" clip-path="url(#${id('gr')})">${k.img(A('garden-soil-cutaway'), -20, -196, 1000, 534)}<rect y="184" width="600" height="116" fill="#000" opacity=".12"/></g>
@@ -182,6 +184,7 @@ ${[30, 190].map((x, i) => `<g class="bed bed-${i}"><rect x="${x}" y="172" width=
 <ellipse class="puddle" cx="330" cy="268" rx="46" ry="10" fill="url(#${id('pud')})"/>
 <g class="leak" transform="translate(330 252)"><circle class="drip d1" r="4" fill="#6cc8ff"/><circle class="drip d2" r="3" fill="#6cc8ff"/><circle class="drip d3" r="3.5" fill="#6cc8ff"/></g>
 <g class="valve" transform="translate(410 246)">${k.img(A('garden-valve'), -627 * 0.075, -860 * 0.075, 1254 * 0.075, 1254 * 0.075)}<g class="valve-wheel"><path d="M-30 ${-470 * 0.075} a30 14 0 1 1 8 10" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M-26 ${-470 * 0.075 + 14} l-6 -2 l3 -6" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<path class="meter-link" d="M515 ${120 + 96} V232 Q515 246 500 246 H432" stroke="#4beeff" stroke-width="2" stroke-dasharray="4 5" fill="none" opacity=".55"/>
 <g class="meter" transform="translate(515 120)"><rect x="-62" y="-70" width="124" height="166" rx="16" fill="#0b1d30" stroke="#4beeff" stroke-opacity=".55" stroke-width="2"/>
   <text x="0" y="-48" text-anchor="middle" fill="#cfe9f7" font-family="Heebo, Arial" font-size="15" font-weight="700">מונה המים</text>
   <g transform="translate(0 6)"><circle r="50" fill="url(#${id('dial')})" stroke="url(#${id('metal')})" stroke-width="5"/>${ticks}

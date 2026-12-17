@@ -27,7 +27,7 @@ export function doorScene(uid) {
 ${k.img(A('library-entrance-background'), 0, -31.5, 1000, 563)}
 <g class="who-far"></g>
 ${k.put('leak-door/librarian', 676, 400, 172)}
-<g class="zone tr"><path d="M500 46 L330 492 H670Z" fill="#4beeff" opacity=".1"/><path d="M500 46 L330 492 M500 46 L670 492" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/></g>
+<g class="zone tr"><path d="M500 46 L330 492 H670Z" fill="#4beeff" opacity=".14"/><ellipse cx="500" cy="482" rx="176" ry="16" fill="#4beeff" opacity=".22"/><path d="M500 46 L330 492 M500 46 L670 492" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/></g>
 ${doorway(id, D1)}
 ${sensor(500, 14, 84)}
 <g class="stand tr">${standArt(230)}</g>
@@ -37,9 +37,9 @@ ${sensor(500, 14, 84)}
 }
 // who comes in: drawn with their feet at 0,0 and about life size at the threshold
 const WHO = {
-  fast: () => `${shadowAt(0, 0, 30)}${k.put('shared/boy-01', 0, 2, 250)}`,
-  slow: () => `${shadowAt(0, 0, 70)}${k.put('leak-door/library-visitor-wheelchair', 0, 4, 236)}`,
-  group: () => [[-70, 'shared/girl-01', 236], [0, 'shared/boy-02', 246], [66, 'shared/girl-03', 240]].map(([x, key, hh]) => `${shadowAt(x, 0, 26)}${k.put(key, x, 2, hh)}`).join('')
+  fast: () => `${shadowAt(0, 0, 30)}${k.put('shared/boy-01', 0, 2, 276)}`,
+  slow: () => `${shadowAt(0, 0, 70)}${k.put('leak-door/library-visitor-wheelchair', 0, 4, 260)}`,
+  group: () => [[-76, 'shared/girl-01', 260], [0, 'shared/boy-02', 270], [72, 'shared/girl-03', 264]].map(([x, key, hh]) => `${shadowAt(x, 0, 26)}${k.put(key, x, 2, hh)}`).join('')
 };
 // three moments of walking in: in front of the door, in the doorway, inside the library
 const STEPS = [{ x: 470, y: 496, s: 1.08 }, { x: 498, y: 458, s: .9 }, { x: 540, y: 392, s: .58 }];
@@ -81,7 +81,7 @@ export function logScene(uid) {
 <g class="hl"></g>
 <text x="900" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">מתי</text>
 <text x="740" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">כמה זמן</text>
-${ROWS.map((r, i) => `<path d="M30 ${80 + i * 62} H970" stroke="#1d3a5a"/><text x="900" y="${116 + i * 62}" text-anchor="middle" font-size="24" fill="#ecf8ff" font-family="${FONT}">${r.time}</text><g transform="translate(740 ${108 + i * 62})"><rect x="-60" y="-18" width="${Math.min(120, r.secs * 2.8)}" height="20" rx="8" fill="${r.secs > 30 ? '#ff8a7a' : '#5ee3a1'}"/><text x="70" y="0" font-size="22" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start">${r.secs}</text></g>`).join('')}
+${ROWS.map((r, i) => `<path d="M30 ${80 + i * 62} H970" stroke="#1d3a5a"/><text x="900" y="${116 + i * 62}" text-anchor="middle" font-size="24" fill="#ecf8ff" font-family="${FONT}">${r.time}</text><g transform="translate(740 ${108 + i * 62})"><rect x="-84" y="-17" width="${Math.min(120, r.secs * 2.8)}" height="18" rx="8" fill="${r.secs > 30 ? '#ff8a7a' : '#5ee3a1'}"/><text x="46" y="0" direction="ltr" font-size="22" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start">${r.secs}</text></g>`).join('')}
 ${col('people', 560, 'מי היה שם')}${col('wind', 380, 'רוח')}${col('stand', 180, 'תצוגה')}
 <g class="nofaces tr" opacity="0">${k.tag(500, 488, 'לא מצלמים פנים', { w: 230, bg: '#c2512e' })}</g>`, 'log');
 }
