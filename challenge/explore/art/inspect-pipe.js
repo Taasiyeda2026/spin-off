@@ -9,10 +9,11 @@ const LP = { x: 150, y: 265, w: 806 };
 
 /** Act 1: the ground cut open. The pipe runs from the opening, straight, then bends away. */
 export const PIPE = { leaves: [84, 150, 124, 100],   // the painted leaf pile on the grass by the opening (x 104-188, y 186-236)
-  bend: [800, 280, 170, 220], open: [120, 250, 130, 140] };
+  bend: [382, 166, 236, 188], open: [120, 250, 130, 140] };
 export function cutScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 520', 'חתך של האדמה: צינור ניקוז ישר, ואחריו פנייה', `${k.defs(id)}
+<g class="cutaway-view" opacity="0">
 ${k.img(A('drain-ground-cutaway'), 0, 0, 1000, 520)}
 <path d="M60 230 Q160 212 300 228 L300 240 Q160 226 60 244Z" fill="url(#${id('water')})" opacity=".85"/>
 <g class="pipe">${k.img(A('drain-pipe-cutaway'), LP.x, LP.y, LP.w, LP.w / R('drain-pipe-cutaway'))}</g>
@@ -22,9 +23,24 @@ ${k.img(A('drain-ground-cutaway'), 0, 0, 1000, 520)}
 <g class="block tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 874, 470, 64, 64 / R('pipe-leaf-blockage'))}</g>
 ${k.img(A('pipe-leaf-blockage'), 104, 236 - 84 / R('pipe-leaf-blockage'), 84, 84 / R('pipe-leaf-blockage'))}
 <ellipse cx="390" cy="232" rx="26" ry="5" fill="#000" opacity=".25"/>${k.put('shared/boy-02', 390, 232, 118)}<ellipse cx="530" cy="232" rx="34" ry="6" fill="#000" opacity=".25"/>${k.put('shared/maintenance-worker', 530, 232, 160)}
-<g class="lamp tr" opacity="0" transform="translate(150 316)"><circle r="16" fill="#ffd36b"/></g>`, 'cut');
+<g class="lamp tr" opacity="0" transform="translate(150 316)"><circle r="16" fill="#ffd36b"/></g></g>
+<g class="mouth-view">
+<rect width="1000" height="520" fill="#152330"/>
+<defs><radialGradient id="${id('mouth-light')}"><stop stop-color="#e9ddbd"/><stop offset=".65" stop-color="#b7ad95"/><stop offset="1" stop-color="#151c21"/></radialGradient><clipPath id="${id('mouth-clip')}"><rect x="202" y="12" width="596" height="496" rx="22"/></clipPath></defs>
+<g clip-path="url(#${id('mouth-clip')})">${k.img(A('pipe-interior-background'),202,-38,596,596)}
+<g class="end-wall"><ellipse cx="500" cy="250" rx="118" ry="94" fill="#767e79" stroke="#414a49" stroke-width="8"/><path d="M391 267 Q500 195 609 267" fill="none" stroke="#9ba49a" stroke-width="7" opacity=".6"/></g>
+<rect class="mouth-shade" x="202" y="12" width="596" height="496" fill="#03070b" opacity=".92"/>
+<ellipse class="mouth-beam" cx="500" cy="250" rx="90" ry="74" fill="url(#${id('mouth-light')})" opacity="0" style="mix-blend-mode:screen"/>
+</g>${k.tag(500,45,'מבט מהפתח',{w:200})}
+<g class="entry-leaves">${k.img(A('pipe-leaf-blockage'),82,180,120,120/R('pipe-leaf-blockage'))}</g></g>`, 'cut');
 }
 export function cutUpdate(svg, s) {
+  svg.querySelector('.cutaway-view').style.opacity=s.bend?1:0;
+  svg.querySelector('.mouth-view').style.opacity=s.bend?0:1;
+  const shade=svg.querySelector('.mouth-shade'), beam=svg.querySelector('.mouth-beam');
+  shade.style.opacity=[.95,.68,.22][s.light];
+  beam.style.opacity=[0,.14,.32][s.light];
+  beam.setAttribute('rx',s.light===2?'280':'120');beam.setAttribute('ry',s.light===2?'230':'95');
   const b = svg.querySelector('.beam');
   b.style.opacity = [0, .35, .8][s.light];
   b.setAttribute('d', s.light === 2 ? 'M160 316 L705 282 L705 350Z' : 'M160 316 L520 292 L520 340Z');   // kept inside the tube (inner wall y 274-354)
@@ -84,13 +100,14 @@ export function darkScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'מצלמה על זרוע ליד תחנת החלל. חלק מהתחנה בצל', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 31)}
-<circle cx="940" cy="50" r="28" fill="#fffbe6"/><circle cx="940" cy="50" r="80" fill="#fff6c9" opacity=".2" filter="url(#${id('glow')})"/>
+<circle cx="100" cy="50" r="28" fill="#fffbe6"/><circle cx="100" cy="50" r="80" fill="#fff6c9" opacity=".2" filter="url(#${id('glow')})"/>
 ${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD.w / R('station-inspection-module'))}
 <g class="panel"><g class="crack tr" opacity="0"><path d="M${PANEL.x + 120} ${PANEL.y + 14} l-18 26 l12 6 l-16 28" stroke="#1a1a1a" stroke-width="4" fill="none"/></g></g>
 <filter id="${id('wh')}"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
 <linearGradient id="${id('sh')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="${id('mm')}"><g filter="url(#${id('wh')})">${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD.w / R('station-inspection-module'))}</g></mask>
 <mask id="${id('sm')}"><rect x="${PANEL.x - 70}" y="0" width="${PANEL.w + 140}" height="420" fill="url(#${id('sh')})"/></mask>
+<g aria-label="מודול סמוך חוסם אור שמש"><path d="M110 62 L280 155 L460 286 L280 155Z" fill="#f8dc8c" opacity=".2"/><rect x="151" y="82" width="88" height="120" rx="18" fill="url(#${id('metal')})" stroke="#9facb3" stroke-width="3"/></g>
 <g class="shadow tr" opacity=".96" mask="url(#${id('sm')})"><rect x="${MOD.x}" y="${MOD.y}" width="${MOD.w}" height="${MOD.w / R('station-inspection-module')}" fill="#000" mask="url(#${id('mm')})"/></g>
 <path class="lamp-beam tr" d="M${CAM.x} ${CAM.y} L${PANEL.x - 10} ${PANEL.y + 10} L${PANEL.x + PANEL.w} ${PANEL.y + PANEL.h + 20}Z" fill="#fff3bf" opacity="0"/>
 <g transform="translate(${ARM.x} ${ARM.y}) scale(-1 1)">${k.img(A('station-camera-light-arm'), 0, -ARM.w / R('station-camera-light-arm') / 2, ARM.w, ARM.w / R('station-camera-light-arm'))}</g>
