@@ -5,9 +5,7 @@
 // every detail keeps the spot it had in the drawn version, so what can be seen from where is unchanged.
 import * as k from './kit.js';
 const A = n => k.asset('navigation-equipment', n);
-// The painted bench has a checker pattern baked in between its legs: show only seat, legs and crossbar.
-const BENCH_CLIP = '<clipPath id="ne-bench-clip" clipPathUnits="objectBoundingBox"><rect x="0" y="0" width="1" height=".27"/><rect x="0" y="0" width=".075" height="1"/><rect x=".922" y="0" width=".078" height="1"/><rect x="0" y=".575" width="1" height=".13"/></clipPath>';
-const bench = (x, y, w, h) => `<defs>${BENCH_CLIP}</defs>${k.img(A('sports-bench'), x, y, w, h, { clip: 'ne-bench-clip' })}`;
+const bench = (x, y, w, h) => k.img(A('sports-bench'), x, y, w, h);
 
 /** Slots in the hall scene (bottom-centre of a bag, in viewBox units 1000×640). */
 export const SHELF = { x: 240, y: -45.8, s: .487 };   // the painted shelves: bays and boards fall on the slots
