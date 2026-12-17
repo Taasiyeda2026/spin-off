@@ -7,8 +7,8 @@ import { stationScene } from '../../space/art.js';
 const S1 = {
   leaves: '״הנה מה שסותם!״ אבל אלה רק העלים שרואים מבחוץ.',
   weak: 'הפנס מאיר רק את ההתחלה.',
-  strong: 'הפנס החזק מאיר עד הפנייה. ואחריה?',
-  bend: 'האור הישיר נעצר בפנייה. רק מעט אור מוחזר מגיע אחריה.',
+  strong: 'הפנס מאיר עד הפנייה.',
+  bend: 'האור הישיר נעצר בפנייה.',
   miss: { dark: 'חשוך מדי. הדליקו פנס.', weak: 'הפנס החלש לא מגיע עד הפנייה.' }
 };
 const S2 = {
@@ -71,7 +71,7 @@ export default {
       },
       hints: { leaves: 'געו בעלים ליד הפתח.', light: 'בחרו פנס ״חזק״.', bend: 'געו בפנייה של הצינור.' },
       hint(s) { const H = this.hints; return !s.leaves ? [H.leaves, 'k:leaves','מה רואים ליד הפתח?'] : s.light < 2 ? [H.light, 'c:light','מה משתנה כשמחזקים את הפנס?'] : [H.bend, 'k:bend','האם האור מגיע מעבר לפנייה?']; },
-      conclusion: 'מהפתח רואים עד הפנייה. מעבר לה אין קו ראייה ישיר.',
+      conclusion: 'מעבר לפנייה אין קו ראייה.',
       rememberKey: 'light',
       discovery: { id: 'light', icon: 'question', text: 'מנקודה אחת לא רואים את כל הצינור: חושך ופנייה מסתירים.' },
       demo: [{c:'predict',v:'no'}, { k: 'leaves' }, { k: 'bend' }, { toast: /חשוך/, what: 'too dark' }, { c: 'light', v: 1 }, { c: 'light', v: 2 }, { shot: '02a-light' }, { k: 'bend' }, { toast: /נעצר בפנייה/, what: 'light does not turn the bend' }]
@@ -96,7 +96,7 @@ export default {
         ], show: s => s.step === 3 && !s.counted }
       ],
       prompt: 'הסתכלו על העלים ועל הטבעות.',
-      say: {look:'איך ייראו הטבעות כשנתקרב?',move:'הטבעות והעלים גדלים יחד.',wrong:'בדקו כמה צעדים של מטר עברתם.',right:'שלושה מטרים מהפתח. העלים לא שינו גודל.'},
+      say: {look:'איך ייראו הטבעות כשנתקרב?',move:'הטבעות והעלים גדלים יחד.',wrong:'בדקו כמה צעדים של מטר עברתם.',right:'שלושה מטרים. העלים לא גדלו.'},
       act(s,a,t) {
         if(a.k==='obj'){s.looked=true;return {prompt:'קדמו את המצלמה.',toast:['info',t.look]};}
         if(a.c==='fwd' && s.step<3){s.step++;return {prompt:s.step===3?'כמה מטרים המצלמה עברה?':'מה השתנה בתמונה?',toast:['info',t.move]};}
@@ -128,7 +128,7 @@ export default {
         {label:'לדעת מתי ירד הגשם',why:'זה לא מגלה היכן החסימה.'},
         {label:'לדעת איפה החסימה ומה גודלה',ok:true,why:'כך יודעים מה לבדוק בלי להייכנס.'}
       ]},
-      conclusion: 'איש התחזוקה צריך לדעת איפה בדיוק הבעיה, לא רק שיש בעיה.',
+      conclusion: 'צריך לאתר את מקום הבעיה.',
       rememberKey: 'why',
       discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד יכנס לצינור.' }
     } }] },
@@ -156,7 +156,7 @@ export default {
         demo: [{ k: 'panel' }, { toast: /כהה מאוד/, what: 'shade is very dark in space' }, { shot: '05a-console' }, { c: 'lamp' }] },
       where: 'בצל בחלל רואים רק מה שהאור מגיע אליו.',
       trueTag: 'זה קורה באמת',
-      trueStory: 'במסלול סביב כדור הארץ כמעט אין אוויר שמפזר את אור השמש. לכן הצללים שם כהים מאוד, הרבה יותר מצל בכדור הארץ. בהליכות חלל יש פנסים על הקסדה.',
+      trueStory: 'בחלל כמעט אין אוויר שמפזר אור. הצל כהה מאוד. אסטרונאוטים משתמשים בפנסי קסדה.',
       source: 'מקור: NASA, תמונה אסטרונומית יומית (APOD)',
       promptBridge: 'מה דומה? געו בכל דבר מהחצר.',
       bridgeQ: 'הצינור והחלל: אותה חידה',
@@ -168,7 +168,7 @@ export default {
       ],
       decoys:[{space:'השמש חזקה מאוד',spaceIcon:'spark',why:'אור חזק אינו עוזר אם הוא לא מגיע למקום.'}],
       sparkTitle: 'ומה עם סער?',
-      spark: 'בחלל מתכננים איך לראות בחושך. מה תרצו לדעת על הצינור לפני שמחפשים רעיון?',
+      spark: 'מה עוד תרצו לברר על הצינור?',
       rememberKey: 'space',
       discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, הצל מגביל את מה שהמצלמה רואה.' }
     } }] },

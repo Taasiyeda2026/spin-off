@@ -3,7 +3,7 @@ import * as k from './kit.js';
 
 const FONT = k.FONT;
 const A = n => k.asset('inspect-pipe', n);
-const R = n => ({'drain-ground-cutaway':2400/1248,'drain-pipe-cutaway':1612/527,'pipe-leaf-blockage':1000/800,'station-inspection-module':1518/478,'station-camera-light-arm':1624/453,'station-solar-array-edge':1600/500,'inspection-flashlight':2,'pipe-mouth-bend-view':1,'pipe-interior-rings':1}[n] ?? k.R['inspect-pipe/' + n]);
+const R = n => k.R['inspect-pipe/' + n];
 // the painted L-pipe: tube 70 thick, its open end at x 150, the bend coming down at about x 780
 const LP = { x: 150, y: 265, w: 806 };
 
