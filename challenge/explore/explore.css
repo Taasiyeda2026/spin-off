@@ -291,6 +291,9 @@ svg.ico { width: 1.25em; height: 1.25em; flex: none; }
 .trade-view[data-effect="wilt"] .puddle { transform: scale(0); }
 .trade-view[data-effect="wilt"] .cracks { opacity: .8; }
 .trade-view[data-effect="wilt"] .crop { transform: scaleY(.55) skewX(8deg); filter: sepia(1) saturate(.55) brightness(.78); }
+.trade-scene .crop-img .pl-wilt { opacity: 0; transition: opacity 1.3s; } .trade-scene .crop-img .pl-ok { transition: opacity 1.3s; }
+.trade-view[data-effect="wilt"] .crop-img { transform: none; filter: none; }
+.trade-view[data-effect="wilt"] .crop-img .pl-ok { opacity: 0; } .trade-view[data-effect="wilt"] .crop-img .pl-wilt { opacity: 1; }
 .trade-view[data-effect="waste"] .night { opacity: 1; }
 .trade-view[data-effect="waste"] .drip { animation-duration: .45s; }
 .trade-view[data-effect="waste"] .puddle { transform: scale(1.5); }
@@ -423,8 +426,8 @@ svg.ico { width: 1.25em; height: 1.25em; flex: none; }
 .hall .ori-tag.off { opacity: 0; }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 .hall .ori-tag { transform-box: fill-box; }
-.hall .clock-m { transform-box: view-box; transform-origin: 210px 190px; }
-.hall .clock-h { transform-box: view-box; transform-origin: 210px 190px; transition: transform 5s linear; }
+.hall .clock-m { transform-box: view-box; transform-origin: 222px 290px; }
+.hall .clock-h { transform-box: view-box; transform-origin: 222px 290px; transition: transform 5s linear; }
 .hall.lapse .clock-m { animation: spin .7s linear infinite; }
 .hall.lapse .clock-h { transform: rotate(25deg); }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -515,7 +518,7 @@ svg.ico { width: 1.25em; height: 1.25em; flex: none; }
 .ft-trail svg { width: 100%; height: auto; display: block; }
 .trail .pack { transition: none; }
 .trail.walking .pack { animation: walkPack 2.6s linear forwards; }
-@keyframes walkPack { from { transform: translate(40px, 120px); } 25% { transform: translate(280px, 112px); } 50% { transform: translate(500px, 124px); } 75% { transform: translate(740px, 114px); } to { transform: translate(950px, 118px); } }
+@keyframes walkPack { from { transform: translate(70px, 140px); } 25% { transform: translate(280px, 182px); } 50% { transform: translate(500px, 192px); } 75% { transform: translate(740px, 180px); } to { transform: translate(930px, 124px); } }
 .ft-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .ft-card { border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .ft-head { font-weight: 900; font-size: 1.05rem; color: var(--cyan); }

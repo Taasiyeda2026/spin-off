@@ -1,18 +1,18 @@
-// "מוצאים נזילה": compare photos · soil lab · decision · space console (dials).
+// "מוצאים נזילה": compare the painted path at two times · soil lab · decision · space console (dials).
 module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait }) => {
   // act 1: slide both ways, guess, probe the three dark areas
   await p.locator('.cmp-range').fill('3'); await p.locator('.cmp-range').fill('97');
   await tap(p.locator('.cmp-ask .btn').first()); await wait(900);
   await shot('02a-probe');
-  for (const [x, y] of [[.68, .66], [.47, .83], [.77, .35]]) { await tapAt('.cmp-view', x, y); await wait(400); }
+  for (const [x, y] of [[.59, .675], [.47, .82], [.43, .46]]) { await tapAt('.cmp-view', x, y); await wait(400); }
   await next('02-compare');
 
   // act 2: soil lab, Sahar's guess first (surprise), then a leak higher up
   const soilTap = async (x, y) => { const [sx, sy] = await p.evaluate(([x, y]) => { const s = document.querySelector('.soil-view svg'); s.scrollIntoView({ block: 'center' }); const pt = s.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; }, [x, y]); await tapXY(sx, sy); };
-  await soilTap(700, 330); await wait(4200);
+  await soilTap(880, 400); await wait(4200);
   await expectToast(/הפתעה/, 'soil: surprise after Sahar\'s guess');
   await shot('03a-soil-surprise');
-  await soilTap(200, 240); await wait(5500);
+  await soilTap(200, 300); await wait(5500);
   await next('03-soil');
 
   // what matters

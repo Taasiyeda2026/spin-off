@@ -8,15 +8,30 @@ export const LESSONS = [[8, 9, 'חשבון'], [9, 9.5, 'הפסקה'], [9.5, 10.5
 export const EVENTS = [8.6, 9.8, 10.8, 11.2, 12.7];          // when the corner light flickered (seen only in art)
 export const VISITS = [9.2, 11.7, 13.3];                    // when the inspector can come
 
+const A = n => k.asset('leak-light', n);
+// A painted ceiling fixture (its panel faces down to the room) with a live glow and beam, so on, off and the
+// flicker stay in code. cx is the panel's middle; mirror turns it to face the other side of the room.
+function fixture(id, cx, cls, beamTo, o = {}) {
+  const w = o.w || 250, sc = w / 1370, hh = 1086 * sc, mir = o.mirror ? -1 : 1, top = o.top ?? -30;
+  const [bx, by, bw] = beamTo;
+  return `<g class="${cls}">
+  <path class="beam" d="M${cx - w * .32} ${top + 150 * sc + 40} L${bx - bw / 2} ${by} H${bx + bw / 2} L${cx + w * .32} ${top + 150 * sc + 40}Z" fill="url(#${id('beam')})" opacity=".28"/>
+  <g transform="translate(${cx} 0) scale(${mir} 1)">${k.img(A('classroom-light-fixture'), -w / 2 - 42 * sc, top - 219 * sc + 20, 1448 * sc, hh)}</g>
+  <g class="glow"><ellipse cx="${cx}" cy="${top + hh * .42}" rx="${w * .44}" ry="${hh * .16}" transform="rotate(${-14 * mir} ${cx} ${top + hh * .42})" fill="#fff8d6" opacity=".55" filter="url(#${id('gl')})"/></g>
+  <g class="dim"><ellipse cx="${cx}" cy="${top + hh * .42}" rx="${w * .4}" ry="${hh * .12}" transform="rotate(${-14 * mir} ${cx} ${top + hh * .42})" fill="#2c3440" opacity="0"/></g>
+</g>`;
+}
+const lightDefs = id => `<defs><linearGradient id="${id('beam')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
+<filter id="${id('gl')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+const ART = { x: 610, ground: 424, w: 240 };  // the art table, on the open floor, under the second fixture
+const artTable = (x = ART.x, g = ART.ground, w = ART.w) => `<ellipse cx="${x}" cy="${g - 4}" rx="${w * .5}" ry="10" fill="#3a2a1a" opacity=".25"/>${k.img(A('art-table'), x - w / 2 - 40 * w / 1367, g - 1083 * w / 1367, 1448 * w / 1367, 1086 * w / 1367)}`;
 function room(id) {
-  const lamp = (x, cls) => `<g class="${cls}" transform="translate(${x} 70)"><rect x="-90" y="-10" width="180" height="22" rx="6" fill="#d9dee3" stroke="#a9b2ba" stroke-width="3"/><rect class="tube" x="-80" y="10" width="160" height="10" rx="5" fill="#fffbe0"/><path class="beam" d="M-80 20 L-150 300 H150 L80 20Z" fill="#fff6c4" opacity=".28"/></g>`;
-  return `<rect width="1000" height="560" fill="#efe8da"/><rect y="0" width="1000" height="60" fill="#d8d0c0"/>
-<rect x="60" y="100" width="300" height="160" rx="8" fill="#2f5a46" stroke="#8a6a4a" stroke-width="8"/><text x="210" y="190" text-anchor="middle" font-size="34" direction="ltr" fill="#e9f2ea" opacity=".8" font-family="${FONT}">2 + 3 = 5</text>
-<g transform="translate(760 110)"><circle r="40" fill="#fff" stroke="#3a4450" stroke-width="5"/><path class="hand-h" d="M0 0 V-22" stroke="#3a4450" stroke-width="5" stroke-linecap="round"/><path d="M0 0 H18" stroke="#3a4450" stroke-width="3" stroke-linecap="round"/></g>
-<rect y="330" width="1000" height="80" fill="#c9b99c"/>
-<g transform="translate(240 330)"><rect x="-110" y="-14" width="220" height="16" rx="4" fill="#a7774c"/><rect x="-100" y="2" width="10" height="60" fill="#7a5638"/><rect x="90" y="2" width="10" height="60" fill="#7a5638"/></g>
-<g transform="translate(720 330)"><rect x="-130" y="-14" width="260" height="16" rx="4" fill="#a7774c"/><rect x="-120" y="2" width="10" height="60" fill="#7a5638"/><rect x="110" y="2" width="10" height="60" fill="#7a5638"/><rect x="-80" y="-30" width="70" height="16" fill="#8e5bd0"/><rect x="10" y="-26" width="60" height="12" fill="#e2503c"/>${k.tag(0, -70, 'פינת היצירה', { w: 170, bg: '#5a3b8a', size: 20 })}</g>
-${lamp(240, 'lamp-a')}${lamp(720, 'lamp-b flick')}`;
+  return `${lightDefs(id)}${k.img(A('classroom-background'), 0, 0, 1000, 563, { fit: 'slice', align: 'xMidYMin' })}
+<g transform="translate(872 64) scale(.62)"><circle r="40" fill="#fff" stroke="#3a4450" stroke-width="5"/><path class="hand-h" d="M0 0 V-22" stroke="#3a4450" stroke-width="5" stroke-linecap="round"/><path d="M0 0 H18" stroke="#3a4450" stroke-width="3" stroke-linecap="round"/></g>
+${k.put('leak-light/classroom-teacher', 440, 384, 168)}
+${artTable()}
+${k.tag(ART.x, 250, 'פינת היצירה', { w: 170, bg: '#5a3b8a', size: 20 })}
+${fixture(id, 250, 'lamp-a', [250, 330, 280], { mirror: true, w: 210, top: -44 })}${fixture(id, ART.x, 'lamp-b flick', [ART.x, ART.ground - 70, 280], { w: 210, top: -44 })}`;
 }
 
 /** Act 1: the classroom and the day's timeline. */
@@ -24,8 +39,8 @@ export function dayScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 560', 'הכיתה, גוף התאורה מעל פינת היצירה, וציר הזמן של יום הלימודים', `${k.defs(id)}
 ${room(id)}
-<g class="insp tr" opacity="0">${k.adult(560, 405, .6, { shirt: '#3a6ea5', cap: '#f2c94c' })}</g>
-<g class="eyes tr" opacity="0">${[150, 300, 420].map(x => k.kid(x, 405, .5, { shirt: ['#e2503c', '#3aa57a', '#2f83ff'][x % 3] , arm: 'point' })).join('')}</g>
+<g class="insp tr" opacity="0"><ellipse cx="440" cy="428" rx="34" ry="7" fill="#3a2a1a" opacity=".3"/>${k.put('shared/maintenance-worker', 440, 432, 220)}</g>
+<g class="eyes tr" opacity="0">${[[120, 'shared/girl-02'], [200, 'shared/boy-03'], [800, 'shared/girl-03']].map(([x, key]) => `<ellipse cx="${x}" cy="430" rx="22" ry="6" fill="#3a2a1a" opacity=".3"/>${k.put(key, x, 434, 170)}`).join('')}</g>
 <rect x="40" y="430" width="920" height="120" rx="14" fill="#0b1a33" opacity=".94"/>
 ${LESSONS.map(([a, b, n]) => `<rect x="${X(a) + 2}" y="452" width="${(b - a) * 140 - 4}" height="34" rx="8" fill="${n === 'אומנות' ? '#5a3b8a' : n === 'הפסקה' ? '#2a3a52' : '#1d3a5a'}"/><text x="${(X(a) + X(b)) / 2}" y="476" text-anchor="middle" font-size="18" font-weight="800" fill="#dfeefc" font-family="${FONT}">${n}</text>`).join('')}
 ${[8, 10, 12, 14].map(h => `<text x="${X(h)}" y="540" text-anchor="middle" font-size="16" fill="#9fb6cc" font-family="${FONT}">${h}:00</text>`).join('')}
@@ -40,8 +55,9 @@ export function dayUpdate(svg, s) {
   svg.querySelector('.hand-h').style.transform = `rotate(${(hNow % 12) * 30}deg)`;
   svg.querySelector('.insp').style.opacity = s.visit >= 0 && !s.log ? 1 : 0;
   svg.querySelector('.eyes').style.opacity = s.visit < 0 && !s.log ? 1 : 0;
-  svg.querySelector('.lamp-b').classList.toggle('blink', !!s.flick);
+  svg.querySelector('.lamp-b .glow').classList.toggle('blink', !!s.flick);
   svg.querySelector('.lamp-b .beam').style.opacity = s.flick ? .05 : .28;
+  svg.querySelector('.lamp-b .dim ellipse').style.opacity = s.flick ? .35 : 0;
   s.visits.forEach(i => { svg.querySelector(`.vm-${i}`).style.opacity = 1; });
   EVENTS.forEach((h, i) => {
     svg.querySelector(`.ev-${i}`).style.opacity = s.log || (h > 10.5 && h < 11.5) ? 1 : 0;
@@ -64,8 +80,8 @@ export function minuteScene(uid) {
 <g class="thr tr"><rect x="60" y="260" width="870" height="0" fill="#ffd36b" opacity=".0"/></g>
 <path d="${d}" fill="none" stroke="#ffe27a" stroke-width="6" stroke-linejoin="round"/>
 ${DIPS.map(([t, w], i) => `<g class="dip dip-${i}" transform="translate(${sx(t + Math.max(w, .25) / 2)} 290)"><circle r="20" fill="#1d3a5a"/><text class="dn" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}"></text><text y="48" text-anchor="middle" font-size="22" fill="#9fb6cc" font-family="${FONT}">${w < 1 ? `${w * 10}/10` : w} שנ׳</text></g>`).join('')}
-<g transform="translate(420 395)">${k.kid(30, 30, .3, { shirt: '#8e5bd0' })}<text class="o1" x="0" y="8" font-size="28" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start"></text></g>
-<g transform="translate(860 395)">${k.kid(30, 30, .3, { shirt: '#3aa57a', hair: '#8a5a2a' })}<text class="o2" x="0" y="8" font-size="28" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start"></text></g>`, 'minute');
+<g transform="translate(420 395)">${k.put('shared/girl-02', 30, 34, 58)}<text class="o1" x="0" y="8" font-size="28" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start"></text></g>
+<g transform="translate(860 395)">${k.put('shared/girl-03', 30, 34, 58)}<text class="o2" x="0" y="8" font-size="28" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start"></text></g>`, 'minute');
 }
 export function minuteUpdate(svg, s) {
   let n = 0;
@@ -82,14 +98,16 @@ export function minuteUpdate(svg, s) {
 /** What matters: close the art corner, or keep working there. */
 export function cornerScene(uid) {
   const id = s => `${uid}-${s}`;
-  return k.svg('0 0 1000 420', 'פינת היצירה בכיתה', `${k.defs(id)}
-<rect width="1000" height="420" fill="#efe8da"/><rect y="320" width="1000" height="100" fill="#c9b99c"/>
-<g transform="translate(500 70)"><rect x="-90" y="-10" width="180" height="22" rx="6" fill="#d9dee3"/><rect class="tube blink" x="-80" y="10" width="160" height="10" rx="5" fill="#fffbe0"/></g>
-<g transform="translate(500 320)"><rect x="-150" y="-14" width="300" height="16" rx="4" fill="#a7774c"/><rect x="-140" y="2" width="10" height="60" fill="#7a5638"/><rect x="130" y="2" width="10" height="60" fill="#7a5638"/></g>
-<g class="tape tr" opacity="0"><path d="M300 200 H700" stroke="#f2c94c" stroke-width="16" stroke-dasharray="30 20"/>${k.tag(500, 160, 'סגור עד הבדיקה', { w: 210, bg: '#c2512e' })}</g>
-<g class="kids-in tr">${k.kid(420, 330, .7, { shirt: '#e2503c' })}${k.kid(580, 330, .7, { shirt: '#3aa57a' })}</g>
-<g class="kids-out tr" opacity="0">${k.kid(120, 330, .62, { shirt: '#e2503c' })}${k.kid(180, 330, .62, { shirt: '#3aa57a' })}${k.kid(850, 330, .62, { shirt: '#2f83ff' })}${k.kid(900, 330, .62, { shirt: '#f08a3c' })}</g>
-<g class="warn tr" opacity="0">${k.tag(500, 260, 'עובדים מתחת לאור מהבהב', { w: 290, bg: '#c2512e' })}</g>`, 'corner');
+  const kid = (x, key, hh = 190, g = 400) => `<ellipse cx="${x}" cy="${g - 2}" rx="22" ry="6" fill="#3a2a1a" opacity=".3"/>${k.put(key, x, g, hh)}`;
+  return k.svg('0 0 1000 420', 'פינת היצירה בכיתה', `${k.defs(id)}${lightDefs(id)}
+${k.img(A('classroom-background'), 0, 0, 1000, 420, { fit: 'slice', align: 'xMidYMin' })}
+${artTable(500, 380, 300)}
+${fixture(id, 500, 'lamp-c', [500, 330, 340], { w: 240, top: -50 }).replace('class="glow"', 'class="glow blink"')}
+<g class="tape tr" opacity="0"><path d="M300 236 H700" stroke="#f2c94c" stroke-width="16" stroke-dasharray="30 20"/>${k.tag(500, 196, 'סגור עד הבדיקה', { w: 210, bg: '#c2512e' })}</g>
+<g class="kids-in tr">${kid(380, 'shared/girl-02')}${kid(622, 'shared/girl-03')}</g>
+<g class="kids-out tr" opacity="0">${kid(110, 'shared/girl-02', 180)}${kid(170, 'shared/girl-03', 176)}${kid(840, 'shared/boy-03', 182)}${kid(900, 'shared/boy-01', 184)}</g>
+${k.put('leak-light/classroom-teacher', 760, 404, 220)}
+<g class="warn tr" opacity="0">${k.tag(500, 290, 'עובדים מתחת לאור מהבהב', { w: 290, bg: '#c2512e' })}</g>`, 'corner');
 }
 export function cornerUpdate(svg, e) {
   svg.querySelector('.tape').style.opacity = e === 'close' ? 1 : 0;
@@ -104,7 +122,8 @@ export function gyroScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'טלסקופ החלל האבל וגרף הקריאות של ג׳ירוסקופ', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 23)}
-<g transform="translate(160 200)"><g class="float"><g transform="rotate(-20)"><rect x="-110" y="-34" width="200" height="68" rx="30" fill="url(#${id('foil')})"/><rect x="90" y="-30" width="40" height="60" rx="8" fill="#5a646c"/><rect x="-30" y="-110" width="40" height="76" fill="url(#${id('sol')})" stroke="#8a6a2a"/><rect x="-30" y="34" width="40" height="76" fill="url(#${id('sol')})" stroke="#8a6a2a"/></g></g>${k.tag(0, 150, 'האבל', { w: 110, size: 20 })}</g>
+<g transform="translate(165 150)"><g class="float">${k.img(A('hubble-telescope'), -150, -100, 300, 199)}</g></g>${k.tag(165, 268, 'האבל', { w: 110, size: 20 })}
+<g transform="translate(165 291)">${k.img(A('gyroscope'), -35, 0, 70, 96)}</g>${k.tag(165, 404, 'ג׳ירוסקופ', { w: 120, size: 17 })}
 <g transform="translate(330 40)">
   <rect width="640" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
   <text x="620" y="40" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">קריאות הג׳ירוסקופ</text>
