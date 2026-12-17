@@ -71,8 +71,8 @@ export function choiceScene(uid) {
   return k.svg('0 0 1000 420', 'יואב באוטובוס עם הטלפון', `${k.defs(id)}
 ${k.img(k.asset('message-calls', 'bus-interior-background'), 0, 0, 1000, 420, { fit: 'slice' })}
 <ellipse cx="500" cy="412" rx="60" ry="9" fill="#000" opacity=".3"/>${k.put('message-calls/boy-phone', 500, 418, 330)}
-<g class="call tr" opacity="0">${k.tag(500, 80, 'הלו? אמא? …', { w: 240, bg: '#c2512e' })}${k.tag(760, 150, 'שומעים את התשובה', { w: 240, bg: '#2f8a5a' })}</g>
-<g class="text tr" opacity="0">${k.tag(500, 80, 'נשלח ✓', { w: 160, bg: '#2f8a5a' })}${k.tag(760, 150, 'נקרא? לא ידוע', { w: 220, bg: '#c2512e' })}</g>`, 'choice');
+<g class="call tr" opacity="0">${k.tag(280, 112, 'הלו? אמא? …', { w: 240, bg: '#c2512e' })}${k.tag(730, 112, 'שומעים את התשובה', { w: 240, bg: '#2f8a5a' })}</g>
+<g class="text tr" opacity="0">${k.tag(300, 112, 'נשלח ✓', { w: 160, bg: '#2f8a5a' })}${k.tag(720, 112, 'נקרא? לא ידוע', { w: 220, bg: '#c2512e' })}</g>`, 'choice');
 }
 export function choiceUpdate(svg, e) {
   svg.querySelector('.call').style.opacity = e === 'call' ? 1 : 0;

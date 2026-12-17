@@ -30,7 +30,7 @@ function room(id, hgt = 563) {
 <g transform="translate(872 64) scale(.62)"><circle r="40" fill="#fff" stroke="#3a4450" stroke-width="5"/><path class="hand-h" d="M0 0 V-22" stroke="#3a4450" stroke-width="5" stroke-linecap="round"/><path d="M0 0 H18" stroke="#3a4450" stroke-width="3" stroke-linecap="round"/></g>
 ${k.put('leak-light/classroom-teacher', 440, 384, 168)}
 ${artTable()}
-${k.tag(ART.x, 250, 'פינת היצירה', { w: 170, bg: '#5a3b8a', size: 20 })}
+${k.tag(ART.x + 44, 250, 'פינת היצירה', { w: 170, bg: '#5a3b8a', size: 20 })}
 ${fixture(id, 250, 'lamp-a', [250, 330, 280], { mirror: true, w: 210, top: -44 })}${fixture(id, ART.x, 'lamp-b flick', [ART.x, ART.ground - 70, 280], { w: 210, top: -44 })}`;
 }
 
@@ -41,7 +41,7 @@ export function dayScene(uid) {
   const T = 500;
   return k.svg('0 0 1000 600', 'הכיתה, גוף התאורה מעל פינת היצירה, וציר הזמן של יום הלימודים', `${k.defs(id)}
 ${room(id, 500)}
-<g class="insp tr" opacity="0"><ellipse cx="440" cy="428" rx="34" ry="7" fill="#3a2a1a" opacity=".3"/>${k.put('shared/maintenance-worker', 440, 432, 220)}</g>
+<g class="insp tr" opacity="0"><ellipse cx="522" cy="430" rx="34" ry="7" fill="#3a2a1a" opacity=".3"/>${k.put('shared/maintenance-worker', 522, 434, 198)}</g>
 <g class="eyes tr" opacity="0">${[[380, 492, 'shared/girl-02'], [764, 486, 'shared/boy-03'], [814, 494, 'shared/girl-03']].map(([x, g, key]) => `<ellipse cx="${x}" cy="${g - 4}" rx="20" ry="5" fill="#3a2a1a" opacity=".3"/>${k.put(key, x, g, 150)}`).join('')}</g>
 <rect x="0" y="${T}" width="1000" height="100" fill="#0b1a33"/><path d="M0 ${T} H1000" stroke="#4beeff" stroke-opacity=".35" stroke-width="2"/>
 ${LESSONS.map(([a, b, n]) => `<rect x="${X(a) + 2}" y="${T + 12}" width="${(b - a) * 140 - 4}" height="32" rx="8" fill="${n === 'אומנות' ? '#5a3b8a' : n === 'הפסקה' ? '#2a3a52' : '#1d3a5a'}"/><text x="${(X(a) + X(b)) / 2}" y="${T + 35}" text-anchor="middle" font-size="18" font-weight="800" fill="#dfeefc" font-family="${FONT}">${n}</text>`).join('')}
@@ -124,8 +124,8 @@ export function gyroScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'טלסקופ החלל האבל וגרף הקריאות של ג׳ירוסקופ', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 23)}
-<g transform="translate(165 150)"><g class="float">${k.img(A('hubble-telescope'), -150, -100, 300, 199)}</g></g>${k.tag(165, 268, 'האבל', { w: 110, size: 20 })}
-<g transform="translate(165 291)">${k.img(A('gyroscope'), -35, 0, 70, 96)}</g>${k.tag(165, 404, 'ג׳ירוסקופ', { w: 120, size: 17 })}
+<g transform="translate(165 112)"><g class="float">${k.img(A('hubble-telescope'), -130, -86, 260, 172)}</g></g>${k.tag(165, 214, 'האבל', { w: 110, size: 20 })}
+<g transform="translate(165 226)">${k.img(A('gyroscope'), -55, 0, 110, 151)}</g>${k.tag(165, 400, 'ג׳ירוסקופ', { w: 120, size: 17 })}
 <g transform="translate(330 40)">
   <rect width="640" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
   <text x="620" y="40" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">קריאות הג׳ירוסקופ</text>
