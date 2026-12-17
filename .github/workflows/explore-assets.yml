@@ -1,0 +1,35 @@
+name: Exploration asset checks
+# Pictures for the exploration games: decode, ratio table, references. Fast, no browser.
+# The browser playthrough (explore-checks.yml) does not run for picture-only changes.
+on:
+  pull_request:
+    paths:
+      - 'challenge/explore/assets/**'
+      - 'challenge/explore/art/**'
+      - 'tests/explore-assets.check.py'
+      - '.github/workflows/explore-assets.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'challenge/explore/assets/**'
+      - 'challenge/explore/art/**'
+      - 'tests/explore-assets.check.py'
+      - '.github/workflows/explore-assets.yml'
+  workflow_dispatch:
+concurrency:
+  group: explore-assets-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Check pictures, ratio table and references
+        run: python tests/explore-assets.check.py

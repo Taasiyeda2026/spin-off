@@ -2,6 +2,14 @@ name: Build and deploy SpaceTech
 on:
   push:
     branches: [main]
+    # documents and test-only changes are not served, so they do not need a new deployment
+    paths-ignore:
+      - '**/*.md'
+      - 'tests/**'
+      - '.github/workflows/*-checks.yml'
+      - '.github/workflows/bingo-i18n.yml'
+      - '.github/workflows/poster-header.yml'
+      - '.github/workflows/explore-assets.yml'
   workflow_dispatch:
 permissions:
   contents: read

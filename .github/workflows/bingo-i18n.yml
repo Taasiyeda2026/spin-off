@@ -11,6 +11,9 @@ on:
       - 'bingo/**'
       - 'tests/bingo-i18n.browser.py'
       - '.github/workflows/bingo-i18n.yml'
+concurrency:
+  group: bingo-i18n-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
