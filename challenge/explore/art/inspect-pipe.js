@@ -8,25 +8,26 @@ const R = n => k.R['inspect-pipe/' + n];
 const LP = { x: 150, y: 265, w: 806 };
 
 /** Act 1: the ground cut open. The pipe runs from the opening, straight, then bends away. */
-export const PIPE = { leaves: [60, 250, 160, 120], bend: [800, 280, 170, 220], open: [120, 250, 130, 140] };
+export const PIPE = { leaves: [84, 150, 124, 100],   // the painted leaf pile on the grass by the opening (x 104-188, y 186-236)
+  bend: [800, 280, 170, 220], open: [120, 250, 130, 140] };
 export function cutScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 520', 'חתך של האדמה: צינור ניקוז ישר, ואחריו פנייה', `${k.defs(id)}
 ${k.img(A('drain-ground-cutaway'), 0, 0, 1000, 520)}
 <path d="M60 230 Q160 212 300 228 L300 240 Q160 226 60 244Z" fill="url(#${id('water')})" opacity=".85"/>
 <g class="pipe">${k.img(A('drain-pipe-cutaway'), LP.x, LP.y, LP.w, LP.w / R('drain-pipe-cutaway'))}</g>
-<path class="beam tr" d="M160 300 L700 262 L700 338Z" fill="#fff3bf" opacity="0"/>
+<path class="beam tr" d="M160 316 L520 292 L520 340Z" fill="#fff3bf" opacity="0"/>
 <linearGradient id="${id('dk')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#05070a" stop-opacity="0"/><stop offset=".22" stop-color="#05070a" stop-opacity=".9"/></linearGradient>
 <g class="dark tr"><path d="M680 274 H806 Q946 274 946 412 V520 H866 V414 Q866 354 806 354 H680Z" fill="url(#${id('dk')})"/>${k.tag(906, 446, '?', { w: 56, bg: '#c2512e', size: 32 })}</g>
 <g class="block tr" opacity="0">${k.img(A('pipe-leaf-blockage'), 874, 470, 64, 64 / R('pipe-leaf-blockage'))}</g>
 ${k.img(A('pipe-leaf-blockage'), 104, 236 - 84 / R('pipe-leaf-blockage'), 84, 84 / R('pipe-leaf-blockage'))}
 <ellipse cx="390" cy="232" rx="26" ry="5" fill="#000" opacity=".25"/>${k.put('shared/boy-02', 390, 232, 118)}<ellipse cx="530" cy="232" rx="34" ry="6" fill="#000" opacity=".25"/>${k.put('shared/maintenance-worker', 530, 232, 160)}
-<g class="lamp tr" opacity="0" transform="translate(150 300)"><circle r="16" fill="#ffd36b"/></g>`, 'cut');
+<g class="lamp tr" opacity="0" transform="translate(150 316)"><circle r="16" fill="#ffd36b"/></g>`, 'cut');
 }
 export function cutUpdate(svg, s) {
   const b = svg.querySelector('.beam');
   b.style.opacity = [0, .35, .8][s.light];
-  b.setAttribute('d', s.light === 2 ? 'M160 300 L705 256 L705 344Z' : 'M160 300 L520 274 L520 326Z');
+  b.setAttribute('d', s.light === 2 ? 'M160 316 L705 282 L705 350Z' : 'M160 316 L520 292 L520 340Z');   // kept inside the tube (inner wall y 274-354)
   svg.querySelector('.lamp').style.opacity = s.light ? 1 : 0;
 }
 

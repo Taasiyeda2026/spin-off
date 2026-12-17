@@ -7,18 +7,20 @@ export const SPOTS = {
   rest: [650, 175, 'א'], shade: [860, 350, 'א'], bridge: [262, 240, 'ב'], late: [140, 120, 'ב']
 };
 
-/** Act 1: the park map. Each group sees only its own half; the other half is in fog. */
+/** Act 1: the park map. Each group sees only its own half; the other half is in fog.
+ *  Group A (rest corner, parking) is on the right half, group B (bridge, stream) on the left:
+ *  fogA is what group A cannot see (the left half), fogB what group B cannot see (the right half). */
 export function mapScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 460', 'מפת הפארק: פינת המנוחה, החניון, השביל לנחל והגשר', `${k.defs(id)}
 ${k.img(A('nature-park-map'), 0, 0, 1000, 460, { fit: 'slice' })}
 ${k.tag(870, 420, 'חניון', { w: 90, size: 22 })}
 ${k.tag(650, 70, 'פינת המנוחה', { w: 160, size: 22 })}
-<g class="fogA tr"><rect x="480" y="0" width="520" height="460" rx="18" fill="#dfe6ee" opacity=".92"/><text x="740" y="240" text-anchor="middle" font-size="30" font-weight="800" fill="#7a8a9a" font-family="${FONT}">לא רואים מכאן</text></g>
-<g class="fogB tr"><rect x="0" y="0" width="480" height="460" rx="18" fill="#dfe6ee" opacity=".92"/><text x="240" y="240" text-anchor="middle" font-size="30" font-weight="800" fill="#7a8a9a" font-family="${FONT}">לא רואים מכאן</text></g>
 <g class="grpA tr">${k.put('shared/girl-01', 640, 200, 48)}${k.put('shared/boy-01', 662, 200, 46)}${k.put('shared/guide-male', 690, 200, 62)}</g>
 <g class="grpB tr">${k.put('shared/boy-03', 150, 150, 48)}${k.put('shared/girl-03', 172, 150, 46)}${k.put('shared/guide-standing', 120, 150, 62)}</g>
-${Object.entries(SPOTS).map(([key, [x, y]]) => `<g class="note note-${key} tr" opacity="0" transform="translate(${x} ${y - 70})"><circle r="26" fill="#0b1a33"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#ffd36b" font-family="${FONT}">!</text></g>`).join('')}
+<g class="fogA tr"><rect x="0" y="0" width="480" height="460" rx="18" fill="#dfe6ee" opacity=".92"/><text x="240" y="240" text-anchor="middle" font-size="30" font-weight="800" fill="#7a8a9a" font-family="${FONT}">לא רואים מכאן</text></g>
+<g class="fogB tr"><rect x="480" y="0" width="520" height="460" rx="18" fill="#dfe6ee" opacity=".92"/><text x="740" y="240" text-anchor="middle" font-size="30" font-weight="800" fill="#7a8a9a" font-family="${FONT}">לא רואים מכאן</text></g>
+${Object.entries(SPOTS).map(([key, [x, y]]) => `<g class="spot spot-${key} tr" opacity="0" transform="translate(${x} ${y - 70})"><circle r="22" fill="#0b1a33" opacity=".75" stroke="#dfe6ee" stroke-width="3"/><circle r="6" fill="#dfe6ee"/></g><g class="note note-${key} tr" opacity="0" transform="translate(${x} ${y - 70})"><circle r="26" fill="#0b1a33"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#ffd36b" font-family="${FONT}">!</text></g>`).join('')}
 <g class="pin tr" opacity="0">${Object.keys(SPOTS).map(key => `<circle class="pin-${key}" r="0"/>`).join('')}</g>
 <path class="goA tr" d="M660 190 Q760 250 850 340" stroke="#2f83ff" stroke-width="10" fill="none" stroke-dasharray="18 12" opacity="0"/>
 <path class="goB tr" d="M262 240 Q460 270 640 180" stroke="#f08a3c" stroke-width="10" fill="none" stroke-dasharray="18 12" opacity="0"/>
@@ -28,7 +30,11 @@ export function mapUpdate(svg, s) {
   const alone = s.alone;
   svg.querySelector('.fogA').style.opacity = !alone && s.view === 'a' ? 1 : 0;
   svg.querySelector('.fogB').style.opacity = !alone && s.view === 'b' ? 1 : 0;
-  for (const key of Object.keys(SPOTS)) svg.querySelector(`.note-${key}`).style.opacity = s.found.includes(key) ? 1 : 0;
+  for (const [key, [, , g]] of Object.entries(SPOTS)) {
+    const mine = (g === 'א' ? 'a' : 'b') === s.view, found = s.found.includes(key);
+    svg.querySelector(`.note-${key}`).style.opacity = found ? 1 : 0;
+    svg.querySelector(`.spot-${key}`).style.opacity = !alone && mine && !found ? 1 : 0;   // a plain mark to tap; the news shows only after the tap
+  }
   svg.querySelector('.goA').style.opacity = alone ? 1 : 0;
   svg.querySelector('.goB').style.opacity = alone ? 1 : 0;
   svg.querySelector('.clash').style.opacity = alone ? 1 : 0;
@@ -80,7 +86,8 @@ export function roverScene(uid) {
   return k.svg('0 0 1000 420', 'כדור הארץ שולח פקודה לרובוט רחוק', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 9)}
 <g transform="translate(100 200)"><circle r="60" fill="url(#${id('earth')})"/>${k.tag(0, 96, 'כדור הארץ', { w: 140, size: 20 })}</g>
-${k.box('message-field/mars-terrain', 0, -52, 1000)}
+<g class="ground-mars">${k.box('message-field/mars-terrain', 0, -52, 1000)}</g>
+<g class="ground-moon" opacity="0"><path d="M0 338 Q180 328 360 336 T720 334 L950 336 L972 420 H0Z" fill="#8e8e8a"/><path d="M0 338 Q180 328 360 336 T720 334 L950 336" fill="none" stroke="#b9b9b4" stroke-width="3"/><ellipse cx="240" cy="372" rx="46" ry="9" fill="#6f6f6b"/><ellipse cx="560" cy="396" rx="30" ry="6" fill="#6f6f6b"/><ellipse cx="820" cy="364" rx="22" ry="5" fill="#6f6f6b"/></g>
 <g class="rover tr-slow"><g transform="translate(700 336)">${k.box('message-field/mars-rover', -60, -120 / k.R['message-field/mars-rover'], 120)}</g></g>
 <g class="cliff">${k.tag(900, 140, 'מצוק', { w: 90, size: 20, bg: '#c2512e' })}</g>
 <circle class="cmd" cx="170" cy="200" r="12" fill="#ffd36b" opacity="0"/>
@@ -92,5 +99,7 @@ export function roverUpdate(svg, s) {
   c.style.opacity = s.sending ? 1 : 0;
   c.style.transform = s.sending ? 'translate(540px, 30px)' : '';
   svg.querySelector('.rover').style.transform = `translateX(${s.drive}px)`;
-  svg.querySelector('.dly').textContent = s.where ? `הפקודה בדרך: ${FAR[s.where][2]}` : '';
+  svg.querySelector('.ground-mars').style.opacity = s.where === 'moon' ? 0 : 1;
+  svg.querySelector('.ground-moon').style.opacity = s.where === 'moon' ? 1 : 0;
+  svg.querySelector('.dly').textContent = s.where && s.arrived ? `הפקודה הייתה בדרך: ${FAR[s.where][2]}` : '';   // told only once it arrives
 }

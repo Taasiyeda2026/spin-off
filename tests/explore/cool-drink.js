@@ -1,4 +1,4 @@
-// "שתייה בטיול": touch then measure · a fair comparison · backpack decision · space orbit.
+// "שתייה בטיול": touch then measure · a fair comparison of each thing · backpack decision · space orbit.
 module.exports = async ({ p, tap, expectToast, next, shot, wait, stage, bridge }) => {
   // act 1: touch both, the hot rock, touch a bottle again (surprise), measure
   await tap(p.locator('.rest-hits .scene-hit[data-k=a]')); await wait(300);
@@ -11,15 +11,20 @@ module.exports = async ({ p, tap, expectToast, next, shot, wait, stage, bridge }
   await tap(p.locator('.rest-measure'));
   await next('02-touch');
 
-  // act 2: first walk (3 differences), an unfair try, then change two things and walk again
+  // act 2: a guess, the first walk (3 differences), then a fair test of each thing in turn
+  await tap(p.locator('.predict-opt[data-v=place]')); await wait(300);
   await tap(p.locator('.ft-walk')); await wait(4200);
   await shot('03a-first');
-  await tap(p.locator('.ft-a .ft-chip[data-f=color]')); await wait(200);
-  await tap(p.locator('.ft-walk'));
-  await expectToast(/עדיין 2/, 'fairtest: still two differences');
-  await tap(p.locator('.ft-a .ft-chip[data-f=water]')); await wait(200);
-  await tap(p.locator('.ft-walk')); await wait(4200);
+  await tap(p.locator('.ft-a .ft-chip[data-f=color]')); await tap(p.locator('.ft-a .ft-chip[data-f=water]')); await wait(200);
+  await tap(p.locator('.ft-walk')); await wait(3200);
   await expectToast(/רק המקום/, 'fairtest: a fair comparison of the place');
+  await tap(p.locator('.ft-a .ft-chip[data-f=place]')); await tap(p.locator('.ft-a .ft-chip[data-f=color]')); await wait(200);
+  await tap(p.locator('.ft-walk')); await wait(3200);
+  await expectToast(/רק הצבע/, 'fairtest: a fair comparison of the colour');
+  await tap(p.locator('.ft-a .ft-chip[data-f=color]')); await tap(p.locator('.ft-a .ft-chip[data-f=water]')); await wait(200);
+  await tap(p.locator('.ft-walk')); await wait(3200);
+  await expectToast(/רק כמות/, 'fairtest: a fair comparison of the water');
+  await p.locator('.ft-row').first().waitFor({ timeout: 6000 });
   await next('03-fair');
 
   // what matters

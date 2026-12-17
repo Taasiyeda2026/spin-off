@@ -19,6 +19,7 @@ const S2 = {
   sent: 'קליטה לרגע! ההודעה נשלחה. אבל האם הגיעה?',
   far: 'רחוק מדי! המדריך לא רואה את הילדים.',
   climb: 'עלו קצת בשביל, בלי לאבד את הילדים מהעין.',
+  little: 'עדיין אין קליטה.',
   ack: 'הפתעה! רק כשהגיעה תשובה, יודעים שההודעה התקבלה.',
   miss: { nosig: 'כאן אין קליטה. גם תשובה לא תגיע.' }
 };
@@ -43,7 +44,7 @@ export default {
       image: 'assets/message-field/scene.webp', imageSmall: 'assets/message-field/scene-640.webp',
       from: 'שדר מהפארק',
       quote: '״אפשר לעדכן את הקבוצה השנייה?״',
-      lines: ['שתי קבוצות בשני שבילים, בלי קליטה.', 'צריך להיפגש בפינת המנוחה.'],
+      lines: ['שתי קבוצות בשני שבילים, בלי קליטה.', 'צריך להיפגש בפינת המנוחה ב־14:00.'],
       mission: 'המשימה שלכם: לגלות מה צריך לעבור בין הקבוצות.',
       cta: 'יוצאים לשביל'
     } }] },
@@ -83,7 +84,7 @@ export default {
       conclusion: 'לכל קבוצה יש מידע שהשנייה צריכה.',
       rememberKey: 'half',
       discovery: { id: 'half', icon: 'search', text: 'כל קבוצה מחזיקה חלק מהתמונה. צריך לשתף בשני הכיוונים.' },
-      demo: [{ k: 'rest' }, { k: 'shade' }, { c: 'view', v: 'b' }, { k: 'bridge' }, { k: 'late' }, { shot: '02a-maps' }, { c: 'alone' }, { toast: /לא נפגשו/, what: 'each decided alone, nobody met' }]
+      demo: [{ shot: '02s-mapA' }, { k: 'rest' }, { k: 'shade' }, { c: 'view', v: 'b' }, { k: 'bridge' }, { k: 'late' }, { shot: '02a-maps' }, { c: 'alone' }, { toast: /לא נפגשו/, what: 'each decided alone, nobody met' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -105,6 +106,7 @@ export default {
         if (a.c === 'h') {
           s.h = a.v;
           if (a.v === 3) return { toast: ['info', t.far, 3200] };
+          if (a.v === 1) return { toast: ['info', t.little, 2400] };
           if (a.v === 2 && s.queued && !s.sent) { s.sent = true; return { toast: ['info', t.sent, 3400], coach: 'c:ack' }; }
           return {};
         }
@@ -144,7 +146,7 @@ export default {
       story: 'רובוטים על הירח ועל מאדים מקבלים פקודות מכדור הארץ.',
       console: { kind: 'sim', play: 'field-rover', title: 'פקודה לרובוט',
         scene: roverScene, update: roverUpdate,
-        init: { where: '', sending: false, drive: 0, tried: [] },
+        init: { where: '', sending: false, arrived: false, drive: 0, tried: [] },
         controls: [
           { c: 'where', type: 'seg', label: 'איפה הרובוט?', icon: 'satellite', options: Object.entries(FAR).map(([v, [, label]]) => ({ v, label })) },
           { c: 'send', label: 'שולחים: עצור!', icon: 'x', primary: true, off: s => !s.where }
@@ -154,22 +156,22 @@ export default {
         act(s, a, t) {
           if (a.c === 'where') {
             if (a.v === 'far' && !s.tried.length) return { toast: ['info', t.miss.first] };
-            s.where = a.v; s.drive = 0; return { coach: 'c:send' };
+            s.where = a.v; s.drive = 0; s.arrived = false; return { coach: 'c:send' };
           }
           if (a.c === 'send') {
             if (!s.where) return {};
-            s.sending = true; s.drive = { moon: 20, near: 140, far: 230 }[s.where];
+            s.sending = true; s.arrived = false; s.drive = { moon: 20, near: 140, far: 230 }[s.where];
             return { silent: true, lock: true, after: [{ moon: 600, near: 1500, far: 2500 }[s.where], { c: '_arrive' }] };
           }
           if (a.c === '_arrive') {
-            s.sending = false; if (!s.tried.includes(s.where)) s.tried.push(s.where);
+            s.sending = false; s.arrived = true; if (!s.tried.includes(s.where)) s.tried.push(s.where);
             if (s.where === 'far') return { toast: ['hint', t.far, 4600], play: 'find', done: true };
             return { toast: ['info', t[s.where], 3000], coach: 'c:where' };
           }
         },
         hints: { where: 'בחרו מקום, ולחצו ״שולחים: עצור!״.', far: 'עכשיו בחרו ״מאדים, כשרחוק״ ושלחו.' },
         hint(s) { return s.tried.length ? [this.hints.far, 'c:where'] : [this.hints.where, 'c:where']; },
-        demo: [{ c: 'where', v: 'moon' }, { c: 'send' }, { wait: 300 }, { c: 'where', v: 'far' }, { c: 'send' }, { wait: 300 }, { toast: /22 דקות/, what: 'the command arrives too late' }] },
+        demo: [{ c: 'where', v: 'moon' }, { c: 'send' }, { wait: 300 }, { shot: '05m-moon' }, { c: 'where', v: 'far' }, { c: 'send' }, { wait: 300 }, { toast: /22 דקות/, what: 'the command arrives too late' }] },
       where: 'כשהמרחק גדול, הפקודה מגיעה מאוחר מדי.',
       trueTag: 'זה קורה באמת',
       trueStory: 'אות מכדור הארץ למאדים עובר בין 3 ל־22 דקות, לפי המרחק. לכן שולחים לרובוט תוכנית מראש, ומחכים לתשובה שמראה מה עשה.',
@@ -182,7 +184,7 @@ export default {
         { id: 'late', earth: 'הודעה שמחכה בתור', earthIcon: 'clock', space: 'פקודה שבדרך 22 דקות', spaceIcon: 'satellite', why: 'המידע מגיע אחרי שהמצב כבר השתנה.' },
         { id: 'reply', earth: 'תשובה מהמדריכה', earthIcon: 'check', space: 'תשובה מהרובוט', spaceIcon: 'gauge', why: 'רק תשובה מראה שהעדכון הגיע.' }
       ],
-      sparkTitle: 'ומה עם תמר?',
+      sparkTitle: 'ומה בפארק?',
       spark: 'מה הקבוצות צריכות לסכם לפני שהן נפרדות?',
       rememberKey: 'space',
       discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, כשהקשר איטי, מתכננים מראש ומחכים לתשובה.' }

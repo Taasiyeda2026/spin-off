@@ -156,7 +156,7 @@ export function runMission(mission, { root, lang }) {
       ready: label => {
         nextBtn.querySelector('span').textContent = label || t.next; nextBtn.hidden = false; pulse(nextBtn, 'pop');
         // the conclusion is not left under the next button (a phone scrolls it into view above the button)
-        const last = [...stageEl.querySelectorAll('.insight')].pop();
+        const last = [...stageEl.querySelectorAll('.insight, .disc-inline')].pop();   // a discovery under it too
         if (last) requestAnimationFrame(() => last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       },
       unready: () => { nextBtn.hidden = true; },

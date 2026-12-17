@@ -487,6 +487,7 @@ svg.ico { width: 1.25em; height: 1.25em; flex: none; }
 .cargo-stage svg { width: 100%; height: auto; display: block; }
 .module .zone { transition: opacity .5s; animation: dash 1s linear infinite; }
 .module .ctb-empty rect { transition: stroke .3s; }
+.module .ctb-empty { transition: opacity .4s; } .module:not(.zoned) .ctb-empty { opacity: 0; }   /* the gap shows once the record says where to look */
 .module .ctb-empty.flash rect { stroke: var(--warn); animation: blink .5s 4; }
 @keyframes blink { 50% { opacity: .3; } }
 .module .float { transition: opacity .3s; }
@@ -709,6 +710,8 @@ button.ft-chip:disabled { opacity: .85; }
     background: linear-gradient(180deg, rgba(2, 9, 24, 0), rgba(2, 9, 24, .94) 42%);
   }
   .app:has(.next-btn:not([hidden])) { padding-bottom: 112px; }
+  /* scrolled into view above the next button's bar, not under it */
+  .stage :is(.insight, .disc-inline) { scroll-margin-bottom: 120px; }
 }
 @media (min-width: 961px) {
   .stage-briefing .brief { align-items: center; }
@@ -916,3 +919,4 @@ button.ft-chip:disabled { opacity: .85; }
 .rep-mine { margin: 8px 0 0; font-weight: 600; color: #ffe7b0; }
 .discovery.disc-inline { position: static; transform: none; left: auto; top: auto; width: auto; max-width: 100%; margin-top: 10px; animation: none; }
 .disc-inline .disc-ok { margin-inline-start: auto; }
+.sim-range { direction: ltr; }   /* with "+" on the right of the row (RTL), the larger values sit on the right too */

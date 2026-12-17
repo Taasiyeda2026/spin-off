@@ -108,11 +108,12 @@ export function mount(el, cfg, api) {
   }
 
   return {
+    // the first hint asks a question (cfg.think), the second says what to do and lights the target
     hint(level) {
-      if (phase === 'feel1' || phase === 'feel2') return { text: cfg.hints[0], el: level === 2 ? (felt.has('a') ? bB : bA) : null };
-      if (phase === 'rock') return { text: cfg.hints[1], el: bRock };
-      if (phase === 'measure') return { text: cfg.hints[2], el: measure };
-      return { text: cfg.hints[0] };
+      const i = phase === 'rock' ? 1 : phase === 'measure' ? 2 : 0;
+      if (level === 1 && cfg.think?.[i]) return { text: cfg.think[i] };
+      const el = i === 1 ? bRock : i === 2 ? measure : felt.has('a') ? bB : bA;
+      return { text: cfg.hints[i], el: level === 2 ? el : null };
     },
     destroy() { alive = false; }
   };

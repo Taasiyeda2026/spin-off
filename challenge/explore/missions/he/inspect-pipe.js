@@ -9,18 +9,18 @@ const S1 = {
   weak: 'הפנס מאיר רק את ההתחלה.',
   strong: 'הפנס החזק מאיר עד הפנייה. ואחריה?',
   bend: 'הפתעה! מעבר לפנייה חושך. אור הולך בקו ישר ולא מסתובב.',
-  miss: { dark: 'חשוך מדי. הדליקו פנס.' }
+  miss: { dark: 'חשוך מדי. הדליקו פנס.', weak: 'הפנס החלש לא מגיע עד הפנייה.' }
 };
 const S2 = {
   prompt: 'מצלמה קטנה נכנסה לצינור. מה היא רואה?',
-  look: 'משהו ירוק בצינור. כמה הוא גדול?',
+  look: 'יש משהו בצינור. כמה הוא גדול?',
   closer: 'המצלמה התקדמה.',
   surprise: 'הפתעה! זה אותו דבר. מקרוב הוא נראה ענק. מתמונה לבד לא יודעים גודל ומרחק.',
-  count: 'החיבורים בצינור עוזרים: הדבר נמצא אחרי 4 חיבורים.'
+  count: 'בין החיבורים בצינור יש תמיד אותו מרחק. סופרים אותם, ויודעים כמה רחוק.'
 };
 const S3 = {
   prompt: 'המצלמה בודקת לוח בצד של התחנה. געו בלוח.',
-  black: 'שחור לגמרי! בחלל אין אוויר שמפזר אור, אז הצל שחור.',
+  black: 'כהה מאוד! בחלל אין אוויר שמפזר אור לתוך הצל.',
   lamp: 'עם פנס רואים רק מה שהאור מגיע אליו. יש כאן סדק קטן!',
   miss: { first: 'קודם הסתכלו על הלוח.' }
 };
@@ -64,7 +64,7 @@ export default {
           return a.v === 2 ? { toast: ['info', t.strong], prompt: 'מה רואים בפנייה? געו בה.', coach: 'k:bend' } : a.v === 1 ? { toast: ['info', t.weak] } : {};
         }
         if (a.k === 'bend') {
-          if (s.light < 2) return { toast: ['info', t.miss.dark] };
+          if (s.light < 2) return { toast: ['info', s.light ? t.miss.weak : t.miss.dark] };
           s.bend = true; return { toast: ['hint', t.bend, 4000], done: true, play: 'find' };
         }
       },
@@ -82,7 +82,7 @@ export default {
       goal: 'כמה גדול? כמה רחוק?',
       scene: camScene, update: camUpdate,
       init: { step: 0, looked: false, counted: false },
-      hits: [{ k: 'obj', area: [400, 200, 200, 160], label: 'הדבר הירוק בתמונה', show: s => !s.looked }],
+      hits: [{ k: 'obj', area: [400, 200, 200, 160], label: 'מה שרואים בתמונה', show: s => !s.looked }],
       controls: [
         { c: 'fwd', label: 'מקדמים את המצלמה', icon: 'arrow', primary: true, show: s => s.looked && s.step < 2 },
         { c: 'count', label: 'סופרים חיבורים', icon: 'search', show: s => s.step === 2 && !s.counted }
@@ -95,7 +95,7 @@ export default {
         if (a.c === 'fwd') { s.step += 1; return s.step === 2 ? { toast: ['hint', t.surprise, 4200], prompt: 'איך נדע כמה רחוק? יש בצינור חיבורים.', coach: 'c:count', play: 'oops' } : { toast: ['info', t.closer, 1500] }; }
         if (a.c === 'count') { s.counted = true; return { toast: ['good', t.count, 3400], done: true, play: 'find' }; }
       },
-      hints: { look: 'געו בדבר הירוק.', fwd: 'לחצו ״מקדמים את המצלמה״.', count: 'לחצו ״סופרים חיבורים״.' },
+      hints: { look: 'געו במה שרואים בצינור.', fwd: 'לחצו ״מקדמים את המצלמה״.', count: 'לחצו ״סופרים חיבורים״.' },
       hint(s) { const H = this.hints; return !s.looked ? [H.look, 'k:obj'] : s.step < 2 ? [H.fwd, 'c:fwd'] : [H.count, 'c:count']; },
       conclusion: 'תמונה לבד לא מספרת גודל ומרחק. צריך משהו קבוע להשוואה.',
       rememberKey: 'size',
@@ -109,7 +109,7 @@ export default {
       scene: fixScene, update: fixUpdate,
       prompt: 'נסו את שתי האפשרויות.',
       options: [
-        { id: 'guess', label: 'מנקים את העלים בפתח', result: 'מהר וקל. אבל אולי החסימה בכלל אחרי הפנייה.', effect: 'guess', icon: 'question' },
+        { id: 'guess', label: 'מנקים את העלים בפתח', result: 'מהר וקל. אבל אולי החסימה בכלל עמוק יותר בצינור.', effect: 'guess', icon: 'question' },
         { id: 'check', label: 'קודם מבררים איפה הבעיה', result: 'מטפלים במקום הנכון. אבל צריך זמן וציוד.', effect: 'check', icon: 'clock' }
       ],
       conclusion: 'איש התחזוקה צריך לדעת איפה בדיוק הבעיה, לא רק שיש בעיה.',
@@ -137,17 +137,17 @@ export default {
         },
         hints: { look: 'געו בלוח שבצל.', lamp: 'לחצו ״מדליקים פנס״.' },
         hint(s) { return !s.looked ? [this.hints.look, 'k:panel'] : [this.hints.lamp, 'c:lamp']; },
-        demo: [{ k: 'panel' }, { toast: /שחור/, what: 'shade is black in space' }, { shot: '05a-console' }, { c: 'lamp' }] },
+        demo: [{ k: 'panel' }, { toast: /כהה מאוד/, what: 'shade is very dark in space' }, { shot: '05a-console' }, { c: 'lamp' }] },
       where: 'בצל בחלל רואים רק מה שהאור מגיע אליו.',
       trueTag: 'זה קורה באמת',
-      trueStory: 'במסלול סביב כדור הארץ כמעט אין אוויר שמפזר את אור השמש. לכן הצללים שם שחורים, גם כשהשמש זורחת. בהליכות חלל יש פנסים על הקסדה.',
+      trueStory: 'במסלול סביב כדור הארץ כמעט אין אוויר שמפזר את אור השמש. לכן הצללים שם כהים מאוד, הרבה יותר מצל בכדור הארץ. בהליכות חלל יש פנסים על הקסדה.',
       source: 'מקור: NASA, תמונה אסטרונומית יומית (APOD)',
       promptBridge: 'מה דומה? געו בכל דבר מהחצר.',
       bridgeQ: 'הצינור והחלל: אותה חידה',
       earthHead: 'בצינור', earthHeadIcon: 'pipe',
       spaceHead: 'בחלל',
       pairs: [
-        { id: 'dark', earth: 'החושך אחרי הפנייה', earthIcon: 'question', space: 'הצל השחור ליד התחנה', spaceIcon: 'satellite', why: 'רואים רק מה שהאור מגיע אליו.' },
+        { id: 'dark', earth: 'החושך אחרי הפנייה', earthIcon: 'question', space: 'הצל הכהה ליד התחנה', spaceIcon: 'satellite', why: 'רואים רק מה שהאור מגיע אליו.' },
         { id: 'where', earth: 'תמונה מתוך הצינור', earthIcon: 'search', space: 'מצלמה על זרוע', spaceIcon: 'search', why: 'צריך לדעת מאיפה וכמה רחוק צילמו.' }
       ],
       sparkTitle: 'ומה עם סער?',

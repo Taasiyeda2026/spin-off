@@ -33,7 +33,7 @@ ${sensor(500, 14, 84)}
 <g class="stand tr">${standArt(230)}</g>
 <g class="wind tr" opacity="0" stroke="#7fb5d6" stroke-width="6" stroke-linecap="round" fill="none"><path d="M60 250 H260 q30 0 30 -24"/><path d="M40 300 H230"/><path d="M80 350 H250 q24 0 24 20"/></g>
 <g class="who tr" opacity="0"><g class="who-in"></g></g>
-<g transform="translate(860 40)"><rect x="-110" y="-24" width="220" height="56" rx="12" fill="#0b1a33"/><text class="timer" y="14" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="${FONT}">סגורה</text></g>`, 'door');
+<g transform="translate(858 40)"><rect x="-136" y="-24" width="272" height="56" rx="12" fill="#0b1a33"/><text class="timer" y="12" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" font-family="${FONT}">סגורה</text></g>`, 'door');
 }
 // who comes in: drawn with their feet at 0,0 and about life size at the threshold
 const WHO = {
@@ -61,16 +61,18 @@ export function doorUpdate(svg, s) {
   svg.querySelector('.stand').style.transform = `translate(${s.windy ? 360 : 150}px, 486px)`;
   svg.querySelector('.stand').style.transition = 'transform 1.2s ease';
   svg.querySelector('.wind').style.opacity = s.windy ? 1 : 0;
+  svg.querySelector('.flaps').style.opacity = s.windy ? 1 : 0;
   svg.querySelector('.timer').textContent = open ? (s.secs ? `פתוחה ${s.secs} שנ׳` : 'נפתחת…') : s.last ? `הייתה פתוחה ${s.last} שנ׳` : 'סגורה';
 }
 
 /** Act 2: the librarian's log, one row per event. Columns appear when the player chooses to note them. */
 export const ROWS = [
-  { time: 'א׳ 9:10', secs: 6, people: 'אחד', wind: false, stand: false },
+  // the same visitors as in act 1, with the same times; the long ones happen morning and afternoon alike
+  { time: 'א׳ 9:10', secs: 5, people: 'ילד ממהר', wind: false, stand: false },
   { time: 'א׳ 15:40', secs: 40, people: 'אין', wind: true, stand: true },
-  { time: 'ב׳ 10:05', secs: 14, people: 'קבוצה', wind: false, stand: false },
-  { time: 'ב׳ 16:20', secs: 38, people: 'אין', wind: true, stand: true },
-  { time: 'ג׳ 11:30', secs: 12, people: 'אחת, לאט', wind: false, stand: false },
+  { time: 'ב׳ 9:30', secs: 38, people: 'אין', wind: true, stand: true },
+  { time: 'ב׳ 10:05', secs: 26, people: 'קבוצה', wind: false, stand: false },
+  { time: 'ג׳ 11:30', secs: 14, people: 'כיסא גלגלים', wind: false, stand: false },
   { time: 'ג׳ 17:00', secs: 42, people: 'אין', wind: true, stand: true }
 ];
 export function logScene(uid) {
@@ -80,7 +82,7 @@ export function logScene(uid) {
 <rect width="1000" height="520" rx="18" fill="#07172d"/>
 <g class="hl"></g>
 <text x="900" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">מתי</text>
-<text x="740" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">כמה זמן</text>
+<text x="740" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">כמה שניות</text>
 ${ROWS.map((r, i) => `<path d="M30 ${80 + i * 62} H970" stroke="#1d3a5a"/><text x="900" y="${116 + i * 62}" text-anchor="middle" font-size="24" fill="#ecf8ff" font-family="${FONT}">${r.time}</text><g transform="translate(740 ${108 + i * 62})"><rect x="-84" y="-17" width="${Math.min(120, r.secs * 2.8)}" height="18" rx="8" fill="${r.secs > 30 ? '#ff8a7a' : '#5ee3a1'}"/><text x="46" y="0" direction="ltr" font-size="22" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start">${r.secs}</text></g>`).join('')}
 ${col('people', 560, 'מי היה שם')}${col('wind', 380, 'רוח')}${col('stand', 180, 'תצוגה')}
 <g class="nofaces tr" opacity="0">${k.tag(500, 488, 'לא מצלמים פנים', { w: 230, bg: '#c2512e' })}</g>`, 'log');
@@ -125,12 +127,14 @@ ${k.spaceBg(id, 1000, 420, 41)}
   <rect width="420" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
   <g class="tile-sig"><rect x="20" y="20" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="52" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">עוצמת האות</text><path class="sig-line" d="M40 90 H380" stroke="#5ee3a1" stroke-width="5"/></g>
   <g class="tile-att"><rect x="20" y="126" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="158" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">דיווח הכיוון</text><text class="att-v" x="40" y="196" direction="ltr" text-anchor="start" font-size="26" font-weight="900" fill="#ff8a7a" font-family="monospace">7F 00 ## 3A ??</text></g>
-  <g class="tile-ant"><rect x="20" y="232" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="264" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">האנטנה מכוונת לכדור הארץ</text><text class="ant-v" x="380" y="302" text-anchor="start" font-size="26" font-weight="900" fill="#5ee3a1" font-family="${FONT}">?</text></g>
+  <g class="tile-ant"><rect x="20" y="232" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="264" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">האנטנה מכוונת לכדור הארץ?</text><text class="ant-v" x="380" y="302" text-anchor="start" font-size="26" font-weight="900" fill="#ffd36b" font-family="${FONT}">?</text></g>
 </g>`, 'voyager');
 }
 export function voyagerUpdate(svg, s) {
   svg.querySelector('.att-v').textContent = s.noise;
-  svg.querySelector('.ant-v').textContent = s.ant ? 'כן, האות מגיע' : '—';
+  const av = svg.querySelector('.ant-v');
+  av.textContent = s.ant ? 'כן: האות חזק' : '?';
+  av.style.fill = s.ant ? '#5ee3a1' : '#ffd36b';
   svg.querySelector('.tile-att rect').style.stroke = s.seen.includes('att') ? '#ff8a7a' : 'none';
   svg.querySelector('.tile-sig rect').style.stroke = s.seen.includes('sig') ? '#5ee3a1' : 'none';
   svg.querySelector('.tile-ant rect').style.stroke = s.ant ? '#5ee3a1' : 'none';

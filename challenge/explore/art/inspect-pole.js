@@ -16,8 +16,11 @@ function poleTop(x, y, w) {
 <path d="M${x - 520} ${y - h - 30} Q${x + xs[0] - 120} ${y - h * .5} ${x + xs[0]} ${y - h * .86} M${x + xs[0]} ${y - h * .86} Q${x + xs[0] / 2} ${y - h * .6} ${x} ${y - h * .86} M${x} ${y - h * .86} Q${x + xs[2] / 2} ${y - h * .6} ${x + xs[2]} ${y - h * .86} M${x + xs[2]} ${y - h * .86} Q${x + xs[2] + 140} ${y - h * .5} ${x + 540} ${y - h - 20}" stroke="#1d1f22" stroke-width="${Math.max(2, w / 140)}" fill="none"/>
 ${xs.map((dx, i) => `<g class="part part-${i} ${i === 2 ? 'q-part' : ''}">${k.img(A('power-insulator'), x + dx - iw / 2, y + h * .1 - h, iw, h, { cls: 'pbody tr' })}<g class="glint tr" opacity="0"><circle cx="${x + dx + iw * .15}" cy="${y - h * .55}" r="${h * .2}" fill="#fff" opacity=".85"/><path d="M${x + dx + iw * .15} ${y - h * .95} V${y - h * .15} M${x + dx - iw * .45} ${y - h * .55} H${x + dx + iw * .75}" stroke="#fff" stroke-width="4" opacity=".8"/></g></g>`).join('')}</g>`;
 }
-/** How the part in question looks at each time of day: in its own shadow, plain, then catching the low sun. */
+/** How the parts look at each time of day. Morning: the sun is low behind the pole, all three are a little dim and
+ *  the right one is clearly darker than its neighbours (the real question). Noon: all alike. Evening: the low sun
+ *  from the other side makes all three shine at once. */
 const LOOK = ['brightness(.32) saturate(.7)', 'none', 'brightness(1.55) saturate(.55)'];
+const LOOK_OTHERS = ['brightness(.78)', 'none', 'brightness(1.4) saturate(.6)'];
 
 /** Act 1: the street at three times of day. The same part looks dark, then bright. */
 export const PARTS = { p2: [570, 60, 120, 130], p0: [310, 60, 120, 130], p1: [440, 60, 120, 130] };
@@ -38,31 +41,35 @@ export function streetUpdate(svg, s) {
   svg.querySelector('.sun-g').style.transform = `translate(${x}px, ${y}px)`;
   svg.querySelector('.dusk').style.opacity = s.t === 2 ? .25 : 0;
   svg.querySelector('.clock-t').textContent = ['8:00', '12:00', '17:00'][s.t];
-  const q = svg.querySelector('.q-part');
-  q.querySelector('.pbody').style.filter = LOOK[s.t];
-  svg.querySelectorAll('.glint').forEach((g, i) => { g.style.opacity = s.t === 2 && (i === 2 || s.others) ? 1 : 0; });
+  svg.querySelectorAll('.part').forEach((p, i) => { p.querySelector('.pbody').style.filter = (i === 2 ? LOOK : LOOK_OTHERS)[s.t]; });
+  svg.querySelectorAll('.glint').forEach(g => { g.style.opacity = s.t === 2 ? 1 : 0; });
   const l = svg.querySelector('.look');
   l.style.opacity = s.said ? 1 : 0;
   l.querySelector('.look-t').textContent = s.said || '';
 }
 
-/** Act 2: three safe spots on the sidewalk; a camera, and the gallery of what each picture shows. */
+/** Act 2: three safe spots on the sidewalk, all far from the pole's foot (x 500); a camera, and the gallery. */
+const SPOTX = [150, 300, 860];
 export function sidesScene(uid) {
   const id = s => `${uid}-${s}`;
   const thumb = (i) => `<g class="th th-${i} tr" opacity="0" transform="translate(${80 + i * 300} 430)"><rect width="250" height="78" rx="10" fill="#07172d" stroke="#4beeff" stroke-opacity=".5"/><circle cx="222" cy="39" r="20" fill="#ffd36b"/><text x="222" y="49" text-anchor="middle" font-size="26" font-weight="900" fill="#2a1a00" font-family="${FONT}">${i + 1}</text><text class="th-t" x="192" y="48" text-anchor="start" font-size="25" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g>`;
   return k.svg('0 0 1000 520', 'העמוד מלמעלה וממבט צד, ושלוש נקודות על המדרכה', `${k.defs(id)}
 ${STREET(1000, 420)}
+<g class="glare tr" opacity="0">${k.sun(id, 640, 96, 60)}</g>
 <g class="view tr">${poleTop(500, 150, 380)}</g>
+<rect class="glare tr" width="1000" height="420" fill="#fff6c9" opacity="0" style="mix-blend-mode:screen"/>
 <g class="branch"><g class="bpos tr">${k.put('shared/tree-01', 860, 420, 360)}</g></g>
-${[0, 1, 2].map(i => `<g transform="translate(${200 + i * 300} 400)"><ellipse rx="40" ry="12" fill="#0b1a33" opacity=".6"/><text y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">${i + 1}</text></g>`).join('')}
+${SPOTX.map((x, i) => `<g transform="translate(${x} 400)"><ellipse rx="40" ry="12" fill="#0b1a33" opacity=".6"/><text y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">${i + 1}</text></g>`).join('')}
 <g class="me tr">${k.put('inspect-pole/maya-pointing', 0, 404, 104)}</g>
 <g class="flash tr" opacity="0"><rect width="1000" height="420" fill="#fff"/></g>
 <rect y="420" width="1000" height="100" fill="#0b1a33"/>
 ${[0, 1, 2].map(thumb).join('')}`, 'sides');
 }
-export const SIDES = ['ענף מסתיר. רואים חזית, אבל לא את החיבור.', 'מהצד. רואים את החיבור, לא את הרכיב.', 'מסנוור. רואים רק צללית.'];
+export const SIDES = ['ענף מסתיר את החיבור.', 'בזווית. הרכיבים צפופים.', 'מסנוור. רואים רק צללית.'];
 export function sidesUpdate(svg, s) {
-  svg.querySelector('.me').style.transform = `translateX(${200 + s.spot * 300}px)`;
+  svg.querySelector('.me').style.transform = `translateX(${SPOTX[s.spot]}px)`;
+  svg.querySelectorAll('.glare').forEach((g, i) => { g.style.opacity = s.spot === 2 ? (i ? .35 : 1) : 0; });
+  svg.querySelector('.view').style.filter = s.spot === 2 ? 'brightness(.3) saturate(.4)' : 'none';
   svg.querySelector('.view').style.transform = `translateX(${(1 - s.spot) * 60}px) scaleX(${s.spot === 1 ? .75 : 1})`;
   svg.querySelector('.view').style.transformOrigin = '500px 300px';
   svg.querySelector('.bpos').style.transform = s.spot === 0 ? 'translate(-300px, -40px)' : s.spot === 1 ? 'translate(60px, 0)' : 'translate(160px, 0)';
@@ -82,7 +89,7 @@ ${STREET(1000, 420)}
 ${poleTop(780, 130, 280)}
 ${k.put('inspect-pole/maya-pointing', 150, 404, 150)}${k.put('inspect-pole/father-phone', 250, 406, 196)}
 <g class="b-vague tr" opacity="0">${k.tag(420, 110, '״משהו מוזר למעלה״', { w: 260 })}${k.tag(620, 200, 'איזה עמוד? איזה צד?', { w: 250, bg: '#c2512e' })}</g>
-<g class="b-full tr" opacity="0">${k.tag(420, 80, 'רחוב הדקל, ליד המתנ״ס', { w: 290 })}${k.tag(420, 130, 'צד המדרכה, 8:00', { w: 220 })}${k.tag(420, 180, 'רכיב ימני, נראה כהה', { w: 240 })}</g>`, 'call');
+<g class="b-full tr" opacity="0">${k.tag(420, 80, 'רחוב הדקל, ליד המתנ״ס', { w: 290 })}${k.tag(420, 130, 'הרכיב הימני, מצד המדרכה', { w: 300 })}${k.tag(420, 180, 'ב־8:00 כהה מהאחרים', { w: 250 })}${k.tag(420, 230, 'ב־17:00 מבריק כמוהם', { w: 250 })}</g>`, 'call');
 }
 export function callUpdate(svg, e) {
   svg.querySelector('.b-vague').style.opacity = e === 'vague' ? 1 : 0;

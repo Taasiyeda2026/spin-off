@@ -79,10 +79,11 @@ export function groupScene(uid) {
   return k.svg('0 0 1000 460', 'המדריכה והקבוצה בחצר', `${k.defs(id)}
 ${k.img(k.asset('cool-comfort', 'schoolyard-background'), 0, 0, 1000, 460, { fit: 'slice', align: 'xMidYMax' })}
 <g class="sun-big tr" opacity="0">${k.sun(id, 520, 60, 70)}</g>
+<g class="shade-r tr" opacity="0"><ellipse cx="830" cy="404" rx="170" ry="30" fill="#26323a" opacity=".38"/></g>
 ${[220, 520, 820].map(x => `<ellipse cx="${x + 10}" cy="402" rx="110" ry="11" fill="#26323a" opacity=".28"/>${benchAt(x, 400, 200)}`).join('')}
 <g class="hot-tag tr" opacity="0">${k.tag(220, 196, 'חם מאוד', { bg: '#c2512e', w: 130 })}</g>
 <g class="route tr" opacity="0" stroke="#4beeff" stroke-width="6" stroke-dasharray="14 10" fill="none" stroke-linecap="round"><path d="M260 330 Q370 270 480 330"/><path d="M560 330 Q670 270 780 330"/></g>
-<g class="route tr" opacity="0">${k.tag(370, 250, '10:00', { w: 96 })}${k.tag(670, 250, '12:00', { w: 96 })}</g>
+<g class="route tr" opacity="0">${k.tag(370, 250, '12:00', { w: 96 })}${k.tag(670, 250, '15:00', { w: 96 })}</g>
 <g class="group tr">${[[150, 'shared/guide-standing', 210], [212, 'shared/boy-02', 150], [252, 'shared/girl-01', 146], [292, 'shared/boy-01', 152]].map(([x, key, hh]) => `<ellipse cx="${x}" cy="436" rx="${key.includes('guide') ? 34 : 20}" ry="6" fill="#26323a" opacity=".32"/>${k.put(key, x, 438, hh)}`).join('')}</g>`, 'group');
 }
 
@@ -91,7 +92,7 @@ export function suitScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 800 400', 'אסטרונאוט בהליכת חלל ליד תחנת החלל', `${k.spaceDefs(id)}
 ${k.img(k.asset('shared', 'space-earth-horizon'), 0, 0, 800, 400, { fit: 'slice', align: 'xMidYMax' })}
-<g class="night tr" opacity="0"><rect width="800" height="400" fill="#000" opacity=".6"/></g>
+<g class="night tr" opacity="0"><rect width="800" height="400" fill="#000" opacity=".75"/></g>
 <g class="sunlight tr"><circle cx="760" cy="40" r="90" fill="#fff6c9" opacity=".25" filter="url(#${id('glow')})"/><circle cx="760" cy="40" r="26" fill="#fffbe6"/></g>
 <rect x="0" y="250" width="800" height="18" fill="url(#${id('metal')})"/><path d="${Array.from({ length: 41 }, (_, i) => `M${i * 20} 250 l10 18 l10 -18`).join('')}" stroke="#6d7880" stroke-width="1.4" fill="none"/>
 <g transform="translate(420 140)"><g class="astro float">
@@ -100,8 +101,8 @@ ${k.img(k.asset('shared', 'space-earth-horizon'), 0, 0, 800, 400, { fit: 'slice'
   <g class="tubes tr" opacity="0" stroke="#4fb4ff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-24 -50 Q-8 -40 -24 -28 Q-8 -16 -24 -4 Q-8 8 -24 16"/><path d="M14 -50 Q-2 -40 14 -28 Q-2 -16 14 -4 Q-2 8 14 16"/></g>
   <g class="tool tr" opacity="0"><rect x="64" y="-10" width="16" height="44" rx="4" fill="#9aa6b0" transform="rotate(30 72 12)"/></g>
 </g></g>
-<g transform="translate(110 70)"><rect x="-70" y="-30" width="140" height="56" rx="12" fill="#0b1a33" stroke="#4beeff" opacity=".9"/><text y="-8" text-anchor="middle" font-size="15" fill="#b9d3e5" font-family="${FONT}">בחוץ</text><text class="out-t" y="16" text-anchor="middle" font-size="22" font-weight="900" fill="#ffd36b" font-family="${FONT}">—</text></g>
-<g transform="translate(110 150)"><rect x="-70" y="-30" width="140" height="56" rx="12" fill="#0b1a33" stroke="#4beeff" opacity=".9"/><text y="-8" text-anchor="middle" font-size="15" fill="#b9d3e5" font-family="${FONT}">בתוך החליפה</text><text class="in-t" y="16" text-anchor="middle" font-size="22" font-weight="900" fill="#5ee3a1" font-family="${FONT}">—</text></g>`, 'suit');
+<g transform="translate(120 70)"><rect x="-95" y="-30" width="190" height="56" rx="12" fill="#0b1a33" stroke="#4beeff" opacity=".9"/><text y="-8" text-anchor="middle" font-size="15" fill="#b9d3e5" font-family="${FONT}">משטחים בחוץ</text><text class="out-t" y="16" text-anchor="middle" font-size="19" font-weight="900" fill="#ffd36b" font-family="${FONT}">—</text></g>
+<g transform="translate(120 150)"><rect x="-95" y="-30" width="190" height="56" rx="12" fill="#0b1a33" stroke="#4beeff" opacity=".9"/><text y="-8" text-anchor="middle" font-size="15" fill="#b9d3e5" font-family="${FONT}">בתוך החליפה</text><text class="in-t" y="16" text-anchor="middle" font-size="22" font-weight="900" fill="#5ee3a1" font-family="${FONT}">—</text></g>`, 'suit');
 }
 
 // ---------- scene updates (state → picture) ----------
@@ -118,14 +119,14 @@ export function yardUpdate(svg, s) {
   }
   svg.querySelector('.sunrays-a').style.opacity = s.look.includes('a') ? 1 : 0;
   svg.querySelector('.wind-c').style.opacity = s.look.includes('c') ? 1 : 0;
-  svg.querySelector('.flag').style.transform = s.look.includes('c') ? 'scaleX(1.25) skewY(-4deg)' : '';
+  svg.querySelector('.flag').style.transform = s.measured ? 'scaleX(1.25) skewY(-4deg)' : '';
 }
 
 const GOOD = ['wall', 'tree', 'east'], CLOCK = ['9:00', '12:00', '15:00'];
 export function shadowUpdate(svg, s) {
   const { wall, tree } = shadows(s.t);
-  svg.querySelector('.sh-wall').setAttribute('d', wall);
-  svg.querySelector('.sh-tree').setAttribute('d', tree);
+  const op = s.shown === false ? 0 : s.t === 2 ? .66 : .52;
+  for (const [c, d] of [['.sh-wall', wall], ['.sh-tree', tree]]) { const e = svg.querySelector(c); e.setAttribute('d', d); e.style.opacity = op; }
   const p = SUN[s.t];
   svg.querySelector('.sun-g').style.transform = `translate(${p.x}px, ${p.y}px)`;
   svg.querySelector('.clock-t').textContent = CLOCK[s.t];
@@ -134,7 +135,7 @@ export function shadowUpdate(svg, s) {
   for (const key of GOOD) {
     const i = GOOD.indexOf(key), m = svg.querySelector(`.bn-${key} .bn-mark`);
     m.style.opacity = s.picked[i] ? 1 : 0;
-    m.querySelector('.bn-text').textContent = `נעים ב־${CLOCK[i]}`;
+    m.querySelector('.bn-text').textContent = `בצל ב־${CLOCK[i]}`;
   }
 }
 export const shadeAt = t => GOOD[t];
@@ -143,13 +144,14 @@ export function groupUpdate(svg, effect) {
   svg.querySelector('.sun-big').style.opacity = effect === 'stay' ? 1 : 0;
   svg.querySelector('.hot-tag').style.opacity = effect === 'stay' ? 1 : 0;
   svg.querySelectorAll('.route').forEach(r => { r.style.opacity = effect === 'move' ? 1 : 0; });
+  svg.querySelector('.shade-r').style.opacity = effect === 'move' ? 1 : 0;
   svg.querySelector('.group').style.transform = effect === 'move' ? 'translateX(600px)' : '';
 }
 
 export function suitUpdate(svg, s) {
   svg.querySelector('.night').style.opacity = s.sun ? 0 : 1;
   svg.querySelector('.sunlight').style.opacity = s.sun ? 1 : 0;
-  svg.querySelector('.out-t').textContent = s.sun ? 'מעל 100°' : 'מתחת ל־100°−';
+  svg.querySelector('.out-t').textContent = s.sun ? 'מעל 100°' : 'פחות ממינוס 100°';
   svg.querySelector('.in-t').textContent = s.work ? 'מתחמם!' : 'נוח';
   svg.querySelector('.in-t').style.fill = s.work ? '#ff8a7a' : '#5ee3a1';
   svg.querySelector('.body-heat').style.opacity = s.work ? 1 : 0;

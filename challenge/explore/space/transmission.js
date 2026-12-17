@@ -121,7 +121,8 @@ export function mount(el, cfg, api) {
 
   return {
     hint(level) {
-      if (phase === 'console' && con) return con.hint(level);
+      // the first hint in a console is a question to look and think (cfg.console.think), the second says what to do
+      if (phase === 'console' && con) return level === 1 && cfg.console.think ? { text: cfg.console.think } : con.hint(level);
       if (phase === 'bridge') {
         const p = picked || cfg.pairs.find(x => !linked.has(x.id));
         if (!p) return { text: 'כל הזוגות מחוברים.' };

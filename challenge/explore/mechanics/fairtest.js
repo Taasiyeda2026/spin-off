@@ -1,12 +1,15 @@
 // "מה באמת שונה?" (a drink on a hike, act 2). Two bottles walk the same trail for an hour and end up
 // different. But three things differ between them at once: where they were carried, their colour and
 // how much water was left. The player changes bottle A, one thing at a time, until only one difference
-// is left, and walks again. A fair comparison shows what one condition does.
+// is left, and walks again. A fair comparison shows what one condition does. Every condition is tested
+// once (cfg.factors), then a small table compares them; an optional guess (cfg.predict) comes first.
 import { h, svgFrom, wait, pulse, reducedMotion } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
+import { askPredict, verdict } from '../engine/predict.js';
 
 export function mount(el, cfg, api) {
-  let phase = 'first', alive = true, busy = false, fair = 0;
+  let phase = 'first', alive = true, busy = false, done = false, guess = null;
+  const tested = new Map();
   const A = { ...cfg.start.a }, B = { ...cfg.start.b };
   const trail = svgFrom(cfg.trail('trail'));
   const diffEl = h('p', { class: 'ft-diff' });
@@ -31,8 +34,13 @@ export function mount(el, cfg, api) {
   const out = h('div', { class: 'trade-out', 'aria-live': 'polite' });
   el.append(h('section', { class: 'fairtest' }, h('h2', { class: 'step-title' }, cfg.title),
     h('div', { class: 'ft-trail' }, trail), h('div', { class: 'ft-cards' }, cA.el, cB.el), diffEl, h('div', { class: 'row' }, walk), out));
-  api.prompt(cfg.prompt1);
-  api.coach(walk, 'tap');
+  if (cfg.predict) {
+    walk.disabled = true;
+    guess = askPredict(out, cfg.predict, api, () => { walk.disabled = false; api.prompt(cfg.prompt1); api.coach(walk, 'tap'); });
+  } else {
+    api.prompt(cfg.prompt1);
+    api.coach(walk, 'tap');
+  }
   paintAll();
   setChipsEnabled(false);
 
@@ -90,25 +98,35 @@ export function mount(el, cfg, api) {
       api.coach(cA.chips[0].c, 'tap');
       return;
     }
-    fair++;
     const f = d[0];
+    tested.set(f.id, ta - tb);
     api.toast('good', cfg.results[f.id], 4200);
-    if (fair === 1) {
-      out.replaceChildren(h('div', { class: 'insight' }, icon('scale'), h('p', {}, cfg.conclusion)));
-      pulse(out, 'pop');
-      api.prompt(cfg.conclusion);
-      api.remember(cfg.rememberKey, true);
-      if (cfg.discovery) api.discover(cfg.discovery);
-      api.ready();
-    }
+    const left = cfg.factors.filter(x => !tested.has(x.id));
+    if (left.length) { api.prompt(cfg.promptMore(left.map(x => x.label))); return; }
+    if (done) return;
+    done = true;
+    // every condition was tested fairly: a small table, biggest difference first
+    const rows = cfg.factors.map(x => [x, tested.get(x.id)]).sort((a, b) => b[1] - a[1])
+      .map(([x, dt]) => h('p', { class: 'ft-row' }, icon(x.icon), h('b', {}, `${x.label}: `), `עוד ${Number.isInteger(dt) ? dt : dt.toFixed(1)}°`));
+    const check = guess ? verdict(cfg.predict, guess.chosen()) : '';
+    out.replaceChildren(...(guess ? [guess.el] : []), h('div', { class: 'insight' }, icon('scale'),
+      h('div', {}, h('p', {}, cfg.tableTitle), ...rows, check ? h('p', { class: 'pred-check' }, check) : null, h('p', {}, cfg.conclusion))));
+    pulse(out, 'pop');
+    api.prompt(cfg.conclusion);
+    api.remember(cfg.rememberKey, true);
+    if (cfg.discovery) api.discover(cfg.discovery);
+    api.ready();
   }
 
   return {
+    // cfg.hints: [action, think] for each moment; the first hint asks, the second shows what to do
     hint(level) {
-      if (phase === 'first') return { text: cfg.hints[0], el: walk };
+      if (guess && !guess.chosen()) return { text: cfg.predict.hint || 'אין תשובה לא נכונה. בחרו מה שנראה לכם, ובדקו.' };
       const d = diffs();
-      if (d.length > 1) return { text: cfg.hints[1], el: level === 2 ? cA.chips.find(x => A[x.f.id] !== B[x.f.id]).c : null };
-      return { text: cfg.hints[2], el: walk };
+      const [text, think, el] = phase === 'first' ? [...cfg.hints[0], walk]
+        : d.length !== 1 ? [...cfg.hints[1], d.length ? cA.chips.find(x => A[x.f.id] !== B[x.f.id]).c : cA.chips[0].c]
+          : tested.has(d[0].id) && !done ? [...cfg.hints[3], null] : [...cfg.hints[2], walk];
+      return level === 1 && think ? { text: think } : { text, el: level === 2 ? el : null };
     },
     destroy() { alive = false; }
   };

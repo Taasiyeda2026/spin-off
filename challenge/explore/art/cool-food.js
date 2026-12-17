@@ -21,23 +21,25 @@ export function tripScene(uid) {
 ${k.img(k.asset('cool-food', 'road-background'), 0, 0, 1000, 400, { fit: 'slice', align: 'xMidYMax' })}
 <g class="sun-g tr-slow" opacity=".75">${k.sun(id, 860, 60, 46)}</g>
 <g class="cars tr">${cars}</g>
-<g class="bus-g tr-slow" transform="translate(240 110)">${bus(id)}</g>
-<g class="trunk-tag tr" opacity="0" transform="translate(485 255)"><rect x="-70" y="-22" width="140" height="44" rx="22" fill="#c2512e"/><text class="trunk-t" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g>
-<g class="cabin-tag tr" opacity="0" transform="translate(485 100)"><rect x="-70" y="-22" width="140" height="44" rx="22" fill="#1f6fb4"/><text class="cabin-t" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g>
+<g class="bus-g tr-slow" transform="translate(240 110)">${bus(id)}
+<g class="trunk-tag tr" opacity="0" transform="translate(245 145)"><rect x="-70" y="-22" width="140" height="44" rx="22" fill="#c2512e"/><text class="trunk-t" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g>
+<g class="cabin-tag tr" opacity="0" transform="translate(245 -10)"><rect x="-70" y="-22" width="140" height="44" rx="22" fill="#1f6fb4"/><text class="cabin-t" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g></g>
 <rect y="396" width="1000" height="204" fill="#0b1a33"/>
 <g class="log" transform="translate(60 402)">
   <rect width="880" height="190" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4" stroke-width="2"/>
-  <text x="850" y="30" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">חום בתא המטען לאורך הדרך</text>
+  <text x="850" y="30" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">חום בתוך הארגז לאורך הדרך</text>
   <path d="M60 165 H840" stroke="#2a4a6a" stroke-width="2"/><path d="M60 165 V50" stroke="#2a4a6a" stroke-width="2"/>
-  <path d="M60 130 H840" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>
-  ${['8:00', 'פקק', 'עומדים', 'הגענו'].map((t, i) => `<text x="${120 + i * 230}" y="184" text-anchor="middle" font-size="18" fill="#b9d3e5" font-family="${FONT}">${t}</text>`).join('')}
+  <path d="M60 120 H840" stroke="#5ee3a1" stroke-width="2" stroke-dasharray="8 8" opacity=".7"/>
+  <text x="470" y="146" text-anchor="middle" font-size="17" font-weight="700" fill="#5ee3a1" font-family="${FONT}">קר מספיק: עד 5°</text>
+  ${['8:00', '9:00 פקק', '10:00 פקק', '11:00 בצל'].map((t, i) => `<text x="${120 + i * 230}" y="184" text-anchor="middle" font-size="18" fill="#b9d3e5" font-family="${FONT}">${t}</text>`).join('')}
   <polyline class="log-line" points="" fill="none" stroke="#ffb48a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
   <g class="log-dots"></g>
-  <g class="log-hide tr"><rect x="62" y="44" width="790" height="119" fill="#07172d"/><text x="455" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#6a8aa8" font-family="${FONT}">אין רישום. רואים רק את הסוף.</text></g>
+  <g class="log-hide tr"><rect x="62" y="44" width="790" height="119" fill="#07172d"/><text x="455" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#6a8aa8" font-family="${FONT}">לא בדקו בדרך.</text></g>
 </g>`, 'trip');
 }
-const LOG_X = i => 120 + i * 230, LOG_Y = t => 160 - (t - 20) * 7;   // plot from y 160 (20°) up; the title stays clear
-export const TRUNK = [26, 31, 33, 23];
+const LOG_X = i => 120 + i * 230, LOG_Y = t => 160 - t * 8;   // plot from y 160 (0°) up; 5° (cold enough) at y 120
+// inside the cooler, with ice packs: cold at the start, warmer in the sunny jam, back to cold in the shade at arrival
+export const BOX = [4, 9, 12, 5];
 export function tripUpdate(svg, s) {
   const pos = [240, 140, 140, 40][s.seg];
   svg.querySelector('.bus-g').setAttribute('transform', `translate(${pos} 110)`);
@@ -45,11 +47,13 @@ export function tripUpdate(svg, s) {
   svg.querySelector('.sun-g').style.transform = s.seg === 3 ? 'translate(-120px, 30px)' : '';
   const cab = svg.querySelector('.cabin-tag'), tr = svg.querySelector('.trunk-tag');
   cab.style.opacity = s.seen.includes('cabin') ? 1 : 0; cab.querySelector('.cabin-t').textContent = 'נוסעים 22°';
-  tr.style.opacity = s.seen.includes('hold') ? 1 : 0; tr.querySelector('.trunk-t').textContent = `מטען ${TRUNK[s.seg]}°`;
-  const pts = s.log ? TRUNK.slice(0, s.seg + 1) : [];
+  // without checks on the way, the box's temperature stays unknown until the end
+  const known = s.log || s.seg === 0 || s.seg === 3;
+  tr.style.opacity = s.seen.includes('hold') ? 1 : 0; tr.querySelector('.trunk-t').textContent = `ארגז ${known ? BOX[s.seg] : '?'}°`;
+  const pts = s.log ? BOX.slice(0, s.seg + 1) : [];
   svg.querySelector('.log-line').setAttribute('points', pts.map((t, i) => `${LOG_X(i)},${LOG_Y(t)}`).join(' '));
-  const dots = s.log ? pts : s.opened ? [null, null, null, TRUNK[3]] : [];
-  svg.querySelector('.log-dots').innerHTML = dots.map((t, i) => t == null ? '' : `<circle cx="${LOG_X(i)}" cy="${LOG_Y(t)}" r="10" fill="${t > 27 ? '#ff8a7a' : '#5ee3a1'}"/><text x="${LOG_X(i)}" y="${LOG_Y(t) - 18}" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${t}°</text>`).join('');
+  const dots = s.log ? pts : s.opened ? [null, null, null, BOX[3]] : [];
+  svg.querySelector('.log-dots').innerHTML = dots.map((t, i) => t == null ? '' : `<circle cx="${LOG_X(i)}" cy="${LOG_Y(t)}" r="10" fill="${t > 5 ? '#ff8a7a' : '#5ee3a1'}"/><text x="${LOG_X(i)}" y="${LOG_Y(t) - 18}" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${t}°</text>`).join('');
   svg.querySelector('.log-hide').style.opacity = s.log ? 0 : 1;
   svg.querySelector('.log-hide rect').setAttribute('width', s.opened && !s.log ? '560' : '790');
 }
@@ -83,7 +87,6 @@ export function boxScene(uid) {
 ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 480, { align: 'xMidYMax' })}
 <g class="sunny tr" opacity="0"><linearGradient id="${id('sunw')}"><stop offset="0" stop-color="#ffd25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></linearGradient><rect width="600" height="480" fill="url(#${id('sunw')})"/>${k.sun(id, 80, 70, 60)}</g>
 <g class="busdoor">${k.box('cool-food/bus-door', -430, 12, 540)}</g>
-<g class="ball tr" opacity="0" transform="translate(372 436)"><ellipse cy="20" rx="22" ry="5" fill="#000" opacity=".3"/><defs><radialGradient id="${id('ball')}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".6" stop-color="#e2503c"/><stop offset="1" stop-color="#9a2a1e"/></radialGradient></defs><circle r="21" fill="url(#${id('ball')})"/><path d="M-20 -4 Q0 6 20 -4 M-6 -20 Q4 0 -6 20" stroke="#fff3e0" stroke-width="3" fill="none" opacity=".85"/></g>
 ${box('a', 280)}${box('b', 720)}`, 'boxes');
 }
 // open: the closed lid fades out and the painted open lid, hinged behind the back rim, fades in
@@ -96,12 +99,11 @@ export function boxUpdate(svg, s) {
   a.querySelector('.gust').style.opacity = s.lidOpen ? 1 : 0;
   b.querySelector('.inside').style.opacity = s.reveal ? 1 : 0;
   svg.querySelector('.sunny').style.opacity = s.door ? 1 : 0;
-  svg.querySelector('.ball').style.opacity = s.opens > 0 ? 1 : 0;
   a.setAttribute('transform', `translate(${s.door ? 210 : 280} 400)`);
-  for (const [g, t] of [[a, s.ta], [b, 21]]) {
+  for (const [g, t] of [[a, s.ta], [b, 5]]) {
     const th = g.querySelector('.therm-g');
     th.style.opacity = s.reveal ? 1 : 0;
-    k.thermoSet(th, (t - 10) / 25);
+    k.thermoSet(th, t / 15);
     th.querySelector('.th-text').textContent = s.reveal ? `${Math.round(t)}°` : '—';
   }
 }
@@ -137,19 +139,20 @@ export function waitUpdate(svg, e) {
 
 /** Space console: the journey of a cold science sample, from launch to landing. */
 export const LEGS = [{ k: 'launch', x: 140 }, { k: 'station', x: 380 }, { k: 'gap', x: 560 }, { k: 'capsule', x: 700 }, { k: 'land', x: 880 }];
+export const LEG_Y = [150, 92, 128, 148, 165];
 export function stowScene(uid) {
   const id = s => `${uid}-${s}`;
   const icons = {
     launch: k.put('shared/launch-rocket', 0, 50, 104),
     station: k.img(k.asset('shared', 'space-station'), -56, -34, 112, 68),
-    gap: `<circle r="30" fill="#2a1a00" stroke="#ffb400" stroke-width="4" stroke-dasharray="6 6"/><text y="12" text-anchor="middle" font-size="34" font-weight="900" fill="#ffb400" font-family="${FONT}">?</text>`,
+    gap: `<g fill="none" stroke="#6cc8ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 -12 H26 M14 -24 L28 -12 L14 0"/><path d="M30 14 H-26 M-14 2 L-28 14 L-14 26"/></g>`,
     capsule: k.img(k.asset('shared', 'return-capsule'), -42, -36, 84, 72),
     land: k.img(k.asset('shared', 'recovery-vehicle'), -52, -24, 104, 48)
   };
   return k.svg('0 0 1000 420', 'המסע של דגימה קפואה: שיגור, תחנה, חזרה ונחיתה', `${k.spaceDefs(id)}
 ${k.backdrop(k.asset('shared', 'space-earth-horizon'), 1000, 420, { align: 'xMidYMin' })}
 <path d="M140 150 Q380 60 560 130 T880 160" stroke="#4beeff" stroke-width="4" stroke-dasharray="10 10" fill="none" opacity=".6"/>
-${LEGS.map((l, i) => `<g class="leg leg-${l.k}" transform="translate(${l.x} ${[150, 92, 128, 148, 165][i]})"><circle r="58" fill="#07172d" opacity=".75" stroke="#4beeff" stroke-opacity=".4"/>${icons[l.k]}</g>`).join('')}
+${LEGS.map((l, i) => `<g class="leg leg-${l.k}" transform="translate(${l.x} ${LEG_Y[i]})"><circle r="58" fill="#07172d" opacity=".75" stroke="#4beeff" stroke-opacity=".4"/>${icons[l.k]}</g>`).join('')}
 <g transform="translate(60 240)"><rect width="880" height="150" rx="14" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
   <text x="850" y="30" text-anchor="start" font-size="18" font-weight="800" fill="#b9d3e5" font-family="${FONT}">רישום הקור של הדגימה</text>
   <path d="M40 120 H850" stroke="#2a4a6a" stroke-width="2"/>
@@ -157,8 +160,9 @@ ${LEGS.map((l, i) => `<g class="leg leg-${l.k}" transform="translate(${l.x} ${[1
 }
 export function stowUpdate(svg, s) {
   const xs = { launch: 140, station: 380, gap: 560, capsule: 700, land: 880 };
-  svg.querySelector('.stow-log').innerHTML = s.seen.map(key => key === 'gap'
-    ? `<g transform="translate(${xs[key] - 60} 80)"><rect x="-50" y="-26" width="100" height="44" rx="10" fill="#2a1a00" stroke="#ffb400" stroke-width="3" stroke-dasharray="6 5"/><text y="6" text-anchor="middle" font-size="22" font-weight="900" fill="#ffb400" font-family="${FONT}">אין מידע</text></g>`
-    : `<g transform="translate(${xs[key] - 60} 80)"><circle r="12" fill="#6cc8ff"/><path d="M-60 0 H60" stroke="#6cc8ff" stroke-width="6" opacity=".7"/></g>`).join('');
-  for (const l of LEGS) svg.querySelector(`.leg-${l.k}`).style.opacity = s.seen.includes(l.k) || l.k === 'gap' ? 1 : .55;
+  // every leg starts blank in the log; each one the player checks adds its record ("קר")
+  svg.querySelector('.stow-log').innerHTML = LEGS.map(({ k: key }) => s.seen.includes(key)
+    ? `<g transform="translate(${xs[key] - 60} 80)"><circle r="12" fill="#6cc8ff"/><path d="M-60 0 H60" stroke="#6cc8ff" stroke-width="6" opacity=".7"/><text y="-22" text-anchor="middle" font-size="18" font-weight="800" fill="#b9d3e5" font-family="${FONT}">קר</text></g>`
+    : `<g transform="translate(${xs[key] - 60} 80)"><text y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#6a8aa8" font-family="${FONT}">—</text></g>`).join('');
+  for (const l of LEGS) svg.querySelector(`.leg-${l.k}`).style.opacity = s.seen.includes(l.k) ? 1 : .55;
 }

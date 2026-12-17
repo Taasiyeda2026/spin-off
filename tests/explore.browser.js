@@ -51,7 +51,7 @@ async function runMission(b, id) {
           const r = c.getBoundingClientRect();
           if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
           const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top);
-          if (w > 6 && h > 6) hits.push(`${(f.innerText || '').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).trim().slice(0, 24)}`);
+          if (w > 6 && h > 6) hits.push(`${(f.innerText || '').replace(/\s+/g, ' ').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).replace(/\s+/g, ' ').trim().slice(0, 24)}`);
         }
       }
       streak = hits.length ? streak + 1 : 0;

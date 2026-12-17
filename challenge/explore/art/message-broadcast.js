@@ -88,14 +88,15 @@ export function tvUpdate(svg, e) {
   svg.querySelector('.lt').textContent = e === 'sharp' ? 'חד, אבל נתקע' : e === 'blur' ? 'מטושטש, אבל ממשיך' : '';
 }
 
-/** Space console: the Earth is round. A signal from the hall cannot reach a far city in a straight line. */
+/** Space console: a satellite TV channel (not the school's internet stream). The Earth is round, so a studio's
+ *  signal cannot reach a far city in a straight line; a high satellite relays it. */
 export function relayScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 440', 'כדור הארץ, לוויין תקשורת גבוה מעליו, ושתי ערים רחוקות', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 440, 31)}
 ${k.earthLimb(id, 500, 760, 460)}
 <g transform="translate(500 80)">${k.box('shared/satellite', -75, -75 / k.R['shared/satellite'], 150)}${k.tag(0, -50, 'לוויין תקשורת', { w: 170, size: 20 })}</g>
-<g transform="translate(250 360)"><circle r="12" fill="#ffd36b"/>${k.tag(0, 40, 'אולם', { w: 90, size: 20 })}</g>
+<g transform="translate(250 360)"><circle r="12" fill="#ffd36b"/>${k.tag(0, 40, 'אולפן', { w: 100, size: 20 })}</g>
 <g transform="translate(760 370)"><circle r="12" fill="#ffd36b"/>${k.tag(0, 40, 'בית', { w: 90, size: 20 })}</g>
 <path class="ground tr" d="M262 350 L520 300" stroke="#ff8a7a" stroke-width="6" stroke-dasharray="12 10" opacity="0"/>
 <g class="block tr" opacity="0">${k.tag(560, 270, 'כדור הארץ מסתיר', { w: 210, bg: '#c2512e', size: 20 })}</g>

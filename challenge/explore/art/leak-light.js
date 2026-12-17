@@ -2,11 +2,11 @@
 import * as k from './kit.js';
 
 const FONT = k.FONT;
-// the school day on the timeline: x from 80 (8:00) to 920 (14:00), 140 units per hour
-const X = h => 80 + (h - 8) * 140;
+// the school day on the timeline, read right to left like the page: x from 920 (8:00) to 80 (14:00), 140 units per hour
+const X = h => 920 - (h - 8) * 140;
 export const LESSONS = [[8, 9, 'חשבון'], [9, 9.5, 'הפסקה'], [9.5, 10.5, 'מדעים'], [10.5, 11.5, 'אומנות'], [11.5, 12, 'הפסקה'], [12, 14, 'עברית']];
 export const EVENTS = [8.6, 9.8, 10.8, 11.2, 12.7];          // when the corner light flickered (seen only in art)
-export const VISITS = [9.2, 11.7, 13.3];                    // when the inspector can come
+export const VISITS = [9.2, 11.0, 11.7, 13.3];              // when the inspector can come (11:00 is in the art lesson)
 
 const A = n => k.asset('leak-light', n);
 // A painted ceiling fixture (its panel faces down to the room) with a live glow and beam, so on, off and the
@@ -44,7 +44,7 @@ ${room(id, 500)}
 <g class="insp tr" opacity="0"><ellipse cx="522" cy="430" rx="34" ry="7" fill="#3a2a1a" opacity=".3"/>${k.put('shared/maintenance-worker', 522, 434, 198)}</g>
 <g class="eyes tr" opacity="0">${[[380, 492, 'shared/girl-02'], [764, 486, 'shared/boy-03'], [814, 494, 'shared/girl-03']].map(([x, g, key]) => `<ellipse cx="${x}" cy="${g - 4}" rx="20" ry="5" fill="#3a2a1a" opacity=".3"/>${k.put(key, x, g, 150)}`).join('')}</g>
 <rect x="0" y="${T}" width="1000" height="100" fill="#0b1a33"/><path d="M0 ${T} H1000" stroke="#4beeff" stroke-opacity=".35" stroke-width="2"/>
-${LESSONS.map(([a, b, n]) => `<rect x="${X(a) + 2}" y="${T + 12}" width="${(b - a) * 140 - 4}" height="32" rx="8" fill="${n === 'אומנות' ? '#5a3b8a' : n === 'הפסקה' ? '#2a3a52' : '#1d3a5a'}"/><text x="${(X(a) + X(b)) / 2}" y="${T + 35}" text-anchor="middle" font-size="18" font-weight="800" fill="#dfeefc" font-family="${FONT}">${n}</text>`).join('')}
+${LESSONS.map(([a, b, n]) => `<rect x="${X(b) + 2}" y="${T + 12}" width="${(b - a) * 140 - 4}" height="32" rx="8" fill="${n === 'אומנות' ? '#5a3b8a' : n === 'הפסקה' ? '#2a3a52' : '#1d3a5a'}"/><text x="${(X(a) + X(b)) / 2}" y="${T + 35}" text-anchor="middle" font-size="18" font-weight="800" fill="#dfeefc" font-family="${FONT}">${n}</text>`).join('')}
 ${[8, 10, 12, 14].map(h => `<text x="${X(h)}" y="${T + 92}" text-anchor="middle" font-size="16" fill="#9fb6cc" font-family="${FONT}">${h}:00</text>`).join('')}
 <g class="evs">${EVENTS.map((h, i) => `<g class="ev ev-${i} tr" opacity="0" transform="translate(${X(h)} ${T + 62})"><path d="M0 -10 L-7 4 H-1 L-4 14 L8 -2 H2 L6 -10Z" fill="#ffd36b"/></g>`).join('')}</g>
 <g class="seen">${EVENTS.map((h, i) => `<circle class="rep rep-${i} tr" opacity="0" cx="${X(h)}" cy="${T + 62}" r="15" fill="none" stroke="#5ee3a1" stroke-width="4"/>`).join('')}</g>
@@ -67,28 +67,29 @@ export function dayUpdate(svg, s) {
   });
 }
 
-/** Act 2: one minute of brightness, measured from afar. Dips of different lengths. */
-export const DIPS = [[6, .2], [14, 1.6], [22, .4], [31, 3], [42, .3], [50, .8]];   // [second, how long dark]
+/** Act 2: the same school day as act 1, the light in the corner measured from afar: the same 5 dips, each dark
+ *  for a different number of seconds (the dips are drawn wider than real, so a short one can be seen). */
+export const DIPS = EVENTS.map((h, i) => [h, [1, 3, 1, 2, 6][i]]);   // [hour, seconds dark]
 export function minuteScene(uid) {
   const id = s => `${uid}-${s}`;
-  const sx = t => 60 + t * 14.5;
+  const sx = h => 930 - (h - 8) * 145, ww = w => 10 + w * 4;
   let d = 'M60 90';
-  for (const [t, w] of DIPS) d += ` H${sx(t)} V250 H${sx(t + Math.max(w, .25))} V90`;
+  for (const [h, w] of [...DIPS].sort((a, b) => b[0] - a[0])) d += ` H${sx(h) - ww(w) / 2} V250 H${sx(h) + ww(w) / 2} V90`;
   d += ' H930';
-  return k.svg('0 0 1000 440', 'גרף האור בדקה אחת: ירידות קצרות וארוכות', `${k.defs(id)}
+  return k.svg('0 0 1000 440', 'גרף האור בפינה במשך יום לימודים: ירידות קצרות וארוכות', `${k.defs(id)}
 <rect width="1000" height="440" rx="18" fill="#07172d"/>
-<text x="940" y="50" text-anchor="start" font-size="22" font-weight="800" fill="#9fb6cc" font-family="${FONT}">כמה אור יש בפינה, דקה אחת</text>
+<text x="940" y="50" text-anchor="start" font-size="22" font-weight="800" fill="#9fb6cc" font-family="${FONT}">כמה אור יש בפינה, יום לימודים שלם</text>
 <path d="M60 250 H930" stroke="#1d3a5a" stroke-width="2"/>
-<g class="thr tr"><rect x="60" y="260" width="870" height="0" fill="#ffd36b" opacity=".0"/></g>
+${[[8, '8:00'], [14, '14:00']].map(([h, l]) => `<text x="${sx(h)}" y="274" text-anchor="middle" font-size="17" fill="#9fb6cc" font-family="${FONT}">${l}</text>`).join('')}
 <path d="${d}" fill="none" stroke="#ffe27a" stroke-width="6" stroke-linejoin="round"/>
-${DIPS.map(([t, w], i) => `<g class="dip dip-${i}" transform="translate(${sx(t + Math.max(w, .25) / 2)} 290)"><circle r="20" fill="#1d3a5a"/><text class="dn" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}"></text><text y="48" text-anchor="middle" font-size="22" fill="#9fb6cc" font-family="${FONT}">${w < 1 ? `${w * 10}/10` : w} שנ׳</text></g>`).join('')}
+${DIPS.map(([h, w], i) => `<g class="dip dip-${i}" transform="translate(${sx(h)} 300)"><circle r="20" fill="#1d3a5a"/><text class="dn" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}"></text><text y="46" text-anchor="middle" font-size="19" fill="#9fb6cc" font-family="${FONT}">${w === 1 ? 'שנייה' : `${w} שנ׳`}</text></g>`).join('')}
 <g transform="translate(420 395)">${k.put('shared/girl-02', 30, 34, 58)}<text class="o1" x="0" y="8" font-size="28" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start"></text></g>
 <g transform="translate(860 395)">${k.put('shared/girl-03', 30, 34, 58)}<text class="o2" x="0" y="8" font-size="28" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start"></text></g>`, 'minute');
 }
 export function minuteUpdate(svg, s) {
   let n = 0;
   DIPS.forEach(([, w], i) => {
-    const on = w * 10 >= s.min - .01;
+    const on = w >= s.min;
     const g = svg.querySelector(`.dip-${i}`);
     g.querySelector('circle').style.fill = on ? '#e2503c' : '#1d3a5a';
     g.querySelector('.dn').textContent = on ? ++n : '';
@@ -103,13 +104,13 @@ export function cornerScene(uid) {
   const kid = (x, key, hh = 168, g = 400) => `<ellipse cx="${x}" cy="${g - 2}" rx="22" ry="6" fill="#3a2a1a" opacity=".3"/>${k.put(key, x, g, hh)}`;
   return k.svg('0 0 1000 420', 'פינת היצירה בכיתה', `${k.defs(id)}${lightDefs(id)}
 ${k.img(A('classroom-background'), 0, 0, 1000, 420, { fit: 'slice', align: 'xMidYMin' })}
-${artTable(500, 380, 300)}
+${artTable(500, 380, 175)}
 ${fixture(id, 500, 'lamp-c', [500, 330, 340], { w: 240, top: -50 }).replace('class="glow"', 'class="glow blink"')}
-<g class="tape tr" opacity="0"><path d="M300 236 H700" stroke="#f2c94c" stroke-width="16" stroke-dasharray="30 20"/>${k.tag(500, 196, 'סגור עד הבדיקה', { w: 210, bg: '#c2512e' })}</g>
+<g class="tape tr" opacity="0"><path d="M380 300 H620" stroke="#f2c94c" stroke-width="16" stroke-dasharray="30 20"/>${k.tag(500, 200, 'סגור עד הבדיקה', { w: 210, bg: '#c2512e' })}</g>
 <g class="kids-in tr">${kid(380, 'shared/girl-02')}${kid(622, 'shared/girl-03')}</g>
 <g class="kids-out tr" opacity="0">${kid(236, 'shared/girl-02', 160, 410)}${kid(292, 'shared/girl-03', 156, 410)}${kid(682, 'shared/boy-03', 162, 410)}${kid(724, 'shared/boy-01', 164, 410)}</g>
 ${k.put('leak-light/classroom-teacher', 760, 404, 220)}
-<g class="warn tr" opacity="0">${k.tag(500, 290, 'עובדים מתחת לאור מהבהב', { w: 290, bg: '#c2512e' })}</g>`, 'corner');
+<g class="warn tr" opacity="0">${k.tag(500, 192, 'עובדים מתחת לאור מהבהב', { w: 290, bg: '#c2512e' })}</g>`, 'corner');
 }
 export function cornerUpdate(svg, e) {
   svg.querySelector('.tape').style.opacity = e === 'close' ? 1 : 0;

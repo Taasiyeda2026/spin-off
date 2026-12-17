@@ -6,7 +6,7 @@ import { stationScene } from '../../space/art.js';
 
 const S1 = {
   calm: 'הפתעה! גם בלי עומס, בבית רואים כל רגע קצת אחרי האולם.',
-  busy: 'נועה עלתה לבמה, ובבית התמונה קפאה! ובעמדת השידור? הכול נראה תקין.',
+  busy: 'נועה התחילה את הקטע שלה, ובבית התמונה קפאה! ובעמדת השידור? הכול נראה תקין.',
   lag: 'בבית: קצת אחרי',
   frozen: 'בבית: התמונה קפאה',
   next: 'עכשיו הוסיפו עומס ברשת והתחילו שוב.',
@@ -15,16 +15,16 @@ const S1 = {
 const S2 = {
   prompt: 'בדקו כל נקודה בדרך מהאולם לבתים.',
   cam: 'המצלמה מצלמת. תקין.',
-  wifi: 'רשת בית הספר עמוסה, אבל השידור יוצא.',
+  wifi: 'רשת בית הספר עמוסה. השידור יוצא, אבל לאט יותר.',
   net: 'השידור עובר באינטרנט. תקין.',
-  gran: 'אצל סבא וסבתא: התמונה נתקעת.',
-  aunt: 'אצל הדודה: הכול זורם.',
-  both: 'הפתעה! אותו שידור, ובכל בית זה נראה אחרת. מהאולם אי אפשר לדעת.',
+  gran: 'אצל סבא וסבתא החיבור חלש, והתמונה נתקעת.',
+  aunt: 'אצל הדודה החיבור חזק, והכול זורם.',
+  both: 'הפתעה! בכל בית זה נראה אחרת.',
   more: 'בדקו נקודה נוספת.',
   miss: { again: 'את הנקודה הזאת כבר בדקתם.' }
 };
 const S3 = {
-  prompt: 'איך האות מגיע מהאולם לבית בעיר רחוקה?',
+  prompt: 'ערוץ טלוויזיה משדר מאולפן. איך האות מגיע לבית בעיר רחוקה?',
   ground: 'כדור הארץ עגול. בקו ישר, האות לא מגיע רחוק.',
   sat: 'הפתעה! האות עלה ללוויין גבוה וירד לבית. הדרך ארוכה, אז הוא מגיע באיחור קטן.',
   miss: { first: 'קודם נסו בקו ישר.' }
@@ -51,7 +51,7 @@ export default {
     { steps: [{ mechanic: 'sim', config: {
       play: 'broadcast-split',
       title: 'באולם ובסלון',
-      goal: 'מה רואים בבית ברגע שנועה עולה?',
+      goal: 'מה רואים בבית כשנועה מתחילה?',
       scene: splitScene, update: splitUpdate,
       init: { load: 0, hallT: 0, homeT: 0, frozen: false, lagText: '', runs: [] },
       controls: [
@@ -84,6 +84,7 @@ export default {
       },
       hints: { go: 'לחצו ״מתחילה המערכה״.', load: 'בחרו עומס אחר.' },
       hint(s) { return s.runs.includes(s.load) ? [this.hints.load, 'c:load'] : [this.hints.go, 'c:go']; },
+      concludeAfter: 4200,   // the key result stays readable before the conclusion and discovery replace it
       conclusion: 'בבית רואים באיחור, ולפעמים התמונה נתקעת. והעמדה באולם לא יודעת.',
       rememberKey: 'home',
       discovery: { id: 'home', icon: 'person', text: 'מה שיוצא מהאולם אינו בהכרח מה שמגיע לבית.' },
@@ -97,7 +98,7 @@ export default {
       scene: pathScene, update: pathUpdate,
       init: { checked: {} },
       hits: Object.entries(NODES).map(([k, [x, y, name]]) => ({ k, area: [x - 60, y - 60, 120, 130], label: `לבדוק: ${name}` })),
-      readout: s => ({ icon: 'search', label: 'נבדקו', value: `${Object.keys(s.checked).length} מתוך 5` }),
+      readout: s => ({ icon: 'search', label: 'נבדקו', value: `${Object.keys(s.checked).length} מתוך 5` }),   // the act ends once all 5 are checked
       prompt: S2.prompt,
       coach: 'k:cam',
       say: S2,
@@ -105,16 +106,16 @@ export default {
         if (!a.k) return {};
         if (s.checked[a.k]) return { toast: ['info', t.miss.again] };
         s.checked[a.k] = { gran: 'bad', wifi: 'busy' }[a.k] || 'ok';
-        const homes = s.checked.gran && s.checked.aunt, done = homes && Object.keys(s.checked).length >= 3;
+        const done = Object.keys(s.checked).length === 5;
         if (done) return { toast: ['hint', t.both, 4600], play: 'find', done };
         return { toast: [a.k === 'gran' ? 'hint' : 'info', t[a.k], 2800], prompt: t.more, coach: `k:${['cam', 'wifi', 'net', 'gran', 'aunt'].find(x => !s.checked[x])}` };
       },
       hints: { check: 'געו בנקודה שעוד לא בדקתם.' },
       hint(s) { return [this.hints.check, `k:${['cam', 'gran', 'aunt', 'wifi', 'net'].find(x => !s.checked[x])}`]; },
-      conclusion: 'בכל בית התנאים שונים. צריך לדעת מה קורה אצל הצופים עצמם.',
+      conclusion: 'כשהרשת עמוסה, בית עם חיבור חלש נתקע ראשון. מהאולם אי אפשר לדעת: צריך לבדוק אצל הצופים עצמם.',
       rememberKey: 'path',
       discovery: { id: 'path', icon: 'search', text: 'אותו שידור נראה אחרת בכל בית, ומהאולם לא רואים את זה.' },
-      demo: [{ k: 'cam' }, { k: 'cam' }, { toast: /כבר בדקתם/, what: 'same point twice' }, { k: 'wifi' }, { k: 'gran' }, { shot: '03a-gran' }, { k: 'aunt' }, { toast: /בכל בית/, what: 'every home is different' }]
+      demo: [{ k: 'cam' }, { k: 'cam' }, { toast: /כבר בדקתם/, what: 'same point twice' }, { k: 'wifi' }, { k: 'gran' }, { shot: '03a-gran' }, { k: 'aunt' }, { k: 'net' }, { toast: /בכל בית/, what: 'every home is different' }]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
@@ -128,16 +129,16 @@ export default {
       ],
       conclusion: 'הצופים רוצים לראות מי על הבמה, וגם לא לפספס את הרגע החשוב.',
       rememberKey: 'why',
-      discovery: { id: 'need', icon: 'scale', text: 'בשידור חי צריך גם רצף, גם תמונה ברורה, וגם קול.' }
+      discovery: { id: 'need', icon: 'scale', text: 'בשידור חי צריך גם רצף וגם תמונה ברורה.' }
     } }] },
 
     { steps: [{ mechanic: 'transmission', config: {
       title: 'שדר מהחלל',
-      goal: 'גם לוויינים מעבירים שידור למקום רחוק.',
+      goal: 'יש ערוצי טלוויזיה שעוברים דרך לוויין.',
       scene: stationScene,
       incoming: 'שדר נכנס מהחלל',
       promptIncoming: 'מתחברים ללוויין תקשורת…',
-      story: 'לווייני תקשורת מקבלים אות ממקום אחד, ומשדרים אותו למקום אחר.',
+      story: 'ההצגה של נועה עוברת באינטרנט. אבל ערוצי טלוויזיה רבים עוברים דרך לוויין.',
       console: { kind: 'sim', play: 'broadcast-relay', title: 'הדרך של האות',
         scene: relayScene, update: relayUpdate,
         init: { route: '', tried: [] },
@@ -153,7 +154,7 @@ export default {
         hints: { ground: 'בחרו ״בקו ישר״.', sat: 'בחרו ״דרך הלוויין״.' },
         hint(s) { return s.tried.includes('ground') ? [this.hints.sat, 'c:route'] : [this.hints.ground, 'c:route']; },
         demo: [{ c: 'route', v: 'sat' }, { toast: /קודם/, what: 'try the straight line first' }, { c: 'route', v: 'ground' }, { c: 'route', v: 'sat' }, { toast: /באיחור קטן/, what: 'the relay works, a little late' }] },
-      where: 'האות עולה ללוויין ויורד לבית, אבל הדרך ארוכה.',
+      where: 'בערוץ לווייני, האות עולה ללוויין ויורד לבית. הדרך ארוכה.',
       trueTag: 'זה קורה באמת',
       trueStory: 'רוב לווייני השידור נמצאים בגובה של כ־36,000 קילומטר. אות שעולה אליהם ויורד חזרה עובר בערך רבע שנייה. לכן בשידור דרך לוויין יש תמיד איחור קטן.',
       source: 'מקור: סוכנות החלל הישראלית, לווייני תקשורת',
@@ -163,12 +164,12 @@ export default {
       spaceHead: 'בלוויין',
       pairs: [
         { id: 'late', earth: 'בבית רואים קצת אחרי', earthIcon: 'clock', space: 'רבע שנייה בדרך', spaceIcon: 'satellite', why: 'כל דרך ארוכה מוסיפה איחור.' },
-        { id: 'between', earth: 'הדרך מהאולם לבית', earthIcon: 'arrow', space: 'תחנת ממסר בשמיים', spaceIcon: 'gauge', why: 'מה שקורה בדרך משפיע על מה שמגיע.' }
+        { id: 'between', earth: 'הדרך מהאולם לבית', earthIcon: 'arrow', space: 'הדרך מהאולפן ללוויין ולבית', spaceIcon: 'gauge', why: 'מה שקורה בדרך משפיע על מה שמגיע.' }
       ],
       sparkTitle: 'ומה עם נועה?',
       spark: 'מה הייתם רוצים לדעת על מה שקורה בבתים בזמן השידור?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'גם דרך לוויין, האות עובר דרך ארוכה ומגיע באיחור.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'גם בערוץ לווייני, האות עובר דרך ארוכה ומגיע באיחור.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
@@ -179,7 +180,7 @@ export default {
       facts: [
         { icon: 'person', label: 'למי עוזרים?', text: 'לסבא וסבתא, לנועה ולצוות השידור.' },
         { icon: 'search', label: 'מה מקשה?', text: 'עומס ברשת, ובכל בית תנאים אחרים.' },
-        { icon: 'scale', label: 'מה הם צריכים?', text: 'לראות ולשמוע ברצף, בלי לפספס.' }
+        { icon: 'scale', label: 'מה הם צריכים?', text: 'לראות ברצף ובבירור, בלי לפספס.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
       open: 'ומה עוד הייתם רוצים לברר, לפני שחושבים על רעיונות?',

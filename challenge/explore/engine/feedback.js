@@ -78,7 +78,7 @@ export function createToaster(root, slot = null, { closeLabel = 'סגירה' } =
   const region = h('div', { class: 'toast-region', role: 'status', 'aria-live': 'polite' });
   const inSlot = () => slot && matchMedia(SLOT_MQ).matches;
   (inSlot() ? slot : root).append(region);
-  let timer = 0, release = () => {}, timed = null, shownAt = 0;
+  let timer = 0, release = () => {}, timed = null;
   const held = [];   // { el, mode, seen, leave }
   const render = () => {
     release(); release = () => {};
@@ -87,7 +87,7 @@ export function createToaster(root, slot = null, { closeLabel = 'סגירה' } =
     if (region.parentNode !== home) { home.append(region); region.className = 'toast-region'; region.style.cssText = ''; }
     if (!item) { region.replaceChildren(); slot?.classList.remove('has-toast'); return; }
     if (region.firstChild !== item.el) { region.replaceChildren(item.el); pulse(item.el, 'toast-in'); }
-    item.seen = true; shownAt = Date.now();
+    item.seen = true;
     if (home === slot) slot.classList.add('has-toast');
     else release = keepClear(region, () => region.firstChild);
   };
@@ -106,7 +106,7 @@ export function createToaster(root, slot = null, { closeLabel = 'סגירה' } =
     // a new explanation or hint replaces the one of the same kind; a discovery stays under it
     for (const it of held.filter(x => x.mode === hold && !x.disc)) held.splice(held.indexOf(it), 1);
     if (hold) {
-      const item = { mode: hold };
+      const item = { mode: hold, at: Date.now() };
       item.el = card(kind, text, true, () => drop(item, 'closed'));
       held.push(item);
     } else {
@@ -126,9 +126,12 @@ export function createToaster(root, slot = null, { closeLabel = 'סגירה' } =
   };
   // an explanation stays until the child's next action (a tap or a key anywhere outside the feedback itself)
   const onAct = e => {
-    if (region.contains(e.target) || Date.now() - shownAt < 400) return;
+    if (region.contains(e.target)) return;
+    // every explanation or hint given before this action is out of date now, also one that waited under a timed
+    // message and was never shown (it must not come back later); one that this very action produced stays
+    const now = Date.now();
     const inStage = !!e.target.closest?.('.stage') && !!e.target.closest?.('button, input, [role=button]');
-    held.filter(x => x.seen && (x.mode === 'act' || (x.mode === 'stage' && inStage))).forEach(x => drop(x, 'acted'));
+    held.filter(x => now - (x.at || 0) >= 400 && (x.mode === 'act' || (x.mode === 'stage' && inStage))).forEach(x => drop(x, 'acted'));
   };
   // on click, not on pointerdown: the press has already found its target, so the task bar may change height safely
   root.addEventListener('click', onAct, true);
