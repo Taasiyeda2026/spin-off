@@ -50,9 +50,12 @@ export function play(name) {
 
 /** Mount the toast region once per app. On a desktop screen the toasts live in a fixed slot of the
  *  task bar (the slot), so they never cover the game; on a small screen they float where they cover no control. */
+/** From this width up, feedback lives in the task bar's slot (tablet and desktop). */
+export const SLOT_MQ = '(min-width: 700px)';
+
 export function createToaster(root, slot = null) {
   const region = h('div', { class: 'toast-region', role: 'status', 'aria-live': 'polite' });
-  const inSlot = () => slot && matchMedia('(min-width: 961px)').matches;
+  const inSlot = () => slot && matchMedia(SLOT_MQ).matches;
   (inSlot() ? slot : root).append(region);
   let timer = 0, release = () => {}, until = 0;
   const hide = () => { release(); region.replaceChildren(); slot?.classList.remove('has-toast'); until = 0; };

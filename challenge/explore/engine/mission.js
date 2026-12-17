@@ -2,7 +2,7 @@
 // State lives only in this object, in memory. Restart replaces it; leaving the page drops it.
 import { h, wait, pulse, keepClear } from './dom.js';
 import { STRINGS } from './strings.js';
-import { createToaster, play, setSound, isSoundOn } from './feedback.js';
+import { createToaster, SLOT_MQ, play, setSound, isSoundOn } from './feedback.js';
 import { MECHANICS } from './registry.js';
 import { icon as iconFrom } from './icons.js';
 
@@ -59,7 +59,7 @@ export function runMission(mission, { root, lang }) {
   // above the dock that holds the next button.
   function fitViewport() {
     const desk = matchMedia('(min-width: 961px)').matches;
-    const bars = desk ? hud.offsetHeight + prompt.offsetHeight + 10 : hud.offsetHeight;
+    const bars = matchMedia(SLOT_MQ).matches ? hud.offsetHeight + prompt.offsetHeight + 10 : hud.offsetHeight;
     root.style.setProperty('--hud-h', hud.offsetHeight + 'px');
     root.style.setProperty('--bars', bars + 'px');
     if (desk) root.style.setProperty('--stage-room', Math.max(260, window.innerHeight - bars - 84 - 44) + 'px');
@@ -180,15 +180,14 @@ export function runMission(mission, { root, lang }) {
     state.discoveries.push(d);
     const card = h('div', { class: 'discovery', role: 'status' },
       h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)));
-    const desk = matchMedia('(min-width: 961px)').matches;
-    if (!desk) {
+    if (!matchMedia(SLOT_MQ).matches) {
       root.append(card);
       const release = keepClear(card);
       play('find');
       setTimeout(() => { release(); fly(card); }, 2600);
       return;
     }
-    // desktop: the discovery takes the task bar's feedback slot once the toast there has been read,
+    // tablet and desktop: the discovery takes the task bar's feedback slot once the toast there has been read,
     // and flies to the file early if new feedback arrives
     discQueue.push(card);
     if (discQueue.length === 1) setTimeout(showNext, toast.left());
