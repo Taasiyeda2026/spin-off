@@ -105,7 +105,7 @@ ${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD.w / R('station-
 <linearGradient id="${id('sh')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="${id('mm')}"><g filter="url(#${id('wh')})">${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD.w / R('station-inspection-module'))}</g></mask>
 <mask id="${id('sm')}"><rect x="${PANEL.x - 70}" y="0" width="${PANEL.w + 140}" height="420" fill="url(#${id('sh')})"/></mask>
-<g aria-label="לוח סולרי חוסם חלק מאור השמש" transform="rotate(12 280 111)">${k.img(A('station-solar-array-edge'),135,64,290,290/R('station-solar-array-edge'))}</g>
+<g role="img" aria-label="לוח סולרי חוסם חלק מאור השמש" transform="rotate(12 280 111)">${k.img(A('station-solar-array-edge'),135,64,290,290/R('station-solar-array-edge'))}</g>
 <g class="shadow tr" opacity=".96" mask="url(#${id('sm')})"><rect x="${MOD.x}" y="${MOD.y}" width="${MOD.w}" height="${MOD.w / R('station-inspection-module')}" fill="#000" mask="url(#${id('mm')})"/></g>
 <path class="lamp-beam tr" d="M${CAM.x} ${CAM.y} L${PANEL.x - 10} ${PANEL.y + 10} L${PANEL.x + PANEL.w} ${PANEL.y + PANEL.h + 20}Z" fill="#fff3bf" opacity="0"/>
 <g transform="translate(${ARM.x} ${ARM.y}) scale(-1 1)">${k.img(A('station-camera-light-arm'), 0, -ARM.w / R('station-camera-light-arm') / 2, ARM.w, ARM.w / R('station-camera-light-arm'))}</g>
