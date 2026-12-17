@@ -28,7 +28,7 @@ const artTable = (x = ART.x, g = ART.ground, w = ART.w) => `<ellipse cx="${x}" c
 function room(id) {
   return `${lightDefs(id)}${k.img(A('classroom-background'), 0, 0, 1000, 563, { fit: 'slice', align: 'xMidYMin' })}
 <g transform="translate(872 64) scale(.62)"><circle r="40" fill="#fff" stroke="#3a4450" stroke-width="5"/><path class="hand-h" d="M0 0 V-22" stroke="#3a4450" stroke-width="5" stroke-linecap="round"/><path d="M0 0 H18" stroke="#3a4450" stroke-width="3" stroke-linecap="round"/></g>
-${k.put('leak-light/classroom-teacher', 336, 330, 150)}
+${k.put('leak-light/classroom-teacher', 440, 384, 168)}
 ${artTable()}
 ${k.tag(ART.x, 250, 'פינת היצירה', { w: 170, bg: '#5a3b8a', size: 20 })}
 ${fixture(id, 250, 'lamp-a', [250, 330, 280], { mirror: true, w: 210, top: -44 })}${fixture(id, ART.x, 'lamp-b flick', [ART.x, ART.ground - 70, 280], { w: 210, top: -44 })}`;
@@ -123,7 +123,7 @@ export function gyroScene(uid) {
   return k.svg('0 0 1000 420', 'טלסקופ החלל האבל וגרף הקריאות של ג׳ירוסקופ', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 23)}
 <g transform="translate(165 150)"><g class="float">${k.img(A('hubble-telescope'), -150, -100, 300, 199)}</g></g>${k.tag(165, 268, 'האבל', { w: 110, size: 20 })}
-<g transform="translate(165 300)">${k.img(A('gyroscope'), -40, 0, 80, 110)}</g>${k.tag(165, 404, 'ג׳ירוסקופ', { w: 120, size: 17 })}
+<g transform="translate(165 291)">${k.img(A('gyroscope'), -35, 0, 70, 96)}</g>${k.tag(165, 404, 'ג׳ירוסקופ', { w: 120, size: 17 })}
 <g transform="translate(330 40)">
   <rect width="640" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
   <text x="620" y="40" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">קריאות הג׳ירוסקופ</text>
