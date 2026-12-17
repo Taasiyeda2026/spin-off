@@ -1,6 +1,8 @@
 name: Exploration space checks
-# Game code checks: a browser playthrough of every game on four screen sizes.
-# Runs once per change: on the pull request, and on main after the merge (not again for every branch push).
+# Game checks: a browser playthrough on four screen sizes of only the games a change touches
+# (tests/explore-affected.mjs builds the matrix from the changed files). One game's code or pictures: that game.
+# Shared code (engine, kit, mechanics, styles, the page): every game. Documents and a cache-busting stamp alone: none.
+# Runs once per change: on the pull request; on main only for commits that did not come through a pull request.
 on:
   pull_request:
     paths:
@@ -13,8 +15,8 @@ on:
       - 'tests/explore-*'
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
-      # pictures and documents alone do not need a browser run of every game (asset-checks.yml covers pictures)
-      - '!challenge/explore/assets/**'
+      - 'challenge/*.html'
+      # documents need no browser run
       - '!challenge/explore/asset-corrections/**'
       - '!**/*.md'
   push:
@@ -29,8 +31,8 @@ on:
       - 'tests/explore-*'
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
-      # pictures and documents alone do not need a browser run of every game (asset-checks.yml covers pictures)
-      - '!challenge/explore/assets/**'
+      - 'challenge/*.html'
+      # documents need no browser run
       - '!challenge/explore/asset-corrections/**'
       - '!**/*.md'
   workflow_dispatch:
@@ -40,11 +42,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   # Decide which games to play: on a pull request, only the games its changes touch (shared code: all of them);
   # on main and on a manual run, every game. The games are split into shards that run side by side.
   plan:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
       shards: ${{ steps.pick.outputs.shards }}
       count: ${{ steps.pick.outputs.count }}
@@ -63,11 +67,22 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            git diff --name-only "$BASE...$HEAD" > changed.txt
+            export DIFF_BASE="$BASE...$HEAD"
+            git diff --name-only "$DIFF_BASE" > changed.txt
+          elif [ "$EVENT" = "push" ] && [ -n "$(gh api "repos/$REPO/commits/$SHA/pulls" --jq "[.[]|select(.merge_commit_sha==\"$SHA\")]|.[0].number // empty")" ]; then
+            echo "merged from a pull request whose checks already ran: nothing to play again"
+            : > changed.txt
+          elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            export DIFF_BASE="$BEFORE..$SHA"   # a direct commit to main (for example a picture upload): its own changes
+            git diff --name-only "$DIFF_BASE" > changed.txt
           else
-            echo challenge/explore/engine > changed.txt   # anything shared: plays every game
+            echo challenge/explore/engine > changed.txt   # a manual run, or no earlier commit to compare: every game
           fi
           cat changed.txt
           out=$(node tests/explore-affected.mjs --shards 4 < changed.txt)
@@ -105,6 +120,7 @@ jobs:
           python3 -m http.server 8123 >/dev/null 2>&1 &
           for i in $(seq 1 20); do curl -sf http://localhost:8123/challenge/explore.html >/dev/null && break; sleep 0.5; done
       - name: Play the missions (game flow, axe, touch targets, no storage)
+        timeout-minutes: 15
         env:
           AXE: '1'
           OUT: shots
