@@ -26,7 +26,7 @@ export function doorScene(uid) {
   return k.svg('0 0 1000 500', 'כניסה לספרייה: דלת זכוכית אוטומטית, חיישן מעליה, ותצוגת ספרים', `${k.defs(id)}
 ${k.img(A('library-entrance-background'), 0, -31.5, 1000, 563)}
 <g class="who-far"></g>
-${k.put('leak-door/librarian', 676, 400, 150)}
+${k.put('leak-door/librarian', 676, 400, 172)}
 <g class="zone tr"><path d="M500 46 L330 492 H670Z" fill="#4beeff" opacity=".1"/><path d="M500 46 L330 492 M500 46 L670 492" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/></g>
 ${doorway(id, D1)}
 ${sensor(500, 14, 84)}
@@ -97,7 +97,7 @@ export function entryScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'הכניסה לספרייה ומבקרים', `${k.defs(id)}
 ${k.img(A('library-entrance-background'), 0, -40, 1000, 563)}
-${k.put('leak-door/librarian', 660, 382, 150)}
+${k.put('leak-door/librarian', 660, 382, 172)}
 ${doorway(id, D2, { l: 'pl', r: 'pr' })}
 ${sensor(500, 6, 84)}
 <g transform="translate(110 418)">${standArt(200)}</g>
