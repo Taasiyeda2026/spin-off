@@ -1,7 +1,6 @@
 # Painted-asset integration: status
 
-Branch: `claude/explore-art-assets`, PR #64. Scope: 8 games, desktop only. Images are not edited or generated here; image defects go to `ASSET-CORRECTIONS.md`.
-Partial work on a 9th game (message-broadcast) is saved on branch `claude/explore-art-broadcast-wip` and is not part of this PR.
+First 8 games: PR #64. Remaining 5 games: branch `claude/explore-art-5`. Scope: desktop only. Images are not edited or generated here; image defects go to `ASSET-CORRECTIONS.md`.
 
 ## Acceptance, 8 games (2026-12-17, final round)
 
@@ -43,3 +42,16 @@ No open blockers. All 12 items in `ASSET-CORRECTIONS.md` are resolved; two minor
 
 ## Not in scope
 The remaining 5 games, mobile and tablet tuning, and Arabic need a new approval.
+
+## Remaining 5 games (branch `claude/explore-art-5`)
+
+| Game | Technical | Visual | Approved? |
+|---|---|---|---|
+| inspect-bridge | PASS | PASS: painted bridge, banks, barrier, inspection boom; guide and girl walk the bridge | Yes |
+| inspect-pipe | PASS | PASS: ground cutaway, L-pipe and straight pipe, leaf blockage, pipe interior, station module and camera arm; maintenance worker and boy | Yes |
+| inspect-pole | PASS | PASS: street, painted pole with three painted insulators (the questioned one darkens or brightens by time of day), Maya and her father, satellite over the painted lake | Yes |
+| message-broadcast | PASS | PASS: stage, performer, broadcast camera, living room, grandparents, TV frame with the live picture, router; painted satellite | Yes |
+| message-field | PASS | PASS: park map, hill trail, rest corner and parking, guide with raised phone, Mars terrain and rover | Yes |
+
+Code only: placement, scale, layers. Hit zones follow the painted features; game rules, text and stage order are unchanged. No new image defects found.
+Checks: one desktop playthrough with AXE per game, all PASS, plus a visual review of every changed scene and state.
