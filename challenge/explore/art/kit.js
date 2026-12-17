@@ -158,7 +158,7 @@ export const R = {
   'cool-drink/trail-rest-background': 1.9231,
   'cool-food/bus-cutaway': 2.0982,
   'cool-food/bus-door': 1.6823,
-  'cool-food/cooler-body': 1.4608,
+  'cool-food/cooler-body': 1.5000,
   'cool-food/cooler-food-insert': 1.8733,
   'cool-food/cooler-front-layer': 1.4608,
   'cool-food/cooler-lid': 2.6122,
@@ -189,7 +189,7 @@ export const R = {
   'inspect-pole/power-pole': 0.3689,
   'inspect-pole/street-background': 1.6216,
   'leak-door/door-motion-sensor': 2.4498,
-  'leak-door/librarian': 0.2835,
+  'leak-door/librarian': 0.2832,
   'leak-door/library-display-stand': 0.5143,
   'leak-door/library-entrance-background': 1.7778,
   'leak-door/library-visitor-wheelchair': 1.0870,
@@ -198,7 +198,7 @@ export const R = {
   'leak-light/art-table': 1.3333,
   'leak-light/classroom-background': 1.7768,
   'leak-light/classroom-light-fixture': 1.3333,
-  'leak-light/classroom-teacher': 0.4200,
+  'leak-light/classroom-teacher': 0.4201,
   'leak-light/gyroscope': 0.7295,
   'leak-light/hubble-telescope': 1.5059,
   'leak-water/garden-path-background': 1.7778,
@@ -228,7 +228,7 @@ export const R = {
   'message-calls/earth-globe': 1.0000,
   'message-calls/home-interior-background': 2.1739,
   'message-calls/moon': 0.9932,
-  'message-calls/mother-at-home': 0.2820,
+  'message-calls/mother-at-home': 0.2819,
   'message-calls/signal-road-background': 2.9412,
   'message-field/guide-phone-raised': 0.4045,
   'message-field/hill-trail-background': 2.0833,
@@ -250,15 +250,15 @@ export const R = {
   'shared/astronaut': 0.5719,
   'shared/boy-01': 0.3273,
   'shared/boy-02': 0.2907,
-  'shared/boy-03': 0.2827,
+  'shared/boy-03': 0.2822,
   'shared/boy-sitting': 0.6667,
   'shared/deep-space': 2.3645,
-  'shared/girl-01': 0.2878,
-  'shared/girl-02': 0.5831,
-  'shared/girl-03': 0.2684,
-  'shared/girl-sitting': 0.6667,
+  'shared/girl-01': 0.2876,
+  'shared/girl-02': 0.5830,
+  'shared/girl-03': 0.2681,
+  'shared/girl-sitting': 0.6665,
   'shared/guide-male': 0.3885,
-  'shared/guide-standing': 0.5429,
+  'shared/guide-standing': 0.5430,
   'shared/launch-rocket': 0.2169,
   'shared/maintenance-worker': 0.3442,
   'shared/recovery-vehicle': 2.3846,
@@ -272,6 +272,9 @@ export const R = {
   'shared/tree-02': 1.4411,
 };
 /** Place by asset key 'game/name' with its own ratio: feet (bottom centre) at x,y, h tall. */
-export const put = (key, x, y, h, o = {}) => { const [g, n] = key.split('/'); return stand(asset(g, n), x, y, h, R[key], o); };
+/** Transparent margin under the feet, as a share of the picture's height, for figures that have one:
+ *  put() lowers the picture by it so the feet, not the picture's edge, stand on y. */
+export const FOOT = { 'shared/girl-02': 0.042 };
+export const put = (key, x, y, h, o = {}) => { const [g, n] = key.split('/'); return stand(asset(g, n), x, y + h * (FOOT[key] || 0), h, R[key], o); };
 /** Place by asset key with the box given by its width; top-left at x,y. */
 export const box = (key, x, y, w, o = {}) => { const [g, n] = key.split('/'); return img(asset(g, n), x, y, w, w / R[key], o); };
