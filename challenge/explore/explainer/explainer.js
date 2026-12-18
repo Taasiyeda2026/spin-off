@@ -126,8 +126,10 @@ export function runExplainer(cfg, { root }) {
     if (p) {
       area.hidden = false;
       Object.assign(area.style, { left: `${p.area[0]}%`, top: `${p.area[1]}%`, width: `${p.area[2]}%`, height: `${p.area[3]}%` });
-      figure.dataset.fx = p.fx || '';
-      fxLayer.innerHTML = FX_SVG[p.fx] || '';
+      figure.dataset.fx = p.fx || (p.fxSvg || p.layers ? 'custom' : '');
+      // a point's own overlay (fxSvg, in a 0–100 box) or a shared one (fx), and pictures laid into the scene
+      fxLayer.innerHTML = p.fxSvg ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${p.fxSvg}</svg>` : FX_SVG[p.fx] || '';
+      for (const l of p.layers || []) fxLayer.append(h('img', { class: 'xp-layer', src: src(l.src), alt: '', style: { left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%` } }));
 
       const nodes = [h('h2', { class: 'xp-card-t' }, p.label)];
       if (p.swap) {

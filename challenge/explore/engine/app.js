@@ -19,7 +19,8 @@ const MISSIONS = {
   'message-calls': () => import('../missions/he/message-calls.js'),
   'message-field': () => import('../missions/he/message-field.js'),
   'plants-greenhouse': () => import('../missions/he/plants-greenhouse.js'),
-  'observe-nest': () => import('../missions/he/observe-nest.js')
+  'observe-nest': () => import('../missions/he/observe-nest.js'),
+  'reuse-lights': () => import('../missions/he/reuse-lights.js')
 };
 
 // interactive illustrations: one picture with discovery points, not a game (explainer/explainer.js)
@@ -27,7 +28,9 @@ const EXPLAINERS = {
   'plants-roof': () => import('../explainers/he/plants-roof.js'),
   'plants-vacation': () => import('../explainers/he/plants-vacation.js'),
   'observe-sport': () => import('../explainers/he/observe-sport.js'),
-  'observe-nature': () => import('../explainers/he/observe-nature.js')
+  'observe-nature': () => import('../explainers/he/observe-nature.js'),
+  'reuse-water': () => import('../explainers/he/reuse-water.js'),
+  'reuse-materials': () => import('../explainers/he/reuse-materials.js')
 };
 
 const root = document.getElementById('app');

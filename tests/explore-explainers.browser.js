@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8123';
 const OUT = process.env.OUT || '';
 const [W, H] = [+(process.argv[2] || 1366), +(process.argv[3] || 657)];
-const IDS = ['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature'];
+const IDS = ['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature', 'reuse-water', 'reuse-materials'];
 const problems = [];
 
 (async () => {
