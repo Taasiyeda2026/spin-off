@@ -19,7 +19,8 @@ const THEME_CSS = `
   .app.mission-message-field .tx > .tx-view { aspect-ratio: 800 / 300; }
   .app.mission-message-field .tx-console .sim-view { width: min(100%, max(560px, calc((100dvh - 410px) * 2.083))); margin-inline: auto; }
 }
-.app.mission-message-field .sim-view .mf-fog { transition: opacity .7s ease; }
+.app.mission-message-field .stage-briefing .brief-mission { display: none; }
+.app.mission-message-field .sim-view .mf-fog { transition: opacity .28s ease, visibility .28s ease; }
 `;
 export function initTheme() {
   if (typeof document === 'undefined') return;
@@ -87,8 +88,11 @@ ${Object.entries(SPOTS).map(([key, [x, y]]) => `<g transform="translate(${x} ${y
 export function mapUpdate(svg, s) {
   const alone = s.alone, met = s.noteA && s.noteB;
   const $ = c => svg.querySelector(c);
-  $('.fogA').style.opacity = !alone && s.view === 'a' ? 1 : 0;
-  $('.fogB').style.opacity = !alone && s.view === 'b' ? 1 : 0;
+  const showFogA = !alone && s.view === 'a', showFogB = !alone && s.view === 'b';
+  $('.fogA').style.opacity = showFogA ? 1 : 0;
+  $('.fogA').style.visibility = showFogA ? 'visible' : 'hidden';
+  $('.fogB').style.opacity = showFogB ? 1 : 0;
+  $('.fogB').style.visibility = showFogB ? 'visible' : 'hidden';
   $('.tagsA').style.opacity = alone || s.view === 'a' ? 1 : 0;
   $('.tagsB').style.opacity = alone || s.view === 'b' ? 1 : 0;
   for (const [key, [, , g]] of Object.entries(SPOTS)) {
@@ -123,9 +127,9 @@ ${k.img(A('hill-trail-background'), 0, 0, 1000, 480, { fit: 'slice' })}
 <g class="guide tr-slow"><g class="g-in"><ellipse cy="2" rx="34" ry="6" fill="#000" opacity=".25"/>${k.put('message-field/guide-phone-raised', 0, 4, 150)}</g></g>
 <g class="sight tr" opacity="0">${k.tag(200, 330, 'הילדים לא בטווח ראייה!', { w: 290, bg: '#c2512e', size: 22 })}</g>
 <g class="sig tr"></g>
-<g transform="translate(790 392)"><rect x="-195" y="-58" width="390" height="116" rx="16" fill="#0b1a33" opacity=".93" stroke="#3a5f8c"/>
-<text class="st1" x="175" y="-12" text-anchor="start" font-size="25" font-weight="800" fill="#ecf8ff" font-family="${FONT}"></text>
-<text class="st2" x="175" y="32" text-anchor="start" font-size="23" font-weight="800" fill="#5ee3a1" font-family="${FONT}"></text></g>`, 'hill');
+<g transform="translate(815 420)"><rect x="-165" y="-38" width="330" height="76" rx="14" fill="#0b1a33" opacity=".92" stroke="#3a5f8c"/>
+<text class="st1" x="148" y="-6" text-anchor="start" font-size="21" font-weight="800" fill="#ecf8ff" font-family="${FONT}"></text>
+<text class="st2" x="148" y="24" text-anchor="start" font-size="19" font-weight="800" fill="#5ee3a1" font-family="${FONT}"></text></g>`, 'hill');
 }
 const STEPS = [[262, 462, 1], [384, 380, .8], [556, 292, .6], [730, 190, .42]];   // along the painted trail; the guide gets smaller as he climbs away
 export function hillUpdate(svg, s) {
@@ -155,13 +159,14 @@ ${k.tag(905, 240, 'חניון', { w: 100 })}
   <text x="${x(70)}" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#cfe3f4" font-family="${FONT}">14:30</text>
   <text class="t-say" x="${x(35)}" y="62" text-anchor="middle" font-size="19" font-weight="900" fill="#ffd36b" font-family="${FONT}"></text></g>
 <g class="grpB" style="transition:opacity .8s, transform 1.4s cubic-bezier(.4,.1,.2,1)" opacity="0">${k.put('shared/boy-03', 430, 362, 104)}${k.put('shared/girl-03', 474, 364, 100)}${k.put('shared/guide-standing', 528, 366, 140)}</g>
-<g class="grp" style="transition:transform 1.4s cubic-bezier(.4,.1,.2,1)">${k.put('shared/girl-01', 150, 352, 118)}${k.put('shared/boy-01', 205, 354, 116)}${k.put('shared/guide-male', 270, 356, 158)}</g>
+<g class="grp" style="transition:opacity .55s ease, transform 1.1s cubic-bezier(.4,.1,.2,1)">${k.put('shared/girl-01', 150, 352, 118)}${k.put('shared/boy-01', 205, 354, 116)}${k.put('shared/guide-male', 270, 356, 158)}</g>
 <g class="meet" opacity="0" style="transition:opacity .6s">${k.tag(360, 150, '14:30: נפגשים ✓', { w: 220, bg: '#1d7a4f' })}</g>
 <g class="lost" opacity="0" style="transition:opacity .6s">${k.tag(470, 150, 'קבוצה ב׳: איפה כולם?', { w: 280, bg: '#c2512e' })}</g>`, 'rest');
 }
 export function restUpdate(svg, e) {
   const $ = c => svg.querySelector(c);
-  $('.grp').style.transform = e === 'move' ? 'translateX(500px) translateY(-20px)' : '';
+  $('.grp').style.transform = e === 'move' ? 'translateX(680px) translateY(-20px)' : '';
+  $('.grp').style.opacity = e === 'move' ? 0 : 1;
   $('.grpB').style.opacity = e ? 1 : 0;
   $('.grpB').style.transform = e ? '' : 'translateX(160px)';
   $('.t-wait').style.opacity = e === 'wait' ? 1 : 0;
@@ -198,10 +203,12 @@ ${rover('rover')}
 <g class="photo" opacity="0" style="transition:opacity .6s"><g transform="translate(36 236)"><rect x="-8" y="-8" width="296" height="196" rx="10" fill="#f4f1e8" transform="rotate(-3 140 90)"/>
   <svg x="0" y="0" width="280" height="160" viewBox="560 250 420 240" transform="rotate(-3 140 90)">${k.spaceBg(id, 1000, 480, 4)}${ground}${rover('rover2')}</svg>
   <text x="140" y="180" text-anchor="middle" font-size="17" font-weight="800" fill="#203040" font-family="${FONT}" transform="rotate(-3 140 90)">תמונה מהרובוט</text></g></g>
-<g transform="translate(770 70)"><rect x="-210" y="-52" width="420" height="104" rx="14" fill="#061226" opacity=".9" stroke="#3a5f8c"/>
-  <text class="b1" x="190" y="-14" text-anchor="start" font-size="22" font-weight="800" fill="#ffd36b" font-family="${FONT}"></text>
-  <text class="b2" x="190" y="18" text-anchor="start" font-size="22" font-weight="800" fill="#5ee3a1" font-family="${FONT}"></text>
-  <text x="190" y="44" text-anchor="start" font-size="15" font-weight="700" fill="#9fb6cc" font-family="${FONT}">בהמחשה הזמן מואץ</text></g>`, 'rover');
+<g transform="translate(645 66)"><rect x="-215" y="-50" width="430" height="106" rx="14" fill="#061226" opacity=".92" stroke="#3a5f8c"/>
+  <text class="b1" x="195" y="-14" text-anchor="start" font-size="21" font-weight="800" fill="#ffd36b" font-family="${FONT}"></text>
+  <text class="b2" x="195" y="16" text-anchor="start" font-size="20" font-weight="800" fill="#5ee3a1" font-family="${FONT}"></text>
+  <rect class="wait-track" x="-195" y="34" width="390" height="7" rx="3.5" fill="#172d4a" opacity="0"/>
+  <rect class="wait-bar" x="-195" y="34" width="390" height="7" rx="3.5" fill="#ffd36b" opacity="0" style="transform-origin:195px 37.5px;transform:scaleX(0)"/>
+  <text class="b3" x="195" y="46" text-anchor="start" font-size="14" font-weight="700" fill="#9fb6cc" font-family="${FONT}">בהמחשה הזמן מואץ</text></g>`, 'rover');
 }
 export function roverUpdate(svg, s) {
   const $ = c => svg.querySelector(c);
@@ -238,6 +245,23 @@ export function roverUpdate(svg, s) {
   p.style.opacity = s.replying ? 1 : 0;
   p.style.transform = s.replying ? `translate(${via[0] - rx}px, ${via[1] - top}px)` : '';
   $('.photo').style.opacity = s.photo ? 1 : 0;
-  $('.b1').textContent = s.sending ? 'פקודה: בדרך…' : s.arrived ? `פקודה: ✓ הגיעה אחרי ${time}` : 'פקודה: עוד לא נשלחה';
-  $('.b2').textContent = s.photo ? `תמונה: ✓ הגיעה אחרי ${time}` : s.replying ? 'תמונה: בדרך…' : reply ? 'תשובה: עוד לא יודעים' : '';
+  $('.b1').textContent = s.sending ? 'שולח פקודה… (ממתינים)' : s.arrived ? `פקודה: ✓ הגיעה אחרי ${time}` : 'שלב 1: שליחת פקודה לרובוט';
+  $('.b2').textContent = s.photo ? `תמונה: ✓ הגיעה אחרי ${time}` : s.replying ? 'מעביר תמונה… (ממתינים)' : reply ? 'שלב 2: מחכים לתמונה מהרובוט' : '';
+  const busy = s.sending || s.replying;
+  const bar = $('.wait-bar'), track = $('.wait-track'), sub = $('.b3');
+  track.style.opacity = busy ? 1 : 0;
+  sub.style.opacity = busy ? 0 : 1;
+  bar.setAttribute('fill', s.replying ? '#5ee3a1' : '#ffd36b');
+  if (busy) {
+    bar.style.transition = 'none';
+    bar.style.opacity = 1;
+    bar.style.transform = 'scaleX(0.04)';
+    bar.getBoundingClientRect();
+    bar.style.transition = `transform ${s.replying ? ms + 900 : ms}ms linear`;
+    bar.style.transform = 'scaleX(1)';
+  } else {
+    bar.style.transition = 'none';
+    bar.style.opacity = 0;
+    bar.style.transform = 'scaleX(0)';
+  }
 }

@@ -1,8 +1,10 @@
 // מרחב חקר: קשר בין קבוצות בשטח. כל הטקסט והנתונים של המשימה; הכללים קצרים ונשענים על הטקסטים שכאן.
 // מקור התוכן: challenge/message-field.html (״קשר בין קבוצות בשטח״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · שתי מפות (לכל קבוצה חלק מהתמונה) · נשלח או התקבל (מחפשים קליטה בלי להתרחק) · מה חשוב? · שדר מהחלל (פקודה למאדים) · האתגר נחשף.
-import { mapScene, mapUpdate, SPOTS, hillScene, hillUpdate, restScene, restUpdate, roverScene, roverUpdate, FAR } from '../../art/message-field.js';
+import { initTheme, mapScene, mapUpdate, SPOTS, hillScene, hillUpdate, restScene, restUpdate, roverScene, roverUpdate, FAR } from '../../art/message-field.js';
 import { craftScene } from '../../space/art.js';
+
+initTheme();
 
 const grp = key => SPOTS[key][2] === 'א' ? 'a' : 'b';
 const S1 = {
@@ -35,7 +37,7 @@ const S3 = {
   near: 'מאדים קרוב: 3 דקות. נעצר ליד הסלע.',
   far: 'הפתעה! 22 דקות. הרובוט כבר הגיע לסלע.',
   compare: 'השוו למקום אחר.',
-  reply: 'הפקודה הגיעה. אבל מה הרובוט עשה?',
+  reply: 'שלב 2 — קבלת תמונה: מתי ישלח תמונה?',
   earth: 'התמונה הגיעה ישר. עכשיו יודעים מה קרה.',
   orb: 'הלוויין העביר תמונה. עכשיו יודעים מה קרה.',
   miss: { now: 'אין קשר: כדור הארץ שקע, ואין לוויין מעל.' }
@@ -74,26 +76,25 @@ export default {
         { c: 'noteB', type: 'seg', label: 'הפתק של ב׳ לא׳', icon: 'arrow', options: [{ v: 'bridge', label: 'הגשר רטוב' }, { v: 'late', label: 'נגיע ב־14:30' }], show: s => s.alone, off: s => !!s.noteB }
       ],
       readout: s => s.alone ? { icon: 'arrow', label: 'פתקים', value: `${!!s.noteA + !!s.noteB} מתוך 2` } : { icon: 'search', label: 'גילויים', value: `${s.found.length} מתוך 4` },
-      prompt: 'געו ב״?״ במפה של א׳.',
-      coach: 'k:rest',
+      prompt: 'געו בסימני ״?״ במפה של א׳.',
       say: S1,
       act(s, a, t) {
-        if (a.c === 'view') { s.view = a.v; const open = Object.keys(SPOTS).find(x => grp(x) === a.v && !s.found.includes(x)); return { coach: open ? `k:${open}` : s.found.length === 4 ? 'c:guess' : null }; }
-        if (a.c === 'guess') { s.alone = true; return { toast: ['hint', `${a.v === 'no' ? t.right : t.wow} ${t.alone}`, 4600], prompt: t.notes, coach: 'c:noteA', play: 'oops' }; }
+        if (a.c === 'view') { s.view = a.v; return {}; }
+        if (a.c === 'guess') { s.alone = true; return { toast: ['hint', `${a.v === 'no' ? t.right : t.wow} ${t.alone}`, 4600], prompt: t.notes, play: 'oops' }; }
         if (a.c === 'noteA' || a.c === 'noteB') {
           const ok = a.c === 'noteA' ? 'shade' : 'late';
           if (a.v !== ok) return { toast: ['info', t.miss[a.v]] };
           s[a.c] = a.v;
           if (s.noteA && s.noteB) return { toast: ['good', t.met, 4200], done: true, play: 'find' };
-          return { toast: ['info', a.c === 'noteA' ? t.sentA : t.sentB, 3000], coach: a.c === 'noteA' ? 'c:noteB' : 'c:noteA' };
+          return { toast: ['info', a.c === 'noteA' ? t.sentA : t.sentB, 3000] };
         }
         if (!a.k) return {};
         if (grp(a.k) !== s.view) return { toast: ['info', t.miss.fog] };
         if (s.found.includes(a.k)) return { toast: ['info', t[a.k], 3000] };   // the note can be read again
         s.found.push(a.k);
         const left = Object.keys(SPOTS).find(x => grp(x) === s.view && !s.found.includes(x));
-        if (s.found.length === 4) return { toast: ['info', t[a.k], 3000], prompt: t.guess, coach: 'c:guess' };
-        return { toast: ['info', t[a.k], 3000], prompt: left ? null : t.other, coach: left ? `k:${left}` : 'c:view' };
+        if (s.found.length === 4) return { toast: ['info', t[a.k], 3000], prompt: t.guess };
+        return { toast: ['info', t[a.k], 3000], prompt: left ? null : t.other };
       },
       hint(s) {
         const open = Object.keys(SPOTS).find(x => grp(x) === s.view && !s.found.includes(x));
@@ -125,15 +126,14 @@ export default {
         { c: 'ack', label: 'מחכים לתשובה', icon: 'check', show: s => s.sent, off: s => s.delivered }
       ],
       prompt: 'שלחו עדכון למדריכה.',
-      coach: 'c:send',
       say: S2,
       act(s, a, t) {
-        if (a.c === 'send') { s.queued = true; return { toast: ['info', t.wait, 3000], prompt: t.climb, coach: 'c:h' }; }
+        if (a.c === 'send') { s.queued = true; return { toast: ['info', t.wait, 3000], prompt: t.climb }; }
         if (a.c === 'h') {
           s.h = a.v;
           if (a.v === 3) return { toast: ['info', t.far, 3200] };
           if (a.v === 1) return { toast: ['info', t.little, 2400] };
-          if (a.v === 2 && !s.sent) { s.sent = true; return { toast: ['info', t.sent, 3400], coach: 'c:ack' }; }
+          if (a.v === 2 && !s.sent) { s.sent = true; return { toast: ['info', t.sent, 3400] }; }
           return {};
         }
         if (a.c === 'ack') {
@@ -195,10 +195,10 @@ export default {
           { c: 'when', type: 'seg', label: 'מתי הרובוט שולח תמונה?', icon: 'clock', options: [{ v: 'now', label: 'עכשיו' }, { v: 'earth', label: 'כשכדור הארץ בשמיים' }, { v: 'orb', label: 'כשלוויין עובר' }], show: s => s.phase === 'reply' }
         ],
         readout: s => s.tried.map(w => ({ icon: 'clock', label: FAR[w][1], value: FAR[w][2], tone: w === 'far' ? 'warn' : 'cool' })),
-        prompt: 'הרובוט נוסע אל סלע. שלחו ״עצור!״.', coach: 'c:where',
+        prompt: 'הרובוט נוסע אל סלע. שלחו ״עצור!״.',
         say: S3,
         act(s, a, t) {
-          if (a.c === 'where') { s.where = a.v; s.arrived = false; return { coach: 'c:send' }; }
+          if (a.c === 'where') { s.where = a.v; s.arrived = false; return {}; }
           if (a.c === 'send') {
             if (!s.where) return {};
             s.sending = true; s.arrived = false;
@@ -207,11 +207,11 @@ export default {
           if (a.c === '_arrive') {
             s.sending = false; s.arrived = true; if (!s.tried.includes(s.where)) s.tried.push(s.where);
             const toast = ['info', t[s.where], 3400];
-            if (s.tried.length < 2) return { toast, prompt: t.compare, coach: 'c:where' };
-            if (!s.tried.includes('far')) return { toast, prompt: t.compare, coach: 'c:where' };
+            if (s.tried.length < 2) return { toast, prompt: t.compare };
+            if (!s.tried.includes('far')) return { toast, prompt: t.compare };
             const last = s.where;
             s.phase = 'reply'; s.where = 'far';   // the answer is asked from the rover on Mars, far away
-            return { toast: last === 'far' ? ['hint', t.far, 4200] : toast, prompt: t.reply, coach: 'c:when' };
+            return { toast: last === 'far' ? ['hint', t.far, 4200] : toast, prompt: t.reply };
           }
           if (a.c === 'when') {
             s.when = a.v;
