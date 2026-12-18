@@ -920,3 +920,32 @@ button.ft-chip:disabled { opacity: .85; }
 .discovery.disc-inline { position: static; transform: none; left: auto; top: auto; width: auto; max-width: 100%; margin-top: 10px; animation: none; }
 .disc-inline .disc-ok { margin-inline-start: auto; }
 .sim-range { direction: ltr; }   /* with "+" on the right of the row (RTL), the larger values sit on the right too */
+
+/* Long experiment layouts: feedback in the task bar and the continuation dock
+   must occupy their own document rows, not stick over scrolled controls.
+   Scope the change to the three missions with reproduced overlap failures. */
+@media (min-width: 700px) {
+  .app.flow-feedback-layout .hud,
+  .app.flow-feedback-layout .prompt,
+  .app.flow-feedback-layout .dock {
+    position: relative;
+    inset: auto;
+  }
+  .app.flow-feedback-layout .dock {
+    margin: 8px -16px 0;
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    min-height: 80px;
+    align-items: center;
+    background: transparent;
+  }
+  .app.flow-feedback-layout .dock:has(.next-btn:not([hidden])) {
+    bottom: auto;
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    background: transparent;
+  }
+  .app.flow-feedback-layout:has(.next-btn:not([hidden])) { padding-bottom: 12px; }
+  .app.flow-feedback-layout .stage :is(button, [role=button], svg, .scene-hit, .insight, .trade-out, .disc-inline) {
+    scroll-margin-top: 12px;
+    scroll-margin-bottom: 12px;
+  }
+}

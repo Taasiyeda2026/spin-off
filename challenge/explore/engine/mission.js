@@ -16,6 +16,9 @@ const icon = name => { const t = document.createElement('template'); t.innerHTML
 
 export function runMission(mission, { root, lang, startAt = 0 }) {
   const t = STRINGS[lang] || STRINGS.he;
+  // These longer experiments need in-flow feedback and navigation on wide screens.
+  // Keep the approved inspect-pipe reference and other missions unchanged.
+  root.classList.toggle('flow-feedback-layout', ['cool-drink', 'leak-water', 'navigation-equipment'].includes(mission.id));
   let state, current = null, hintLevel = 0, busy = false, curHost = null, curStep = null, coached = false;
 
   // ---------- frame ----------
