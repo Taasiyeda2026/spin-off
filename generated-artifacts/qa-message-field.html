@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QA | message-field</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../challenge/explore/explore.css">
+</head><body>
+<div id="app" class="app"></div>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const targetStage = Number(params.get('stage') || 1);
+const sub = params.get('sub') || '';
+
+const realSetTimeout = window.setTimeout.bind(window);
+let fast = true;
+window.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, fast ? Math.min(ms || 0, 10) : ms, ...args);
+
+import { runMission } from '../challenge/explore/engine/mission.js';
+import mission from '../challenge/explore/missions/he/message-field.js';
+
+const root = document.getElementById('app');
+runMission(mission, { root, lang: 'he' });
+
+const waitReal = ms => new Promise(r => realSetTimeout(r, fast ? 4 : ms));
+const waitFor = async (sel, tries = 180) => {
+  for (let i = 0; i < tries; i++) {
+    const el = document.querySelector(sel);
+    if (el && !el.hidden && !el.disabled && !el.classList.contains('pending') && !el.closest('[inert]')) return el;
+    await waitReal(10);
+  }
+  return null;
+};
+const click = async (sel) => {
+  const el = await waitFor(sel);
+  if (el) el.click();
+  await waitReal(12);
+  return el;
+};
+
+async function go() {
+  if (targetStage === 1) {
+    await waitFor('.brief-go:not(.pending)');
+    fast = false; return;
+  }
+  // 1 -> 2
+  await click('.brief-go:not(.pending)');
+  await waitFor('.sim-hit[data-k="rest"]');
+  await click('.sim-hit[data-k="rest"]');
+  await click('.sim-hit[data-k="shade"]');
+  await click('.sim-opt[data-c="view"][data-v="b"]');
+  await click('.sim-hit[data-k="bridge"]');
+  await click('.sim-hit[data-k="late"]');
+  if (targetStage === 2 && sub === 'maps') { fast = false; return; }
+  await click('.sim-opt[data-c="guess"][data-v="no"]');
+  if (targetStage === 2 && sub === 'alone') { fast = false; return; }
+  await click('.sim-opt[data-c="noteA"][data-v="shade"]');
+  await click('.sim-opt[data-c="noteB"][data-v="late"]');
+  await waitFor('.next-btn:not([hidden])');
+  if (targetStage === 2) { fast = false; return; }
+
+  // 2 -> 3
+  await click('.next-btn:not([hidden])');
+  await click('button[data-c="send"]');
+  await click('.sim-opt[data-c="h"][data-v="2"]');
+  if (targetStage === 3 && sub === 'sent') { fast = false; return; }
+  await click('button[data-c="ack"]');
+  await waitFor('.next-btn:not([hidden])');
+  if (targetStage === 3) { fast = false; return; }
+
+  // 3 -> 4
+  await click('.next-btn:not([hidden])');
+  await click('.predict-opt[data-v="none"]');
+  await click('.trade-btn[data-id="wait"]');
+  await waitFor('.trade-btn[data-id="wait"].is-used');
+  await click('.trade-btn[data-id="move"]');
+  await waitFor('.need-opt');
+  if (targetStage === 4) { fast = false; return; }
+  await click('.need-opt[data-i="2"]');
+  await waitFor('.next-btn:not([hidden])');
+
+  // 4 -> 5
+  await click('.next-btn:not([hidden])');
+  await waitFor('.tx-console:not([hidden]) .sim-opt[data-c="where"]');
+  await click('.tx-console .sim-opt[data-c="where"][data-v="near"]');
+  await click('.tx-console button[data-c="send"]');
+  await new Promise(r => realSetTimeout(r, 1700));
+  await click('.tx-console .sim-opt[data-c="where"][data-v="far"]');
+  await click('.tx-console button[data-c="send"]');
+  await new Promise(r => realSetTimeout(r, 2700));
+  await waitFor('.tx-console .sim-opt[data-c="when"][data-v="orb"]');
+  if (targetStage === 5 && sub === 'console') { fast = false; return; }
+  await click('.tx-console .sim-opt[data-c="when"][data-v="orb"]');
+  await new Promise(r => realSetTimeout(r, 3600));
+  await waitFor('.tw-garden');
+  if (targetStage === 5 && sub === 'bridge') { fast = false; return; }
+  await click('.tw-garden[data-id="signal"]');
+  await click('.tw-space[data-id="signal"]');
+  await click('.tw-garden[data-id="reply"]');
+  await click('.tw-space[data-id="reply"]');
+  await waitFor('.next-btn:not([hidden])');
+  if (targetStage === 5) { fast = false; return; }
+
+  // 5 -> 6
+  await click('.next-btn:not([hidden])');
+  await waitFor('.rep-actions:not(.pending)');
+  fast = false;
+}
+go();
+</script>
+</body></html>
