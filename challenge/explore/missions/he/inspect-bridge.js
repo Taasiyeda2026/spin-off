@@ -1,19 +1,18 @@
 // מרחב חקר: בדיקת גשר. כל הטקסט והנתונים של המשימה; הכללים קצרים ונשענים על הטקסטים שכאן.
 // מקור התוכן: challenge/inspect-bridge.html (״בדיקת גשר״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · שתי תמונות (זווית ואור) · נקודות תצפית בטוחות · מה חשוב? · שדר מהחלל (זרוע סורקת) · האתגר נחשף.
-import { photoScene, photoUpdate, bankScene, bankUpdate, POINTS, SHOWS, PARTS_N, gateScene, gateUpdate, boomScene, boomUpdate } from '../../art/inspect-bridge.js';
+import { photoScene, photoUpdate, spotArea, baseArea, bankScene, bankUpdate, POINTS, SHOWS, PARTS_N, MID_AREA, gateScene, gateUpdate, boomScene, boomUpdate } from '../../art/inspect-bridge.js';
 import { craftScene } from '../../space/art.js';
 
-const PAN = [120, 50, 0];
 const S1 = {
-  spot: 'כתם כהה! סדק? רגע, צולם מאותו מקום?',
-  look: 'מה עוד שונה?',
+  spot: 'רגע. צולמו מאותה נקודה ובאותה שעה?',
+  look: 'השוו את מה שכתוב מתחת לתמונות.',
   aligned: 'עכשיו העמוד באותו מקום.',
   light: 'ועדיין יש כתם. מה עוד שונה?',
   surprise: 'הפתעה! הכתם נעלם. זה היה צל.',
   again: 'עכשיו הכול כמו אז. מה שונה?',
   found: 'כאן! האדמה ליד התמיכה נשטפה. ומה מתחת למים?',
-  miss: { view: 'עדיין לא באותו מקום.', early: 'אולי. אבל בזווית ובאור אחרים, קשה לדעת.' }
+  miss: { view: 'עדיין לא אותה נקודה.', early: 'אולי. אבל בזווית ובאור אחרים, קשה לדעת.' }
 };
 const S2 = {
   show: { p1: 'המעקה והתמיכה השמאלית.', p2: 'השמאלית והאמצעית, עד המים.', p3: 'הימנית והאמצעית, עד המים.', p4: 'המעקה והתמיכה הימנית.' },
@@ -23,7 +22,7 @@ const S2 = {
 };
 const S3 = {
   saved: 'הסריקה נשמרה.',
-  angle: 'הסריקות לא תואמות!',
+  angle: 'הסריקות לא תואמות! המשבצות זזו.',
   pos: 'מה שונה מהסריקה הקודמת?',
   rescan: 'סורקים שוב?',
   cmp: 'יש סריקה חדשה. משווים?',
@@ -54,17 +53,18 @@ export default {
       title: 'שתי תמונות',
       goal: 'הגשר השתנה, או רק התמונה?',
       scene: photoScene, update: photoUpdate,
+      predict: { q: 'יש כתם כהה בתמונה החדשה. זה סדק חדש?', options: [{ v: 'crack', label: 'כן, סדק' }, { v: 'check', label: 'עוד לא יודעים', ok: true }],
+        match: 'נכון. קודם בודקים.', miss: 'הפעם הפתיע!' },
       init: { view: 2, noon: true, spotSeen: false, found: false },
       hits: [
-        { k: 'spot', area: s => [40 + 167 + PAN[s.view] - 45, 132, 90, 76], label: 'הכתם הכהה', show: s => s.noon && !s.found },
-        { k: 'base', area: s => [40 + 170 + PAN[s.view] - 55, 250, 110, 80], label: 'בסיס התמיכה', show: s => !s.found }
+        { k: 'spot', area: s => spotArea(s.view), label: 'הכתם הכהה', show: s => s.noon && !s.found },
+        { k: 'base', area: s => baseArea(s.view), label: 'בסיס התמיכה', show: s => !s.found }
       ],
       controls: [
         { c: 'view', type: 'seg', label: 'נקודת צילום', icon: 'search', options: [{ v: 0, label: '1' }, { v: 1, label: '2' }, { v: 2, label: '3' }], off: s => !s.spotSeen },
         { c: 'noon', type: 'seg', label: 'שעה', icon: 'clock', options: [{ v: 0, label: 'בוקר' }, { v: 1, label: 'צהריים' }], off: s => s.view !== 0 }
       ],
-      prompt: 'משהו השתנה?',
-      coach: 'k:spot',
+      prompt: 'מה השתנה בגשר? געו במה שנראה חשוד.',
       say: S1,
       act(s, a, t) {
         if (a.k === 'spot') { s.spotSeen = true; return { toast: ['hint', t.spot, 3600], prompt: t.look }; }
@@ -75,13 +75,17 @@ export default {
           s.found = true; return { toast: ['good', t.found, 3000], done: true, play: 'find' };
         }
       },
-      hints: { spot: 'געו בכתם הכהה בתמונה החדשה.', view: 'בחרו נקודת צילום, עד שהעמוד באותו מקום.', light: 'בחרו ״בוקר״.', base: 'געו בבסיס התמיכה בתמונה החדשה.' ,
-        think: { spot: 'מה נראה אחרת בתמונה החדשה?', view: 'העמוד עומד באותו מקום בשתי התמונות?', light: 'מתי צולמה הבדיקה הקודמת? איפה השמש בכל תמונה?', base: 'עכשיו הזווית והאור זהים. מה עדיין שונה?' } },
+      hints: { spot: 'געו בכתם הכהה.', view: 'בחרו נקודת צילום 1.', light: 'בחרו ״בוקר״.', base: 'געו בבסיס התמיכה.',
+        think: { spot: 'מה נראה אחרת בתמונה החדשה?', view: 'מאיזו נקודה צולמה התמונה הקודמת?', light: 'באיזו שעה צולמה התמונה הקודמת?', base: 'הנקודה והשעה זהות. מה עדיין שונה?' } },
       hint(s) { const H = this.hints, T = this.hints.think, k = !s.spotSeen ? 'spot' : s.view ? 'view' : s.noon ? 'light' : 'base'; return [H[k], { spot: 'k:spot', view: 'c:view', light: 'c:noon', base: 'k:base' }[k], T[k]]; },
       conclusion: 'צל יכול להיראות כמו סדק!',
       rememberKey: 'photos',
       discovery: { id: 'photos', icon: 'search', text: 'משווים תמונות רק מאותה נקודה ובאותו אור.' },
-      demo: [{ k: 'spot' }, { c: 'view', v: 0 }, { shot: '02a-aligned' }, { c: 'noon', v: 0 }, { toast: /צל/, what: 'the dark spot was a shadow' }, { k: 'base' }]
+      demo: [{ c: 'predict', v: 'check' }, { k: 'spot' }, { c: 'view', v: 0 }, { shot: '02a-aligned' }, { c: 'noon', v: 0 }, { toast: /צל/, what: 'the dark spot was a shadow' }, { k: 'base' }],
+      paths: [
+        { name: 'another viewpoint', demo: [{ k: 'spot' }, { c: 'view', v: 1 }, { toast: /עדיין לא אותה נקודה/ }] },
+        { name: 'the base before same view and light', demo: [{ k: 'spot' }, { k: 'base' }, { toast: /קשה לדעת/ }] }
+      ]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -96,7 +100,7 @@ export default {
       },
       hits: [
         ...Object.keys(POINTS).map((p, i) => ({ k: p, area: POINTS[p], label: `נקודת תצפית ${i + 1}` })),
-        { k: 'mid', area: [420, 338, 160, 100], label: 'המים העכורים', show: s => !s.found }
+        { k: 'mid', area: MID_AREA, label: 'המים העכורים', show: s => !s.found }
       ],
       readout: s => { const seen = new Set(s.tried.flatMap(p => SHOWS[p])); return { icon: 'search', label: 'חלקים שנבדקו', value: `${seen.size} מתוך ${PARTS_N}`, tone: seen.size === PARTS_N - 1 ? 'warn' : '' }; },
       prompt: 'אסור לעלות על הגשר. געו בנקודות.',
@@ -112,16 +116,17 @@ export default {
         s.last = a.k;
         return seenN() === PARTS_N - 1 ? { toast: ['info', t.show[a.k]], prompt: t.mid } : { toast: ['info', t.show[a.k]] };
       },
-      hints: { pts: 'געו בנקודות התצפית משני צדי הנחל.', mid: 'געו במים העכורים, מתחת לתמיכה האמצעית.' },
+      hints: { pts: 'געו בנקודות משני צדי הנחל.', mid: 'געו במים ליד התמיכה האמצעית.' },
       hint(s) {
         const seen = new Set(s.tried.flatMap(p => SHOWS[p]));
-        if (seen.size < PARTS_N - 1) { const next = Object.keys(POINTS).find(p => !s.tried.includes(p) && SHOWS[p].some(x => !seen.has(x))); return [this.hints.pts, `k:${next}`, 'מאיזו נקודה עוד לא הסתכלתם? מה רואים מהגדה השנייה?']; }
-        return [this.hints.mid, 'k:mid', 'איזה חלק של הגשר עוד לא סומן בירוק?'];
+        if (seen.size < PARTS_N - 1) { const next = Object.keys(POINTS).find(p => !s.tried.includes(p) && SHOWS[p].some(x => !seen.has(x))); return [this.hints.pts, `k:${next}`, 'מה רואים מהגדה השנייה?']; }
+        return [this.hints.mid, 'k:mid', 'איזה חלק עוד לא סומן בירוק?'];
       },
       conclusion: 'מכל נקודה רואים רק חלק. מה שמתחת למים נשאר מוסתר.',
       rememberKey: 'banks',
       discovery: { id: 'banks', icon: 'question', text: 'חשוב לדעת גם מה נשאר מוסתר.' },
-      demo: [{ c: 'predict', v: 'no' }, { k: 'p1' }, { k: 'p4' }, { k: 'p2' }, { shot: '03a-views' }, { k: 'mid' }, { toast: /מתחת למים/, what: 'the base under the water stays hidden' }]
+      demo: [{ c: 'predict', v: 'no' }, { k: 'p1' }, { k: 'p4' }, { k: 'p2' }, { shot: '03a-views' }, { k: 'mid' }, { toast: /מתחת למים/, what: 'the base under the water stays hidden' }],
+      paths: [{ name: 'the water before both banks', demo: [{ k: 'p1' }, { k: 'mid' }, { toast: /משתי הגדות/ }] }]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
@@ -174,13 +179,14 @@ export default {
           }
           if (a.c === 'pos') { s.pos = a.v; s.runs = 0; s.scanned = []; s.msg = ''; return { prompt: t.rescan }; }
         },
-        hints: { scan: 'לחצו ״סורקים״.', cmp: 'לחצו ״משווים לסריקה הקודמת״.', pos: 'בחרו את התנוחה של הסריקה הקודמת (תנוחה 1), וסרקו שוב.' ,
-          think: { scan: 'מה צריך כדי שיהיה מה להשוות?', cmp: 'יש סריקה חדשה. איך יודעים אם משהו השתנה?', pos: 'הסתכלו בסריקה הקודמת: איך עמדה בה הזרוע? ואיך היא עומדת עכשיו?' } },
+        hints: { scan: 'לחצו ״סורקים״.', cmp: 'לחצו ״משווים״.', pos: 'בחרו תנוחה 1, וסרקו שוב.',
+          think: { scan: 'מה צריך כדי שיהיה מה להשוות?', cmp: 'איך יודעים אם משהו השתנה?', pos: 'באיזו תנוחה נעשתה הסריקה הקודמת?' } },
         hint(s) { const k = s.runs === 0 && !(s.mismatch && s.pos !== 0) ? 'scan' : s.mismatch && s.pos !== 0 ? 'pos' : 'cmp'; return [this.hints[k], { scan: 'c:scan', cmp: 'c:compare', pos: 'c:pos' }[k], this.hints.think[k]]; },
-        demo: [{ c: 'scan' }, { c: 'compare' }, { toast: /לא תואמות/, what: 'a scan from another arm pose cannot be compared' }, { c: 'pos', v: 0 }, { c: 'scan' }, { shot: '05a-console' }, { c: 'compare' }, { toast: /אריח/, what: 'same pose shows the change' }] },
+        demo: [{ c: 'scan' }, { c: 'compare' }, { toast: /לא תואמות/, what: 'a scan from another arm pose cannot be compared' }, { c: 'pos', v: 0 }, { c: 'scan' }, { shot: '05a-console' }, { c: 'compare' }, { toast: /אריח/, what: 'same pose shows the change' }],
+        paths: [{ name: 'another wrong pose', demo: [{ c: 'scan' }, { c: 'compare' }, { toast: /לא תואמות/ }, { c: 'pos', v: 1 }, { c: 'scan' }, { c: 'compare' }, { toast: /לא תואמות/ }] }] },
       where: 'רק אותה תנוחה מראה מה השתנה.',
       trueTag: 'זה קורה באמת',
-      trueStory: 'אחרי אסון קולומביה נוסף למעבורות מוט ארוך עם לייזר ומצלמות. בכל טיסה סרקו בו את מגן החום.',
+      trueStory: 'אחרי אסון קולומביה הוסיפו למעבורות מוט ארוך עם לייזר ומצלמות. הזרוע הרובוטית הזיזה אותו, ובכל טיסה סרקו את מגן החום.',
       source: 'מקור: NASA, חיישני הזרוע של המעבורת',
       promptBridge: 'חברו כל דבר לתאום שלו.',
       bridgeQ: 'הגשר והמעבורת: אותה חידה',
@@ -192,7 +198,7 @@ export default {
       ],
       decoys: [{ space: 'סריקה מתנוחה אחרת', spaceIcon: 'scale', why: 'בתנוחה אחרת אי אפשר להשוות.' }],
       sparkTitle: 'ומה עם תמר?',
-      spark: 'בחלל מתכננים מראש איך להשוות. מה תרצו לדעת על בדיקת הגשר?',
+      spark: 'מה עוד תרצו לברר על הגשר?',
       rememberKey: 'space',
       discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל משווים רק סריקות מאותה תנוחה.' }
     } }] },
@@ -208,7 +214,7 @@ export default {
         { icon: 'scale', label: 'מה הם צריכים?', text: 'תיעוד שמראה בדיוק איזה חלק ומתי.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'איזה חלק בגשר הכי קשה לבדוק?',
+      open: 'איך הייתם בודקים את הבסיס שמתחת למים? גבשו רעיון משלכם.',
       ask: ['מה קורה לקרקע אחרי גשם?', 'איך משווים תמונות מבדיקות שונות?', 'מי מחליט מתי לפתוח גשר?'],
       hint: 'הסבירו לחבר: איך צל יכול להיראות כמו סדק?',
       replay: 'משחקים שוב',
