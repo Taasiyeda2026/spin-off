@@ -10,21 +10,21 @@ const S1 = {
   dark: 'בבוקר הימני כהה מהשכנים.',
   same: 'נראה כמו השכן שלו.',
   shine: 'גם הוא מבריק.',
-  later: 'מה יקרה בשעה אחרת?',
+  later: 'בחרו שעה חסרה ביומן.',
   noon: 'בצהריים: כמו השכנים.',
   bright: 'הפתעה! בערב כולם מבריקים.',
-  ask: 'ומה עם הרכיב הימני?',
+  ask: 'געו שוב ברכיב הימני.',
   eve: 'בערב: מבריק כמו השכנים.',
-  judge: 'מה אפשר לקבוע מהיומן?',
+  judge: 'בחרו מסקנה לפי היומן.',
   end: 'נכון. מכאן אי אפשר לדעת. רושמים ומדווחים.',
   wrong: { broken: 'בצהריים הוא נראה כמו השכנים. אולי זה האור.', fine: 'בבוקר הוא היה שונה מהשכנים, באותו אור.' },
   word: { dark: 'כהה מהשכנים', same: 'כמו השכנים', bright: 'מבריק!' }
 };
 const S2 = {
   snap: SIDES,
-  ask: 'באיזו תמונה רואים את הרכיב הימני?',
+  ask: 'באיזו תמונה רואים בבירור את פרטי הרכיב הימני?',
   move: 'עברו לנקודה אחרת.',
-  right: 'נכון. כל נקודה מסתירה משהו אחר.',
+  right: 'כל נקודה מסתירה משהו אחר. צללית מסתירה פרטים.',
   miss: { same: 'כבר צילמתם מכאן.', pick: ['בתמונה 1 ענף מסתיר אותו.', 'בתמונה 2 הוא מסתתר מאחורי השכן.', 'בתמונה 3 רואים רק צללית.'] }
 };
 const S3 = {
@@ -78,7 +78,7 @@ export default {
       prompt: 'השוו את הרכיבים. געו בהם.',
       say: S1,
       act(s, a, t) {
-        const full = () => s.log.every(Boolean) ? { prompt: t.judge } : {};
+        const full = () => ({ prompt: s.log.every(Boolean) ? t.judge : t.later });
         if (a.k === 'p0' || a.k === 'p1') { s.said = s.t === 2 ? t.word.bright : t.word.same; return { toast: ['info', s.t === 2 ? t.shine : t.same] }; }
         if (a.k === 'p2') {
           const w = [t.word.dark, t.word.same, t.word.bright][s.t];
@@ -89,7 +89,7 @@ export default {
         }
         if (a.c === 't') {
           s.t = a.v; s.said = '';
-          return a.v === 2 ? { toast: ['hint', t.bright, 4000], prompt: t.ask, play: 'find' } : {};
+          return a.v === 2 ? { toast: ['hint', t.bright, 4000], prompt: t.ask, play: 'find' } : { toast: ['info', 'השעה השתנתה.'], prompt: t.ask };
         }
         if (a.c === 'judge') {
           if (a.v !== 'unknown') return { toast: ['info', t.wrong[a.v], 3600] };
@@ -187,7 +187,7 @@ export default {
       scene: uid => craftScene(uid, 'shared/satellite', { label: 'לוויין צילום במסלול מעל כדור הארץ', w: 300, x: 430, y: 130, q: [[-60, 40], [70, 40]] }),
       incoming: 'שדר נכנס מהחלל',
       promptIncoming: 'מתחברים ללוויין צילום…',
-      story: 'לוויינים מצלמים את כדור הארץ מגובה רב.',
+      story: 'לוויינים מצלמים את כדור הארץ.',
       console: { kind: 'sim', play: 'pole-glint', title: 'מצלמת הלוויין',
         scene: glintScene, update: glintUpdate,
         init: { pos: 0, seen: [] },

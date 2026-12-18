@@ -114,10 +114,10 @@ function view(id, i) {
 const MAPXY = [[196, 74], [30, 28], [92, 74]];
 function map() {
   const dot = (i) => `<g class="mp mp-${i}" transform="translate(${MAPXY[i][0]} ${MAPXY[i][1]})"><circle r="12" fill="#0b1a33" stroke="#9fdcff" stroke-width="2" class="mp-c"/>${txt(0, 6, i + 1, 15, { cls: 'mp-t' })}</g>`;
-  return `<g class="map" transform="translate(18 284)"><rect width="230" height="100" rx="12" fill="#07172d" opacity=".88" stroke="#4beeff" stroke-opacity=".45"/>
-<rect x="8" y="40" width="214" height="22" fill="#3a4250"/><path d="M8 51 H222" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="8 8"/>
+  return `<g class="map" transform="translate(18 218) scale(1.65)"><rect width="230" height="100" rx="12" fill="#07172d" opacity=".88" stroke="#4beeff" stroke-opacity=".45"/>
+<rect x="8" y="20" width="214" height="18" fill="#b8b1a2" opacity=".55"/><rect x="8" y="64" width="214" height="25" fill="#b8b1a2" opacity=".55"/><rect x="8" y="40" width="214" height="22" fill="#3a4250"/><path d="M8 51 H222" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="8 8"/>
 <path d="M104 28 H136" stroke="#c9a77a" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="28" r="7" fill="#c9a77a" stroke="#4a3220" stroke-width="2"/>${txt(120, 16, 'עמוד', 13, { fill: '#e8e2c8' })}
-<circle cx="168" cy="72" r="15" fill="#4f8a3a" opacity=".95"/>
+<circle cx="168" cy="72" r="12" fill="#4f8a3a" opacity=".95"/>${txt(168, 95, 'עץ', 11, {fill:'#fff'})}${txt(120, 56, 'כביש', 12, {fill:'#fff'})}${txt(120, 87, 'מדרכה', 11, {fill:'#fff'})}
 <circle cx="150" cy="8" r="9" fill="#ffd36b"/>${[0, 1, 2].map(dot).join('')}</g>`;
 }
 export function sidesScene(uid) {
@@ -161,15 +161,15 @@ export function sidesUpdate(svg, s) {
 export function callScene(uid) {
   const id = s => `${uid}-${s}`;
   const bubble = (x, y, w, text, bg, tail) => `<g transform="translate(${x} ${y})"><path d="M${tail} 22 l-14 22 l30 -22z" fill="${bg}"/><rect x="0" y="-26" width="${w}" height="50" rx="22" fill="${bg}"/>${txt(w / 2, 8, text, 23)}</g>`;
-  const line = (i, s) => txt(668, 92 + i * 40, s, 21, { anchor: 'start', weight: 700, fill: '#0b1a33' });
+  const line = (i, s) => txt(690, 85 + i * 42, s, 29, { anchor: 'start', weight: 700, fill: '#0b1a33' });
   return k.svg('0 0 1000 420', 'מאיה ואבא מדווחים למוקד בטלפון', `${k.defs(id)}
 ${STREET(1000, 420)}
 ${poleTop(id, 780, 130, 280)}
 ${k.put('inspect-pole/maya-pointing', 150, 404, 150)}${k.put('inspect-pole/father-phone', 250, 406, 196)}
 <g class="b-vague tr" opacity="0">${bubble(300, 150, 260, '״משהו מוזר למעלה״', '#0b1a33', 20)}${bubble(560, 250, 250, 'איזה עמוד? איזה צד?', '#c2512e', 30)}</g>
-<g class="b-full tr" opacity="0"><rect x="372" y="44" width="312" height="190" rx="16" fill="#fffaf0" opacity=".96" stroke="#4beeff" stroke-width="3"/><path d="M372 190 l-50 40 l60 -16z" fill="#fffaf0"/>
+<g class="b-full tr" opacity="0"><rect x="292" y="35" width="420" height="205" rx="16" fill="#fffaf0" opacity=".96" stroke="#4beeff" stroke-width="3"/><path d="M292 190 l-50 40 l60 -16z" fill="#fffaf0"/>
 ${line(0, 'רחוב הדקל, ליד המתנ״ס')}${line(1, 'הרכיב הימני, מצד המדרכה')}${line(2, '8:00: כהה מהשכנים')}${line(3, '17:00: מבריק כמוהם')}
-<path d="M684 120 L830 100" stroke="#ffd36b" stroke-width="3" stroke-dasharray="7 6"/><circle cx="872" cy="98" r="46" fill="none" stroke="#ffd36b" stroke-width="5"/></g>`, 'call');
+<path d="M712 120 L830 100" stroke="#ffd36b" stroke-width="3" stroke-dasharray="7 6"/><circle cx="872" cy="98" r="46" fill="none" stroke="#ffd36b" stroke-width="5"/></g>`, 'call');
 }
 export function callUpdate(svg, e) {
   svg.querySelector('.b-vague').style.opacity = e === 'vague' ? 1 : 0;

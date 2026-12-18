@@ -265,10 +265,6 @@ const THEME_CSS = `
 
 /* Desktop proportions: unified 75% scene / 25% compact rail across all stages, zero scroll at 100% zoom */
 @media (min-width: 961px) {
-  .app.mission-inspect-pipe .dock {
-    margin-top: 6px;
-    padding-bottom: 4px;
-  }
   .app.mission-inspect-pipe .stage-briefing .brief {
     grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
     gap: 16px;
@@ -286,94 +282,6 @@ const THEME_CSS = `
   }
   .app.mission-inspect-pipe .stage-briefing .brief-quote {
     font-size: clamp(1.15rem, 1.7vw, 1.48rem);
-  }
-
-  /* Stages 2 & 3 (pipe-light & pipe-size): 75% scene / 25% compact rail, zero scroll or crop */
-  .app.mission-inspect-pipe .sim-act {
-    grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
-    grid-template-rows: auto auto auto auto 1fr;
-    justify-content: stretch;
-    align-items: start;
-    gap: 6px 16px;
-    width: 100%;
-  }
-  .app.mission-inspect-pipe .sim-act .sim-view {
-    grid-row: 2 / span 4;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1000 / 540;
-    max-height: calc(100dvh - 275px);
-    min-height: 0;
-  }
-  .app.mission-inspect-pipe .sim-pipe-size .sim-view {
-    aspect-ratio: 1000 / 520;
-  }
-  .app.mission-inspect-pipe .sim-act .sim-view > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .app.mission-inspect-pipe .sim-act .sim-read {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .app.mission-inspect-pipe .sim-act .sim-chip {
-    justify-content: space-between;
-    padding: 6px 12px;
-    font-size: .9rem;
-  }
-  .app.mission-inspect-pipe .sim-act .sim-chip b {
-    font-size: .94rem;
-  }
-  .app.mission-inspect-pipe .sim-act .trade-out {
-    gap: 6px;
-  }
-  .app.mission-inspect-pipe .sim-act .insight,
-  .app.mission-inspect-pipe .sim-act .discover {
-    padding: 8px 12px;
-    font-size: .88rem;
-  }
-
-  /* Stage 4 (decision workbench): 75% cutaway scene / 25% compact decision column */
-  .app.mission-inspect-pipe .trade {
-    grid-template-columns: minmax(0, 3fr) minmax(275px, 1.05fr);
-    justify-content: stretch;
-    align-items: start;
-    gap: 8px 16px;
-    width: 100%;
-  }
-  .app.mission-inspect-pipe .trade .trade-view {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1000 / 460;
-    max-height: calc(100dvh - 255px);
-  }
-  .app.mission-inspect-pipe .trade .trade-view > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  /* Stage 5 (space climax): 75% live inspection console / 25% orbital context */
-  .app.mission-inspect-pipe .tx {
-    grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr);
-    justify-content: stretch;
-    align-items: start;
-    gap: 8px 16px;
-    width: 100%;
-  }
-  .app.mission-inspect-pipe .tx > .tx-view {
-    aspect-ratio: 800 / 280;
-  }
-  .app.mission-inspect-pipe .tx-console .sim-view {
-    aspect-ratio: 1000 / 480;
-    max-height: calc(100dvh - 300px);
-  }
-  .app.mission-inspect-pipe .tx-console .sim-view > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
   }
 
   /* Stage 6 (investigation dossier): balanced single-screen summary */
@@ -703,7 +611,7 @@ export function camScene(uid) {
 </g>
 
 <!-- Integrated bottom cable distance ruler (0 to 5 meters) -->
-<g class="distance-track" transform="translate(0 4)">
+<g class="distance-track" transform="translate(0 -400)">
   <rect x="255" y="446" width="490" height="52" rx="26" fill="#040c18" fill-opacity=".86" stroke="#4beeff" stroke-opacity=".3"/>
   <line x1="310" y1="472" x2="690" y2="472" stroke="#223b57" stroke-width="5" stroke-linecap="round"/>
   <line class="meter-bar ip-tr" x1="310" y1="472" x2="310" y2="472" stroke="#5ee3a1" stroke-width="5" stroke-linecap="round"/>
