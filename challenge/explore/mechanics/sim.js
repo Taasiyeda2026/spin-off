@@ -31,6 +31,7 @@ export function runSim(host, cfg, api, finish) {
   const hitsEl = h('div', { class: 'sim-hits' });
   const view = h('div', { class: `sim-view ${cfg.viewClass || ''}` }, svg, hitsEl,
     cfg.modelTag === false ? null : h('span', { class: 'sim-model', 'aria-hidden': 'true' }, cfg.modelTag || 'המחשה'));
+  if (vb.width && vb.height) view.style.setProperty('--console-ar', String(vb.width / vb.height));
   const read = h('div', { class: 'sim-read', 'aria-live': 'polite' });
   const ctrlEl = h('div', { class: 'sim-ctrls' });
   host.append(view, read, ctrlEl);
@@ -124,7 +125,7 @@ export function runSim(host, cfg, api, finish) {
       if (r.lock) { lockedUntil = performance.now() + ms; view.dataset.busy = '1'; }
       later(ms, b);
     } else if (auto) delete view.dataset.busy;
-    if (r.done) { finished = true; ctrlEl.querySelectorAll('button, input').forEach(e => { e.disabled = true; }); finish(st); }
+    if (r.done) { finished = true; if (matchMedia('(min-width: 961px)').matches) hits.forEach(({ b }) => { b.disabled = true; }); ctrlEl.querySelectorAll('button, input').forEach(e => { e.disabled = true; }); finish(st); }
   }
 
   render();
@@ -164,7 +165,7 @@ export function mount(el, cfg, api) {
     if (cfg.discovery) api.discover(cfg.discovery);
     api.play('good');
     api.ready();
-    out.scrollIntoView?.({ block: 'nearest' });
+    if (!matchMedia('(min-width: 961px)').matches) out.scrollIntoView?.({ block: 'nearest' });
   });
   // a guess first: the act opens once the child has chosen
   if (cfg.predict) {
