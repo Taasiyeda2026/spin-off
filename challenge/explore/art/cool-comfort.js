@@ -23,7 +23,7 @@ export function yardScene(uid) {
   ${o.shade ? k.img(k.asset('cool-comfort', 'shade-canopy'), x - 160, G - 300, 320, 300 / 1, { fit: 'meet', align: 'xMidYMax' }) : ''}
   <g class="therm-g therm-${key} tr" opacity="0">${k.thermo(x + 92, 452, .62)}<g transform="translate(${x + 92} 330)"><rect x="-38" y="-22" width="76" height="40" rx="20" fill="#0b1a33"/><text class="th-text" y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>
   ${bubble(key, x - 30, 270)}
-  <g transform="translate(${x - 112} ${G + 40})"><circle r="19" fill="#0b1a33" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${{ a: 'א', b: 'ב', c: 'ג' }[key]}</text></g>
+  <g class="station-marker" transform="translate(${x - 112} ${G + 40})"><circle r="19" fill="#0b1a33" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${{ a: 'א', b: 'ב', c: 'ג' }[key]}</text></g>
 </g>`;
   return k.svg('0 0 1000 560', 'חצר בית הספר ביום ספורט: שלוש תחנות המתנה עם ספסלים', `${k.defs(id)}
 <linearGradient id="${id('beam')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25e" stop-opacity=".3"/></linearGradient>
@@ -43,10 +43,11 @@ export const BENCHES = { wall: [450, 330, 190, 150], tree: [765, 330, 200, 150],
 export const SUN = [{ x: 30, y: 52 }, { x: 510, y: 30 }, { x: 968, y: 40 }];
 export function shadowScene(uid) {
   const id = s => `${uid}-${s}`;
-  const b = (key, x) => `<g class="bn bn-${key}">${benchAt(x, 452, 190)}<g class="bn-mark tr" opacity="0" transform="translate(${x} 486)"><rect x="-60" y="-16" width="120" height="30" rx="15" fill="#0b1a33"/><text class="bn-text" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>`;
+  const b = (key, x) => `<g class="bn bn-${key}"><g class="bench-surface" style="--bench-shade:url(#${id('bench-shade')})">${benchAt(x, 452, 190)}</g><g class="bn-mark tr" opacity="0" transform="translate(${x} 486)"><rect x="-60" y="-16" width="120" height="30" rx="15" fill="#0b1a33"/><text class="bn-text" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>`;
   // the wall: a section of the painted wall, standing 300 tall at x 380 to 460
   const WH = 304 / 345 * 529, WW = WH * k.R['cool-comfort/schoolyard-wall'];
   return k.svg('0 0 1000 520', 'חצר עם קיר, עץ ושלושה ספסלים. השמש עוברת בשמים', `${k.defs(id)}
+<filter id="${id('bench-shade')}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".61"/><feFuncG type="linear" slope=".68"/><feFuncB type="linear" slope=".78"/></feComponentTransfer></filter>
 <clipPath id="${id('wc')}"><rect x="380" y="136" width="80" height="304"/></clipPath>
 ${k.img(k.asset('cool-comfort', 'shadow-yard-background'), 0, 0, 1000, 520)}
 <path d="M30 52 Q510 -12 968 40" stroke="#fff" stroke-width="3" stroke-dasharray="6 10" fill="none" opacity=".6"/>
@@ -134,6 +135,7 @@ export function shadowUpdate(svg, s) {
   light.style.opacity = [.14, 0, .2][s.t]; light.style.fill = ['#ffc27a', '#ffb15a', '#ff9a4a'][s.t];
   for (const key of GOOD) {
     const i = GOOD.indexOf(key), m = svg.querySelector(`.bn-${key} .bn-mark`);
+    svg.querySelector(`.bn-${key}`).classList.toggle('in-shade', s.shown !== false && key === GOOD[s.t]);
     m.style.opacity = s.picked[i] ? 1 : 0;
     m.querySelector('.bn-text').textContent = `בצל ב־${CLOCK[i]}`;
   }
