@@ -178,7 +178,8 @@ async function matchTwins({ p, tap, wait }, cfg) {
 }
 
 function autoPlay(mission, only) {
-  const steps = mission.stages.map(st => st.steps[0]);
+  // every step of every stage (a stage may hold more than one, e.g. the briefing and a first experiment)
+  const steps = mission.stages.flatMap((st, si) => st.steps.map((step, k) => ({ ...step, si, k })));
   return async ({ p, tap, expectToast, next, shot, wait, fail }, label) => {
     // a coach hand may scroll the page smoothly: tap only once the page stands still
     const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
@@ -198,9 +199,10 @@ function autoPlay(mission, only) {
         if (d.k || d.c) await wait(d.pause ?? 350);
       }
     }
-    for (const [i, step] of steps.entries()) {
+    for (const step of steps) {
+      const i = step.si;
       if (only && !only.includes(i)) continue;
-      const n = label || String(i + 1).padStart(2, '0');
+      const n = label || String(i + 1).padStart(2, '0') + (step.k ? String.fromCharCode(97 + step.k) : '');
       const cfg = step.config || {};
       // a guess before the experiment: the demo may make it ({c:'predict', v}); otherwise the runner takes the first
       const guess = async pr => { if (!pr) return; const o = p.locator('.predict-opt'); await o.first().waitFor({ state: 'visible', timeout: 9000 }); await settle(); await tap(o.first()); await wait(500); };
