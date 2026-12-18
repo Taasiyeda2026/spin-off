@@ -5,7 +5,7 @@
 // 3. A true story, with its source.
 // 4. A bridge: the player matches each thing from the story on Earth to its twin in space, among decoys.
 // No solution or product is suggested: the moment ends with an open question.
-import { h, svgFrom, wait, pulse, reducedMotion } from '../engine/dom.js';
+import { h, s, svgFrom, wait, pulse, reducedMotion } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
 import * as gauges from './consoles/gauges.js';
 import * as cargo from './consoles/cargo.js';
@@ -17,6 +17,8 @@ const CONSOLES = { gauges, cargo, orbit, sim };
 export function mount(el, cfg, api) {
   let phase = 'incoming', alive = true, con = null;
   const linked = new Set();
+  const desktop = () => matchMedia('(min-width: 961px)').matches;
+  let lineObserver, lineFrame = 0, redrawLines = () => {};
 
   const station = h('div', { class: 'tx-station' }, svgFrom(cfg.scene('tx')));
   const caption = h('div', { class: 'tx-caption' }, h('p', {}, cfg.story));
@@ -41,7 +43,7 @@ export function mount(el, cfg, api) {
     consoleEl.hidden = false;
     pulse(consoleEl, 'pop');
     con = CONSOLES[cfg.console.kind].mount(screen, cfg.console, api, onFound);
-    consoleEl.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    if (!desktop()) consoleEl.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   })();
 
   async function onFound() {
@@ -55,7 +57,7 @@ export function mount(el, cfg, api) {
     after.hidden = false;
     after.append(h('div', { class: 'tx-true' }, h('span', { class: 'tx-badge' }, icon('satellite'), cfg.trueTag), h('p', {}, cfg.trueStory), h('small', { class: 'src' }, cfg.source)));
     pulse(after, 'pop');
-    api.prompt(cfg.trueStory);
+    api.prompt(desktop() ? 'קראו מה קורה באמת בחלל.' : cfg.trueStory);
     await wait(reducedMotion() ? 100 : 2200);
     if (!alive) return;
     bridge();
@@ -78,7 +80,32 @@ export function mount(el, cfg, api) {
     after.append(h('div', { class: 'br-wrap' }, h('p', { class: 'br-q' }, cfg.bridgeQ), board));
     api.prompt(cfg.promptBridge || 'בחרו דבר מכדור הארץ, ומצאו את התאום שלו בחלל.');
     api.resetHints();
-    board.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // Match lines follow the actual card geometry, including wrapping and the feedback
+    // paragraph added to the space card after every successful match.
+    const lines = s('svg', { class: 'bridge-lines', 'aria-hidden': 'true' });
+    board.append(lines);
+    redrawLines = () => {
+      cancelAnimationFrame(lineFrame);
+      lineFrame = requestAnimationFrame(() => {
+        if (!alive || !board.isConnected) return;
+        const r = board.getBoundingClientRect();
+        lines.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+        lines.replaceChildren(...cfg.pairs.filter(p => linked.has(p.id)).map(p => {
+          const a = gd.find(b => b.dataset.id === p.id).getBoundingClientRect();
+          const b = sp.find(b => b.dataset.id === p.id).getBoundingClientRect();
+          const right = a.left > b.left;
+          const x1 = (right ? a.left : a.right) - r.left;
+          const x2 = (right ? b.right : b.left) - r.left;
+          const y1 = a.top + a.height / 2 - r.top, y2 = b.top + b.height / 2 - r.top;
+          const mid = (x1 + x2) / 2;
+          return s('path', { d: `M${x1} ${y1} C${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`, fill: 'none', stroke: '#5ee3a1', 'stroke-width': 3, 'stroke-linecap': 'round' });
+        }));
+      });
+    };
+    lineObserver = new ResizeObserver(redrawLines);
+    [board, ...gd, ...sp].forEach(b => lineObserver.observe(b));
+    redrawLines();
+    if (!desktop()) board.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   function pick(p) {
@@ -102,17 +129,23 @@ export function mount(el, cfg, api) {
     linked.add(p.id);
     api.play('find');
     gd.classList.remove('is-picked'); gd.classList.add('is-linked'); gd.disabled = true;
+    gd.setAttribute('aria-pressed', 'false');
     gd.append(h('span', { class: 'beam', 'aria-hidden': 'true' }));
+    b.addEventListener('animationend', redrawLines, { once: true });
     b.classList.add('is-linked'); b.disabled = true;
+    redrawLines();
     await wait(400);
+    if (!alive) return;
     b.append(h('em', {}, p.why));
+    redrawLines();
     api.toast('good', p.why);
-    if (linked.size === cfg.pairs.length) {
+    if (linked.size === cfg.pairs.length && phase === 'bridge') {
+      phase = 'complete';
       el.querySelectorAll('.tw-space:not(.is-linked)').forEach(x => { x.disabled = true; x.classList.add('is-out'); });
       await wait(1400);
       if (!alive) return;
       after.append(h('div', { class: 'tx-spark' }, h('span', { class: 'spark-ico' }, icon('spark')), h('div', {}, h('strong', {}, cfg.sparkTitle), h('p', {}, cfg.spark))));
-      api.prompt(cfg.spark);
+      api.prompt(desktop() ? 'קראו את המסקנה והמשיכו.' : cfg.spark);
       api.remember(cfg.rememberKey, true);
       if (cfg.discovery) api.discover(cfg.discovery);
       api.ready();
@@ -131,6 +164,6 @@ export function mount(el, cfg, api) {
       }
       return { text: 'צפו בשדר. עוד רגע ממשיכים.' };
     },
-    destroy() { alive = false; con?.destroy?.(); }
+    destroy() { alive = false; lineObserver?.disconnect(); cancelAnimationFrame(lineFrame); con?.destroy?.(); }
   };
 }
