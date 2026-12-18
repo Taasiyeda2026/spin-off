@@ -44,8 +44,8 @@ async function runMission(b, id) {
     setInterval(() => {
       const fb = [...document.querySelectorAll('.toast, .discovery:not(.flying)')];
       const hits = [];
-      // the visible part of the page starts under the sticky task bar: a control scrolled under the bar is hidden
-      // by the bar itself (with or without feedback in it), so only controls below it count
+      // the visible part of the page starts under the sticky task bar: the part of a control scrolled under the bar
+      // is hidden by the bar itself (with or without feedback in it), so only the part below it counts
       const bar = document.querySelector('.prompt');
       const top = bar && /sticky|fixed/.test(getComputedStyle(bar).position) ? bar.getBoundingClientRect().bottom : 0;
       for (const f of fb) {
@@ -53,8 +53,10 @@ async function runMission(b, id) {
         for (const c of document.querySelectorAll(SEL)) {
           if (c.disabled || f.contains(c) || c.closest('[hidden], [inert], .toast-region')) continue;
           const r = c.getBoundingClientRect();
-          if (!r.width || (r.top + r.bottom) / 2 < top || r.top > innerHeight) continue;
-          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top);
+          // only the part of the control below the bar is on screen: measure the overlap there
+          const vt = Math.max(r.top, top);
+          if (!r.width || r.bottom - vt < 6 || r.top > innerHeight) continue;
+          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, vt);
           if (w > 6 && h > 6) hits.push(`${(f.innerText || '').replace(/\s+/g, ' ').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).replace(/\s+/g, ' ').trim().slice(0, 24)}`);
         }
       }
