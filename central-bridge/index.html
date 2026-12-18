@@ -36,26 +36,21 @@
   const program = root.dataset.program;
   const incoming = new URLSearchParams(location.search);
 
-  function openCentral(path) {
-    const url = new URL(`${origin}/${path}`);
+  function openCentral(module) {
+    const url = new URL(`${origin}/app/${program}/hub/`);
     if (incoming.get('lang') === 'ar') url.searchParams.set('lang', 'ar');
-    if (incoming.get('code')) url.searchParams.set('code', incoming.get('code'));
-    if (!url.searchParams.get('mode')) url.searchParams.set('mode', 'cloud');
+    const code = incoming.get('code') || '';
+    if (/^[1-9][0-9]{5}$/.test(code)) url.hash = new URLSearchParams({ code }).toString();
+    if (module) url.searchParams.set('open', module);
+    url.searchParams.set('mode', 'cloud');
     location.assign(url.href);
   }
 
   for (const button of document.querySelectorAll('[data-entry="hub"]')) {
-    button.addEventListener('click', () => openCentral(`app/${program}/hub/`));
+    button.addEventListener('click', () => openCentral());
   }
   for (const button of document.querySelectorAll('[data-module]')) {
-    button.addEventListener('click', () => {
-      const module = button.dataset.module;
-      if (module === 'poster') {
-        openCentral(`app/${program}/`);
-        return;
-      }
-      openCentral(`app/${program}/${module}/`);
-    });
+    button.addEventListener('click', () => openCentral(button.dataset.module));
   }
 </script>
 </body>
