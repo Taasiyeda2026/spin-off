@@ -182,7 +182,7 @@ export function roverScene(uid) {
   const rh = RW / k.R['message-field/mars-rover'];
   const rover = cls => `<g class="${cls}"><g transform="translate(${RX} ${RY})">${k.box('message-field/mars-rover', -RW / 2, -rh, RW)}</g></g>`;
   const ground = `<g class="ground-mars">${k.box('message-field/mars-terrain', 0, 480 - 1000 / k.R['message-field/mars-terrain'], 1000)}</g>
-<g class="ground-moon" opacity="0"><path d="M0 382 Q180 372 360 380 T720 378 L1000 372 V480 H0Z" fill="#8e8e8a"/><path d="M0 382 Q180 372 360 380 T720 378 L1000 372" fill="none" stroke="#b9b9b4" stroke-width="3"/><ellipse cx="200" cy="430" rx="56" ry="10" fill="#6f6f6b"/><ellipse cx="560" cy="452" rx="34" ry="7" fill="#6f6f6b"/>${k.rock(880, 400, 2.1, '#9b9b96')}${k.rock(960, 420, 1.4, '#85857f')}</g>`;
+<g class="ground-moon" opacity="0">${k.box('message-field/moon-terrain', 0, 480 - 1000 / k.R['message-field/moon-terrain'], 1000)}</g>`;
   return k.svg('0 0 1000 480', 'פקודה מכדור הארץ לרובוט שנוסע אל סלע, ותשובה ממנו', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 480, 9)}
 <g class="earth tr-slow"><circle cx="${EARTH[0]}" cy="${EARTH[1]}" r="30" fill="#5fc4ff" opacity=".28" filter="url(#${id('glow')})"/><circle cx="${EARTH[0]}" cy="${EARTH[1]}" r="13" fill="url(#${id('earth')})" stroke="#bfe6ff" stroke-width="2"/>${k.tag(EARTH[0], EARTH[1] + 42, 'כדור הארץ', { w: 120, size: 18 })}</g>
