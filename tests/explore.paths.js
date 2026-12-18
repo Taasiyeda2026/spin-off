@@ -20,7 +20,7 @@ const problems = [];
 let count = 0;
 
 async function runPath(b, id, stage, scope, p0) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const ctx = await b.newContext({ viewport: { width: 1366, height: 657 } });
   await ctx.addInitScript(() => { try { sessionStorage.clear(); } catch {} });
   const p = await ctx.newPage();
   const errs = [];

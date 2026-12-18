@@ -97,13 +97,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [desk, desk-short, phone, tablet]
+        # Desktop and laptop only (phones are not a project target). Sizes are the browser's
+        # visible area on a 1366x768 and a 1920x1080 screen at 100% zoom.
+        view: [laptop, desktop]
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
         include:
-          - { view: desk, size: '1280 800', device: '' }
-          - { view: desk-short, size: '1280 560', device: '' }
-          - { view: phone, size: '0 0', device: 'iPhone 13' }
-          - { view: tablet, size: '0 0', device: 'iPad Mini' }
+          - { view: laptop, size: '1366 657', device: '' }
+          - { view: desktop, size: '1920 969', device: '' }
     name: Playthrough (${{ matrix.view }}, ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v4
@@ -131,8 +131,8 @@ jobs:
         run: |
           mkdir -p shots
           node tests/explore.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
-      - name: Wrong tries, each on its own (desk only)
-        if: matrix.view == 'desk'
+      - name: Wrong tries, each on its own (laptop only)
+        if: matrix.view == 'laptop'
         timeout-minutes: 8
         env:
           MISSIONS: ${{ matrix.shard }}
