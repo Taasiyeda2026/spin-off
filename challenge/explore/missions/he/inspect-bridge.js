@@ -32,6 +32,7 @@ const S3 = {
 
 export default {
   id: 'inspect-bridge',
+  layout: 'ref',
   domain: 'inspect',
   domainName: 'בדיקת מקומות',
   title: 'בדיקת גשר',

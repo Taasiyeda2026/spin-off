@@ -19,6 +19,8 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
   // These longer experiments need in-flow feedback and navigation on wide screens.
   // Keep the approved inspect-pipe reference and other missions unchanged.
   root.classList.toggle('flow-feedback-layout', ['cool-drink', 'leak-water', 'navigation-equipment'].includes(mission.id));
+  // Missions brought to the reference standard opt into the master game's 75% scene / 25% rail layout.
+  root.classList.toggle('ref-layout', mission.layout === 'ref');
   let state, current = null, hintLevel = 0, busy = false, curHost = null, curStep = null, coached = false;
 
   // ---------- frame ----------

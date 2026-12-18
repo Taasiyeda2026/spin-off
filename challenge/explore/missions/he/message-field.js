@@ -43,6 +43,7 @@ const S3 = {
 
 export default {
   id: 'message-field',
+  layout: 'ref',
   domain: 'message',
   domainName: 'תקשורת מרחוק',
   title: 'קשר בין קבוצות בשטח',

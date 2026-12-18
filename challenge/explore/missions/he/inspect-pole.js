@@ -37,6 +37,7 @@ const S3 = {
 
 export default {
   id: 'inspect-pole',
+  layout: 'ref',
   domain: 'inspect',
   domainName: 'בדיקת מקומות',
   title: 'בדיקת עמוד חשמל',

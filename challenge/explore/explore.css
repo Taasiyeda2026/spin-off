@@ -949,3 +949,20 @@ button.ft-chip:disabled { opacity: .85; }
     scroll-margin-bottom: 12px;
   }
 }
+
+/* Reference layout (the proportions of the approved master game, inspect-pipe), opt-in per mission with
+   .app.ref-layout. Desktop and laptop: the scene keeps a steady 75% column and the controls a 25% rail at
+   every screen height. When the height is short the picture keeps its own ratio inside the full-width
+   frame (letterboxed), so hotspots stay aligned and the column never shrinks to leave empty gaps. */
+@media (min-width: 961px) {
+  .app.ref-layout :is(.sim-act, .trade, .tx) {
+    grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr);
+    justify-content: stretch; align-items: start; gap: 8px 16px; width: 100%;
+  }
+  .app.ref-layout .sim-act .sim-view,
+  .app.ref-layout .trade .trade-view { width: 100%; background: #030d1d; }
+  .app.ref-layout .sim-act .sim-view > svg { width: 100%; height: auto; max-height: calc(100dvh - 296px); margin-inline: auto; }
+  .app.ref-layout .trade .trade-view > svg { width: 100%; height: auto; max-height: calc(100dvh - 296px); margin-inline: auto; }
+  .app.ref-layout .tx-console .sim-view > svg { width: 100%; height: auto; max-height: calc(100dvh - 300px); margin-inline: auto; }
+  .app.ref-layout .sim-act .sim-read { flex-direction: column; align-items: stretch; gap: 6px; }
+}

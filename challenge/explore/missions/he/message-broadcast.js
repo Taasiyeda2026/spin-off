@@ -35,6 +35,7 @@ const S3 = {
 
 export default {
   id: 'message-broadcast',
+  layout: 'ref',
   domain: 'message',
   domainName: 'תקשורת מרחוק',
   title: 'שידורי טלוויזיה',
