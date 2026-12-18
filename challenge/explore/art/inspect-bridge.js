@@ -123,7 +123,7 @@ export function photoUpdate(svg, s) {
 }
 
 /* ---------- Act 2: safe viewpoints on the banks, and what each one shows ---------- */
-export const POINT_AT = { p1: [132, 372], p2: [54, 482], p3: [946, 482], p4: [868, 372] };
+export const POINT_AT = { p1: [105, 365], p2: [70, 475], p3: [930, 475], p4: [895, 365] };
 // tap targets about 44 px wide even on a phone; kept inside the scene
 export const POINTS = Object.fromEntries(Object.entries(POINT_AT).map(([p, [x, y]]) => { const x0 = Math.max(0, Math.min(880, x - 60)), y0 = y - 60; return [p, [x0, y0, 120, Math.min(120, 540 - y0)]]; }));
 export const SHOWS = { p1: ['top', 'l'], p2: ['l', 'm'], p3: ['m', 'r'], p4: ['top', 'r'] };
@@ -145,7 +145,7 @@ ${stream(id)}
 <g class="cones">${Object.keys(SHOWS).map(p => `<path class="cone cone-${p} tr" d="${SHOWS[p].map(part => cone(p, part)).join(' ')}" fill="#ffe08a" opacity="0"/>`).join('')}</g>
 ${['top', 'l', 'm', 'r'].map(part => `<g class="seen seen-${part} tr" opacity="0">${box(PART[part], '', '#5ee3a1')}</g>`).join('')}
 <g class="q-m tr" opacity="0">${box(PART.base, '', '#ffd36b', '10 8')}${k.tag(PX('m'), WATER + 74, 'מה יש כאן?', { w: 150, bg: '#c2512e', size: 24 })}</g>
-${Object.entries(POINT_AT).map(([p, xy]) => pt(p, xy)).join('')}`, 'bank');
+${Object.entries(POINT_AT).map(([p, [x, y]]) => `<g aria-hidden="true"><rect x="${x-43}" y="${y-43}" width="86" height="86" rx="16" fill="#b69b72" stroke="#f4e6c5" stroke-width="3"/><path d="M${x-36} ${y+35}h72" stroke="#72573a" stroke-width="4"/></g>` + pt(p, [x,y])).join('')}`, 'bank');
 }
 export function bankUpdate(svg, s) {
   const seen = new Set(s.tried.flatMap(p => SHOWS[p]));

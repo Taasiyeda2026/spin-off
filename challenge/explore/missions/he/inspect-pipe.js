@@ -29,6 +29,7 @@ const S3 = {
 
 export default {
   id: 'inspect-pipe',
+  layout: 'ref',
   domain: 'inspect',
   domainName: 'בדיקת מקומות',
   title: 'צילום בתוך צינור',
@@ -53,14 +54,14 @@ export default {
       predict:{q:'פנס חזק יאיר גם אחרי הפנייה?',options:[{v:'yes',label:'כן'},{v:'no',label:'לא',ok:true}],match:'צדקתם!',miss:'הפעם הפתיע!'},
       init: { light: 0, leaves: false, tried: [], bend: false },
       hits: [
-        { k: 'leaves', area: PIPE.leaves, label: 'העלים ליד הפתח' },
-        { k: 'bend', area: PIPE.bend, label: 'הפנייה של הצינור' }
+        { k: 'leaves', area: PIPE.leaves, label: 'העלים ליד הפתח', show: s => !s.bend },
+        { k: 'bend', area: PIPE.bend, label: 'הפנייה של הצינור', show: s => s.light === 2 && !s.bend }
       ],
       controls: [{ c: 'light', type: 'seg', label: 'פנס', icon: 'spark', options: [{ v: 0, label: 'כבוי' }, { v: 1, label: 'חלש' }, { v: 2, label: 'חזק' }] }],
       readout: s => [
         { icon: 'spark', label: 'עוצמת אור', value: s.light === 0 ? 'חשוך בפנים' : s.light === 1 ? 'תחילת הצינור מוארת' : 'אור חזק פנימה', tone: s.light === 2 ? 'warn' : s.light === 1 ? 'cool' : 'dim' }
       ],
-      prompt: 'בדקו מה נמצא בשפת הפתח.',
+      prompt: 'געו בעלים שבפתח הצינור.',
       say: S1,
       act(s, a, t) {
         if (a.k === 'leaves') { s.leaves = true; return { toast: ['info', t.leaves, 3200], prompt: 'הדליקו פנס והסתכלו פנימה.' }; }
@@ -78,7 +79,7 @@ export default {
       conclusion: 'מעבר לפנייה האור הישיר אינו מגיע.',
       rememberKey: 'light',
       discovery: { id: 'light', icon: 'question', text: 'חושך ופנייה מסתירים חלק מהצינור.' },
-      demo: [{c:'predict',v:'no'}, { k: 'leaves' }, { k: 'bend' }, { toast: /חשוך/, what: 'too dark' }, { c: 'light', v: 1 }, { c: 'light', v: 2 }, { shot: '02a-light' }, { k: 'bend' }, { toast: /נעצר בפנייה/, what: 'light does not turn the bend' }]
+      demo: [{c:'predict',v:'no'}, { k: 'leaves' }, { c: 'light', v: 1 }, { c: 'light', v: 2 }, { shot: '02a-light' }, { k: 'bend' }, { toast: /נעצר בפנייה/, what: 'light does not turn the bend' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -100,12 +101,12 @@ export default {
         ], show: s => s.step === 3 && !s.counted }
       ],
       readout: s => [{ icon: 'search', label: 'מרחק מהפתח', value: `${s.step} מ׳`, tone: s.step === 3 ? 'good' : s.step > 0 ? 'cool' : 'dim' }],
-      prompt: 'הסתכלו על העלים ועל הטבעות.',
+      prompt: 'געו בערמת העלים במרכז הצינור.',
       say: {look:'איך ייראו הטבעות כשנתקרב?',move:'הטבעות והעלים גדלים יחד.',wrong:'בדקו כמה צעדים של מטר עברתם.',right:'שלושה מטרים. העלים לא גדלו.'},
       act(s,a,t) {
-        if(a.k==='obj'){s.looked=true;return {prompt:'קדמו את המצלמה.',toast:['info',t.look]};}
-        if(a.c==='fwd' && s.step<3){s.step++;return {prompt:s.step===3?'כמה מטרים המצלמה עברה?':'מה השתנה בתמונה?',toast:['info',t.move]};}
-        if(a.c==='back' && s.step>0){s.step--;return {prompt:'השוו שוב את הטבעות לעלים.',silent:true};}
+        if(a.k==='obj'){s.looked=true;return {prompt:'לחצו ״מתקדמים מטר״ והשוו את התמונה.',toast:['info',t.look]};}
+        if(a.c==='fwd' && s.step<3){s.step++;return {prompt:s.step===3?'בחרו כמה מטרים המצלמה עברה.':'לחצו ״מתקדמים מטר״ והשוו שוב.',toast:['info',t.move]};}
+        if(a.c==='back' && s.step>0){s.step--;return {prompt:'לחצו ״מתקדמים מטר״ והשוו שוב.',silent:true};}
         if(a.c==='count' && s.step===3){
           if(a.v!=='3')return {toast:['info',t.wrong]};
           s.counted=true;return {toast:['good',t.right],done:true,play:'find'};
@@ -163,7 +164,7 @@ export default {
       trueTag: 'זה קורה באמת',
       trueStory: 'בחלל כמעט אין אוויר שמפזר אור. הצל כהה מאוד. אסטרונאוטים משתמשים בפנסי קסדה.',
       source: 'מקור: NASA, תמונה אסטרונומית יומית (APOD)',
-      promptBridge: 'מה דומה? געו בכל דבר מהחצר.',
+      promptBridge: 'בחרו דבר מהחצר ואז את התאום שלו בחלל.',
       bridgeQ: 'הצינור והחלל: אותה חידה',
       earthHead: 'בצינור', earthHeadIcon: 'pipe',
       spaceHead: 'בחלל',
@@ -189,7 +190,7 @@ export default {
         { icon: 'scale', label: 'מה הוא צריך?', text: 'לדעת איפה הבעיה ומה גודלה.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'איך הייתם מציעים לבדוק את הצינור? גבשו רעיון משלכם.',
+      open: 'בחרו שאלת חקר. בהמשך גבשו רעיון משלכם בכיתה.',
       ask:['איך מודדים מרחק בתמונה?','מה יש אחרי הפנייה?','מה גורם לצינורות להיסתם?'],
       hint: 'הסבירו לחבר: למה קשה לראות אחרי הפנייה?',
       replay: 'משחקים שוב',
