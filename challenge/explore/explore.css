@@ -965,3 +965,181 @@ button.ft-chip:disabled { opacity: .85; }
     width: min(100%, calc((100dvh - 296px) * var(--ar, 1.9))); justify-self: center;
   }
 }
+
+/* The match layer follows the buttons, rather than drawing a short line at a fixed row. */
+.bridge { position: relative; }
+.bridge-lines { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+
+/* Desktop inquiry: actual browser viewport, natural-size scenes, and a wide readable feedback area.
+   Keep the phone/tablet layout unchanged. The dock is in flow, so it cannot cover the last card. */
+@media (min-width: 961px) {
+  .hud, .prompt, .dock { position: relative; top: auto; bottom: auto; }
+  .hud { padding-block: 5px 4px; }
+  .hud-progress { margin-top: 4px; }
+  .prompt { margin: 5px 0 6px; padding: 6px 12px; min-height: 56px; border-radius: var(--r); border-top: 1px solid var(--line); }
+  .prompt:not(:has(.fb-slot .toast, .fb-slot .discovery)) { grid-template-columns: auto minmax(0, 1fr); }
+  .prompt:not(:has(.fb-slot .toast, .fb-slot .discovery)) .fb-slot { display: none; }
+  .task-attention { animation: taskAttention .85s ease-in-out 3; }
+  @keyframes taskAttention {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(75, 238, 255, 0); }
+    50% { box-shadow: 0 0 0 2px rgba(75, 238, 255, .65), 0 0 16px rgba(75, 238, 255, .26); }
+  }
+  .step-title { line-height: 1.35; }
+  .dock { min-height: 56px; margin: 4px 0 0; padding: 2px 0 4px; background: none; }
+  .next-btn { min-height: 48px; }
+  .stage :is(button, [role=button], svg, .scene-hit, .insight, .trade-out) { scroll-margin: 8px; }
+
+  /* The visual and its overlay share exactly the same rectangle: no letterboxed hit targets. */
+  .app.ref-layout :is(.sim-act, .trade, .touch) {
+    grid-template-columns: minmax(0, min(65%, calc(var(--stage-room) * var(--ar, 1.9)))) minmax(0, 1fr);
+    gap: 6px 14px; align-content: start;
+  }
+  .app.ref-layout :is(.sim-act .sim-view, .trade .trade-view, .rest-stage) {
+    width: min(100%, calc(var(--stage-room) * var(--ar, 1.9)));
+    justify-self: center;
+  }
+  .app.ref-layout :is(.sim-act .sim-view, .trade .trade-view) > svg { max-height: none; }
+  .app.ref-layout .sim-act .sim-read { flex-direction: row; align-items: center; }
+  .sim-ctrls { gap: 6px; }
+  .sim-btn, .rest-measure { min-height: 44px; }
+  .scene-hit:not(:disabled) { border-color: rgba(255,255,255,.8); border-style: dashed; box-shadow: 0 0 0 1px rgba(2,9,24,.5) inset; }
+  .scene-hit[aria-pressed="true"]:not(:disabled), .scene-hit:hover:not(:disabled) { border-style: solid; border-color: var(--cyan); }
+  .btn:disabled, .tw:disabled, .ft-walk:disabled { cursor: default; }
+  .ft-walk:disabled, .ft-walk[data-not-ready="true"] { opacity: .5; box-shadow: none; }
+
+  /* Discoveries use the full available text area, and the acknowledgment never squeezes it. */
+  :is(.discovery.disc-inline, .discovery.in-slot) {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr);
+    gap: 5px 8px; padding: 8px 10px; margin-top: 6px;
+    align-items: start; box-shadow: none;
+  }
+  :is(.discovery.disc-inline, .discovery.in-slot) .disc-ico { width: 32px; height: 32px; border-radius: 9px; }
+  :is(.discovery.disc-inline, .discovery.in-slot) .disc-ico svg { width: 22px; height: 22px; }
+  :is(.discovery.disc-inline, .discovery.in-slot) strong { font-size: 1rem; line-height: 1.4; }
+  :is(.discovery.disc-inline, .discovery.in-slot) .disc-ok {
+    grid-column: 2; justify-self: end; min-height: 44px; margin: 0; padding: 0 14px;
+  }
+  .discovery.in-slot { width: 100%; margin: 0; }
+  .trade-out { min-width: 0; }
+  .trade-out .insight { margin: 0; }
+  .predict { margin-top: 0; padding: 8px 10px; }
+  .predict-q { margin-bottom: 5px; }
+  .predict-opts { gap: 5px; }
+  .predict-opt { min-height: 44px; padding: 6px 12px; }
+
+  /* Once both choices have been tried, keep their evidence, the question and its conclusion side by side. */
+  .app.ref-layout .trade:has(.need) { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
+  .trade:has(.need) > .trade-view { grid-row: 2; }
+  .trade:has(.need) > .trade-row { grid-column: 1; grid-row: 3; }
+  .trade:has(.need) > .trade-out {
+    grid-column: 2; grid-row: 2 / span 2; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 8px;
+  }
+  .trade:has(.need) .trade-results { grid-column: 1; grid-template-columns: 1fr; gap: 5px; }
+  .trade:has(.need) .need { grid-column: 2; margin: 0; padding: 8px; }
+  .trade:has(.need) .need-q { margin-bottom: 5px; font-size: 1rem; }
+  .trade:has(.need) .need-opt { min-height: 44px; padding: 5px 9px; }
+  .trade:has(.need) .need-opts { gap: 5px; }
+  .trade:has(.need) .disc-inline { margin: 0; }
+  .trade:has(.need) .predict { grid-column: 1 / -1; }
+
+  /* Drink: separate the temperature and feeling callouts; the hand is evidence only after a touch. */
+  .rest .therm-a { transform: translate(176px, 190px); }
+  .rest .therm-b { transform: translate(602px, 190px); }
+  .rest.show-rock:not(.hand-hot) .hand, .rest.measured .hand { opacity: 0; }
+  .app.ref-layout .fairtest {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 5px 12px; align-content: start;
+  }
+  .app.ref-layout .fairtest > .ft-cards { grid-row: 2 / span 4; }
+  .ft-card { padding: 8px; gap: 5px; }
+  .ft-body { padding: 0; gap: 12px; }
+  .ft-therm { height: clamp(84px, calc(var(--stage-room) * .24), 140px); }
+  .ft-pic .bmini { width: clamp(44px, calc(var(--stage-room) * .115), 66px); }
+  .ft-chips { gap: 4px; }
+  .ft-chip { min-height: 44px; font-size: 1rem; gap: 5px; padding: 3px 8px; }
+  button.ft-chip:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cyan); }
+  button.ft-chip:not(:disabled)::after { content: '↻ שינוי'; font-size: .8rem; color: var(--cyan); grid-column: 1 / -1; text-align: end; line-height: 1; }
+  .ft-b .ft-chip { cursor: default; }
+  .ft-trail { width: min(100%, 360px); justify-self: center; }
+  .ft-walk { min-height: 44px; }
+  .fairtest .trade-out { display: grid; gap: 5px; }
+  .fairtest .trade-out:empty { display: none; }
+  .fairtest .trade-out .predict.is-chosen { margin: 0; }
+  .fairtest .ft-row { margin: 2px 0; }
+  .fairtest .ft-row svg { vertical-align: middle; }
+
+  /* Comfort: move the station marker inside its outline and tint the existing shaded bench. */
+  .st-c .station-marker { transform: translate(712px, 494px); }
+  .bn.in-shade .bench-surface { filter: var(--bench-shade); }
+
+  /* Transmission: active console first, then a wide matching board next to the accumulated evidence. */
+  .app.ref-layout .tx, .tx {
+    grid-template-columns: minmax(0, 73%) minmax(0, 1fr);
+    gap: 6px 12px; align-content: start;
+  }
+  .tx > .tx-console { grid-column: 1; grid-row: 2; padding: 7px; }
+  .tx > .tx-view { grid-column: 2; grid-row: 2; align-self: start; width: 100%; aspect-ratio: auto; }
+  .tx-station { position: relative; aspect-ratio: 800 / 340; }
+  .tx-caption { position: relative; inset: auto; }
+  .tx-caption p { border: 0; border-radius: 0; padding: 5px 8px; font-size: 1rem; line-height: 1.35; }
+  .tx:not(:has(.tx-console:not([hidden]))) > .tx-view { width: min(100%, calc(max(0px, var(--stage-room) - 64px) * 2.35)); }
+  .tx-bar { margin-bottom: 5px; }
+  .tx-console .sim-view { --console-ar: 1.9; width: min(100%, calc(max(0px, var(--stage-room) - 112px) * var(--console-ar))); margin-inline: auto; }
+  .app.ref-layout .tx-console .sim-view > svg { max-height: none; }
+  .tx-console .sim-read { margin-top: 5px; }
+  .tx-console .sim-ctrls { margin-top: 5px; }
+  .orbit-wrap { grid-template-columns: minmax(0, 2.7fr) minmax(180px, 1fr); gap: 8px; }
+  .orbit-box { padding: 7px; gap: 5px; }
+  .of-face { min-height: 112px; padding: 5px; gap: 4px; }
+  .of-bar { min-height: 42px; }
+  .of-go { min-height: 44px; }
+  .orbit-map { align-self: center; }
+  .orbit > text { font-size: 28px; }
+  .orbit > text:last-child { font-size: 20px; }
+
+  .app.ref-layout .tx:has(.tx-after:not([hidden])), .tx:has(.tx-after:not([hidden])) {
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  .tx:has(.tx-after:not([hidden])) > .tx-view { grid-column: 1; grid-row: 2; }
+  .tx:has(.tx-after:not([hidden])) > .tx-console { grid-column: 1; grid-row: 3; }
+  .tx:has(.tx-after:not([hidden])) .tx-station { max-height: 90px; }
+  .tx:has(.tx-after:not([hidden])) .tx-console .sim-view {
+    width: min(100%, calc(max(80px, var(--stage-room) - 220px) * var(--console-ar)));
+  }
+  .tx:has(.tx-after:not([hidden])) .orbit-wrap { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .tx:has(.tx-after:not([hidden])) .orbit-map { width: min(100%, calc(max(75px, var(--stage-room) - 260px) * 2.17)); justify-self: center; }
+  .tx:has(.tx-after:not([hidden])) .orbit-box { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  .tx:has(.tx-after:not([hidden])) .of-title, .tx:has(.tx-after:not([hidden])) .of-where { grid-column: 1 / -1; }
+  .tx:has(.tx-after:not([hidden])) .of-faces { grid-column: 1 / -1; }
+  .tx:has(.tx-after:not([hidden])) .of-face { min-height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) 16px; }
+  .tx:has(.tx-after:not([hidden])) .of-read { grid-column: 1 / -1; }
+  .tx:has(.tx-after:not([hidden])) .orbit > text:not(:last-child) { font-size: 34px; }
+  .tx:has(.tx-after:not([hidden])) .of-bar { min-height: 22px; height: 22px; }
+  .tx > .tx-after:not([hidden]) {
+    grid-column: 2; grid-row: 2 / span 2; display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 6px 10px; align-items: start;
+  }
+  .tx-after > .br-wrap { grid-column: 1; grid-row: 1 / span 3; }
+  .tx-after > .tx-true { grid-column: 2; grid-row: 1; }
+  .tx-after > .tx-spark { grid-column: 2; grid-row: 2; }
+  .tx-after > .disc-inline { grid-column: 2; grid-row: 3; }
+  .tx-after > :is(.tx-true, .br-wrap, .tx-spark, .disc-inline) { margin: 0; }
+  .tx-true, .tx-spark { padding: 7px 9px; }
+  .tx-spark { gap: 7px; }
+  .tx-spark strong { font-size: 1rem; }
+  .bridge-lines { display: block; }
+  .bridge .beam { display: none; }
+  .bridge { grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 4px; }
+  .br-col { gap: 5px; }
+  .tw { font-size: 1rem; line-height: 1.3; padding: 6px 7px; gap: 5px; }
+  .tw svg { width: 20px; height: 20px; }
+  .tw-space.is-linked { animation: none; }
+  .tw-space em { font-size: .9rem; }
+  .report .rep-open { max-width: none; }
+  .report .rep-actions { gap: 6px; }
+}
+@media (min-width: 961px) and (prefers-reduced-motion: reduce) {
+  .task-attention { animation: none; }
+}

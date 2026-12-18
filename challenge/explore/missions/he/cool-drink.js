@@ -65,15 +65,15 @@ export default {
       t0: 18,
       start: { a: { place: 'side', color: 'dark', water: 'half' }, b: { place: 'inside', color: 'light', water: 'full' } },
       factors: [
-        { id: 'place', label: 'איפה', icon: 'sun', values: [{ id: 'side', label: 'כיס הצד' }, { id: 'inside', label: 'תא פנימי' }] },
+        { id: 'place', label: 'מיקום', icon: 'sun', values: [{ id: 'side', label: 'כיס הצד' }, { id: 'inside', label: 'תא פנימי' }] },
         { id: 'color', label: 'צבע', icon: 'drop', values: [{ id: 'dark', label: 'כהה' }, { id: 'light', label: 'בהיר' }] },
-        { id: 'water', label: 'מים', icon: 'thermo', values: [{ id: 'half', label: 'חצי' }, { id: 'full', label: 'מלא' }] }
+        { id: 'water', label: 'כמות מים', icon: 'thermo', values: [{ id: 'half', label: 'חצי' }, { id: 'full', label: 'מלא' }] }
       ],
       // a simple model of one hour on the trail: the side pocket meets the sun, a dark bottle takes more
       // heat in the sun, and less water warms up faster
       model: s => 18 + (s.place === 'side' ? 6 : 2) + (s.color === 'dark' ? (s.place === 'side' ? 2 : .5) : 0) + (s.water === 'half' ? 2 : 0),
       predict: {
-        q: 'מה מחמם הכי הרבה, לדעתכם?',
+        q: 'בחרו השערה: מה מחמם הכי הרבה?',
         options: [{ v: 'place', label: 'המקום', ok: true }, { v: 'color', label: 'הצבע' }, { v: 'water', label: 'כמות המים' }],
         match: 'ניחשתם נכון!',
         miss: 'ניחשתם אחרת. בשביל זה בודקים!'
@@ -83,10 +83,12 @@ export default {
         { name: 'walk again with nothing changed', demo: [{ tap: '.ft-walk' }, { wait: 2600 }, { tap: '.ft-walk' }, { toast: /עדיין 3 דברים/ }] },
         { name: 'walk with two things still different', demo: [{ tap: '.ft-walk' }, { wait: 2600 }, { tap: '.ft-chip' }, { tap: '.ft-walk' }, { toast: /עדיין 2 דברים/ }] }
       ],
-      prompt1: 'לחצו כדי ללכת שעה.',
+      prompt1: 'לחצו על ״הולכים שעה״ להשוואה ראשונה.',
       firstMsg: 'א׳ התחמם יותר. אבל שלושה דברים שונים!',
-      prompt2: 'שנו את א׳ עד שרק דבר אחד שונה.',
-      diffText: n => n === 1 ? 'עכשיו רק דבר אחד שונה. אפשר לבדוק!' : n === 0 ? 'הבקבוקים זהים לגמרי.' : `${n} דברים שונים בין הבקבוקים`,
+      prompt2: 'לחצו על תכונות בקבוק א׳ והשאירו רק הבדל אחד.',
+      promptReady: 'רק דבר אחד שונה. לחצו על ״הולכים שעה״.',
+      promptUntested: 'את זה כבר בדקתם. השאירו הבדל אחר.',
+      diffText: n => n === 1 ? 'עכשיו רק דבר אחד שונה. אפשר לבדוק!' : n === 0 ? 'הבקבוקים זהים. השאירו הבדל אחד.' : `${n} הבדלים. לבדיקה חוזרת דרוש רק הבדל אחד.`,
       tooMany: n => `עדיין ${n} דברים שונים. לא נדע מה גרם להבדל.`,
       none: 'הכול זהה. השאירו דבר אחד שונה.',
       results: {
@@ -94,7 +96,7 @@ export default {
         color: 'רק הצבע שונה: כמעט אין הבדל. בתוך התרמיל אין שמש.',
         water: 'רק כמות המים שונה: חצי בקבוק התחמם קצת יותר.'
       },
-      promptMore: left => `עוד לא בדקתם: ${left.join(', ')}. שנו את בקבוק א׳, ולכו שוב.`,
+      promptMore: left => `נותר לבדוק: ${left.join(', ')}. שנו את א׳.`,
       tableTitle: 'כמה כל דבר הוסיף:',
       conclusion: 'המקום משנה הכי הרבה. גילינו כי שינינו דבר אחד בכל פעם.',
       rememberKey: 'fair',

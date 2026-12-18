@@ -19,6 +19,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
   const stageNames = mission.stageNames || t.stages;
   // Missions brought to the reference standard opt into the master game's 75% scene / 25% rail layout.
   root.classList.toggle('ref-layout', mission.layout === 'ref');
+  const desktop = () => matchMedia('(min-width: 961px)').matches;
   let state, current = null, hintLevel = 0, busy = false, curHost = null, curStep = null, coached = false;
 
   // ---------- frame ----------
@@ -71,7 +72,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
       const title = stageEl.querySelector('.step-title');
       const titleH = title ? title.offsetHeight + 8 : 0;
       const top = stageEl.offsetTop;
-      root.style.setProperty('--stage-room', Math.max(240, window.innerHeight - top - titleH - dock.offsetHeight - 12) + 'px');
+      root.style.setProperty('--stage-room', Math.max(0, window.innerHeight - top - titleH - dock.offsetHeight - 8) + 'px');
     }
     else {
       const top = stageEl.getBoundingClientRect().top + window.scrollY;
@@ -82,7 +83,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
   const layoutObserver = new ResizeObserver(fitViewport);
   layoutObserver.observe(hud);
   layoutObserver.observe(prompt);
-  layoutObserver.observe(nextBtn);
+  layoutObserver.observe(dock);
   window.addEventListener('resize', fitViewport, { passive: true });
   fitViewport();
 
@@ -151,25 +152,33 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
     stageEl.append(host);
     stageEl.scrollTop = 0;
     window.scrollTo({ top: 0 });
+    let firstPrompt = true;
     const mech = MECHANICS[step.mechanic];
     const api = {
       lang, t, mission, state,
       // the task bar gives the instruction; when a step's conclusion is already on screen, it is not repeated there
       prompt: text => {
         const shown = [...stageEl.querySelectorAll('.insight')].some(n => n.textContent.trim().includes(String(text).trim()));
-        promptText.textContent = shown ? t.readConclusion : text; pulse(prompt, 'prompt-in');
+        const instruction = shown ? t.readConclusion : text;
+        const changed = firstPrompt || promptText.textContent !== instruction;
+        promptText.textContent = instruction;
+        if (desktop()) {
+          if (changed) pulse(prompt, 'task-attention');
+        } else pulse(prompt, 'prompt-in');
+        firstPrompt = false;
+        fitViewport();
       },
       toast, play,
       ready: label => {
         nextBtn.querySelector('span').textContent = label || t.next; nextBtn.hidden = false; pulse(nextBtn, 'pop');
         // the conclusion is not left under the next button (a phone scrolls it into view above the button)
         const last = [...stageEl.querySelectorAll('.insight, .disc-inline')].pop();   // a discovery under it too
-        if (last) requestAnimationFrame(() => last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+        if (last && !desktop()) requestAnimationFrame(() => last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       },
       unready: () => { nextBtn.hidden = true; },
       done: () => advance(),
       resetHints: () => { hintLevel = 0; renderPips(); },
-      highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } },
+      highlight: el => { if (el) { if (!desktop()) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } },
       remember: (k, v) => { state.found[k] = v; },
       restart: () => restart(),
       asset: p => new URL(`../${p}`, import.meta.url).href,
@@ -191,7 +200,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
   // the hand shows only the very first action of the mission (and the briefing's start button): after that,
   // the child finds the next control by reading, which is part of the inquiry
   function coach(host, el, kind) {
-    if (!el) return;
+    if (!el || desktop()) return;
     if (curStep?.stage > 0) { if (coached) return; coached = true; }
     const hand = h('span', { class: `coach coach-${kind}`, 'aria-hidden': 'true' }, h('span', { class: 'coach-ring' }), iconFrom('hand'));
     el.classList.add('has-coach');
@@ -216,7 +225,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
     let filed = false;
     const file = animate => {
       if (filed) return; filed = true;
-      if (!animate || !card.isConnected) { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); return; }
+      if (!animate || !card.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); return; }
       const r = card.getBoundingClientRect();
       card.inert = true;   // on its way to the file: nothing to press
       card.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;transform:none`;
@@ -231,7 +240,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
     if (box) {
       box.append(card);
       pending.push(file);
-      requestAnimationFrame(() => card.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
+      if (!desktop()) requestAnimationFrame(() => card.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
     } else {
       card.classList.remove('disc-inline');
       toast.hold(card, how => file(how !== 'cleared'));
@@ -259,7 +268,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
     toast('hint', hnt.text, 0, { hold: 'stage' });
     if (hintLevel === 2) api0().highlight(hnt.el);
   }
-  const api0 = () => ({ highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } } });
+  const api0 = () => ({ highlight: el => { if (el) { if (!desktop()) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } } });
 
   let lastFocus = null;
   function askRestart() { lastFocus = document.activeElement; dialog.hidden = false; dialog.querySelector('.btn-primary').focus(); }

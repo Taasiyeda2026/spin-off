@@ -64,7 +64,7 @@ export function mount(el, cfg, api) {
     out.append(box);
     pulse(box, 'pop');
     api.prompt(cfg.need.q);
-    box.scrollIntoView?.({ block: 'nearest' });
+    if (!matchMedia('(min-width: 961px)').matches) box.scrollIntoView?.({ block: 'nearest' });
   }
 
   function choose(o, b) {
