@@ -46,6 +46,7 @@ export function mount(el, cfg, api) {
         await wait(1800);
         if (!alive) return;
         phase = 'rock';
+        if (matchMedia('(min-width: 961px)').matches) { bA.disabled = true; bB.disabled = true; }
         bRock.hidden = false;
         svg.classList.add('show-rock');
         api.prompt(cfg.prompt2);
@@ -58,6 +59,7 @@ export function mount(el, cfg, api) {
       hot = true;
       felt.clear();
       svg.classList.add('hand-hot');
+      if (matchMedia('(min-width: 961px)').matches) { bRock.hidden = true; bA.disabled = false; bB.disabled = false; }
       api.play('find');
       api.toast('info', cfg.handMsg, 2600);
       ['a', 'b'].forEach(k => { svg.querySelector(`.bubble-${k}`).setAttribute('class', `bubble bubble-${k}`); svg.querySelector(`.feel-${k}`).setAttribute('class', `feel feel-${k}`); });
@@ -78,6 +80,7 @@ export function mount(el, cfg, api) {
       await wait(1600);
       if (!alive) return;
       phase = 'measure';
+      if (matchMedia('(min-width: 961px)').matches) { bA.disabled = true; bB.disabled = true; }
       measure.hidden = false;
       api.prompt(cfg.prompt4);
       api.coach(measure, 'tap');
@@ -90,6 +93,10 @@ export function mount(el, cfg, api) {
     measure.disabled = true;
     api.play('stage');
     svg.classList.add('measured');
+    if (matchMedia('(min-width: 961px)').matches) {
+      svg.classList.remove('show-rock', 'hand-hot');
+      bA.disabled = true; bB.disabled = true;
+    }
     for (const k of ['a', 'b']) {
       const t = cfg.temps[k];
       const fill = svg.querySelector(`.therm-${k} .th-fill`);
