@@ -1,8 +1,10 @@
 // מרחב חקר: שתייה בטיול. כל הטקסט והנתונים של המשימה, בלי לוגיקה.
 // מקור התוכן: challenge/cool-drink.html (״שתייה בטיול״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · ניסוי ראשון (מרגישים או מודדים?) · ניסוי שני (מה באמת שונה?) · מה חשוב? · שדר מהחלל · האתגר נחשף (כ־7 דקות).
-import { restScene, TOUCH, trailScene, bottleMini, packScene, orbitScene, ORBIT } from '../../art/cool-drink.js';
+import { initTheme, restScene, TOUCH, trailScene, bottleMini, packScene, orbitScene, ORBIT } from '../../art/cool-drink.js';
 import { stationScene } from '../../space/art.js';
+
+initTheme();
 
 const HOT = { level: .95, text: 'יותר מ־100°' }, COLD = { level: .04, text: 'פחות ממינוס 100°' }, MID = { level: .55, text: 'מתקרר…' }, STILL = { level: .85, text: 'עדיין חם' };
 

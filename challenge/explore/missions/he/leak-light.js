@@ -1,8 +1,10 @@
 // מרחב חקר: האור בכיתה. כל הטקסט והנתונים של המשימה; הכללים קצרים ונשענים על הטקסטים שכאן.
 // מקור התוכן: challenge/leak-light.html (״האור בכיתה״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · מתי הבודק מגיע (התקלה נעלמת; שמים לב רק כשמסתכלים) · מה נחשב ״אירוע״ (הגדרה משנה את הספירה) · מה חשוב? · שדר מהחלל (ג׳ירוסקופ בהאבל) · האתגר נחשף.
-import { dayScene, dayUpdate, minuteScene, minuteUpdate, DIPS, cornerScene, cornerUpdate, gyroScene, gyroUpdate } from '../../art/leak-light.js';
+import { initTheme, dayScene, dayUpdate, minuteScene, minuteUpdate, DIPS, cornerScene, cornerUpdate, gyroScene, gyroUpdate } from '../../art/leak-light.js';
 import { craftScene } from '../../space/art.js';
+
+initTheme();
 
 const count = min => DIPS.filter(([, w]) => w >= min).length;
 const S1 = {
@@ -62,7 +64,6 @@ export default {
       ],
       readout: s => ({ icon: 'check', label: 'ביקורים', value: s.visits.length ? `${s.visits.length}, הכול תקין` : 'עוד לא' }),
       prompt: 'מתי להזמין את איש התחזוקה?',
-      coach: 'c:visit',
       say: S1,
       act(s, a, t) {
         if (a.c === 'visit') {

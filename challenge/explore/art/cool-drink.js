@@ -2,6 +2,26 @@
 // The same two bottles appear in every scene: A (darker, from the side pocket) and B (clear, from inside).
 import * as k from './kit.js';
 
+const THEME_ID = 'cd-theme';
+const THEME_CSS = `
+.app.mission-cool-drink .stage-briefing .brief-mission { display: none; }
+.app.mission-cool-drink .coach { display: none; }
+@media (min-width: 961px) {
+  .app.mission-cool-drink .touch:has(.rest-measure[hidden]) {
+    grid-template-columns: minmax(0, min(100%, calc(var(--stage-room) * 1.92)));
+    justify-content: center;
+  }
+  .app.mission-cool-drink .touch:has(.rest-measure[hidden]) > :is(.row, .trade-out) {
+    display: none;
+  }
+}
+`;
+export function initTheme() {
+  if (typeof document === 'undefined') return;
+  document.getElementById('app')?.classList.add('mission-cool-drink');
+  if (!document.getElementById(THEME_ID)) document.head.append(Object.assign(document.createElement('style'), { id: THEME_ID, textContent: THEME_CSS }));
+}
+
 // The painted bottles are empty, with real transparency. The water is a live layer behind the bottle picture,
 // clipped to the inside of the bottle, so its level can change.
 const BW = 70, BH = 230, BX = 10, BY = 2; // the picture inside the bottle's 90×240 local box
@@ -107,7 +127,6 @@ export function orbitScene(uid) {
   <circle cx="${ORBIT.cx}" cy="${ORBIT.cy}" r="96" fill="none" stroke="#8fd0ff" stroke-width="5" opacity=".35"/>
   <circle cx="${ORBIT.cx}" cy="${ORBIT.cy}" r="96" fill="url(#${id('night')})"/></g>
 <g class="orb-st"><circle r="30" class="st-halo"/><rect x="-26" y="-6" width="18" height="12" fill="#2e5aa8" stroke="#9cc0ff"/><rect x="8" y="-6" width="18" height="12" fill="#2e5aa8" stroke="#9cc0ff"/><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#dfe6ee"/><rect class="face-s" x="5" y="-9" width="4" height="18" fill="#ffb43b"/><rect class="face-d" x="-9" y="-9" width="4" height="18" fill="#6fa8ff"/></g>
-<g transform="translate(70 28)"><rect x="-58" y="-17" width="116" height="30" rx="15" fill="#0b1a33" stroke="#4beeff" stroke-opacity=".5"/><text y="5" text-anchor="middle" font-size="16" font-weight="800" fill="#b9d3e5" font-family="Heebo, sans-serif">המחשה</text></g>
-<text x="12" y="448" font-size="15" fill="#9fb4d6" font-family="Heebo, sans-serif" direction="rtl" text-anchor="end">לא בקנה מידה: התחנה קרובה הרבה יותר לכדור הארץ</text>
+<text x="500" y="446" text-anchor="middle" font-size="15" font-weight="700" fill="#9fb4d6" font-family="Heebo, sans-serif">לא בקנה מידה: התחנה קרובה הרבה יותר לכדור הארץ</text>
 </svg>`;
 }
