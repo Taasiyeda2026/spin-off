@@ -15,6 +15,10 @@
 .xp-figure[data-fx="space"] .xp-img { filter: saturate(1.15) contrast(1.06); }
 .xp-fx { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .xp-fx svg { width: 100%; height: 100%; display: block; }
+.xp-fx svg { position: absolute; inset: 0; }
+.xp-layer { position: absolute; height: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45)); animation: xp-layer-in .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes xp-layer-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .xp-layer { animation: none; } }
 .xp-area { position: absolute; z-index: 2; border: 3.5px dashed var(--warn); border-radius: 14px; background: rgba(255, 211, 107, .10); box-shadow: 0 0 0 2000px rgba(2, 9, 24, .34); pointer-events: none; transition: all .35s cubic-bezier(.2, .8, .2, 1); }
 
 /* FX subtle animations */
