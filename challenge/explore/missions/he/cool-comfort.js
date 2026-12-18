@@ -33,6 +33,7 @@ const S3 = {
 
 export default {
   id: 'cool-comfort',
+  layout: 'ref',
   domain: 'cool',
   domainName: 'חימום וקירור',
   title: 'נוחות בימי חום וקור',
@@ -141,6 +142,7 @@ export default {
       conclusion: 'הצל זז עם השמש, תמיד לצד השני.',
       rememberKey: 'shadow',
       discovery: { id: 'shadow', icon: 'sun', text: 'מקום מוצל בבוקר יכול להיות בשמש בצהריים.' },
+      paths: [{ name: 'skip an hour', demo: [{ k: 'wall' }, { c: 't', v: 2 }, { toast: /נסו קודם/ }] }],
       demo: [{ k: 'wall' }, { c: 't', v: 1 }, { shot: '03a-guess' }, { k: 'east' }, { toast: /הצל ברח/, what: 'a wrong guess: the shade ran elsewhere' }, { k: 'tree' }, { c: 't', v: 2 }, { k: 'east' }, { toast: /ניחשתם/, what: 'the afternoon guess is right' }]
     } }] },
 
