@@ -93,13 +93,20 @@ export function streetUpdate(svg, s) {
   }
 }
 
+/** The painted pole seen from the side (90°): the cross-arm end-on, so the three insulators stand one behind the
+ *  other and only the nearest shows. Same height and the same arm line as the front view drawn by poleTop(). */
+function poleSide(x, y, w) {
+  const H = w / k.R['inspect-pole/power-pole'], ws = H * k.R['inspect-pole/power-pole-side'];
+  return `<g class="pole pole-side">${k.img(A('power-pole-side'), x - ws / 2, y - w * 60 / 681, ws, H)}</g>`;
+}
+
 /** Act 2: what Maya's camera sees from three safe spots, a small map of the spots, and the photos taken.
- *  Spot 1: a branch of the street tree in front of the right part. Spot 2: far along the street, the cross-arm is
- *  seen end-on and the right part hides behind its neighbours. Spot 3: the sun behind the pole, only a silhouette. */
+ *  Spot 1: a branch of the street tree in front of the right part. Spot 2: far along the street, the pole is seen
+ *  from the side (power-pole-side): the cross-arm end-on, the right part hidden behind its neighbours. Spot 3: the sun behind the pole, only a silhouette. */
 function view(id, i) {
   const bg = k.img(A('street-background'), -420, -150, 1840, 1840 / k.R['inspect-pole/street-background']);
   if (i === 0) return `${bg}${poleTop(id, 500, 190, 500)}<g style="filter:blur(1.5px)">${k.box('shared/tree-01', 560, -250, 760)}</g>`;
-  if (i === 1) return `${bg}${poleTop(id, 500, 190, 500, { squeeze: .35 })}`;
+  if (i === 1) return `${bg}${poleSide(500, 190, 500)}`;
   return `${bg}<circle cx="640" cy="70" r="230" fill="url(#${id('glare')})"/><g style="filter:brightness(.16) saturate(.3)">${poleTop(id, 500, 190, 500)}</g><rect width="1000" height="400" fill="#fff6c9" opacity=".28"/><circle cx="640" cy="70" r="46" fill="#fffdf0" opacity=".95"/>`;
 }
 // the map: the pole on the far sidewalk, its cross-arm along the street; spot 1 (right) behind the street tree,
