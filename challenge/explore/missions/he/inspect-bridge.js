@@ -1,8 +1,10 @@
 // מרחב חקר: בדיקת גשר. כל הטקסט והנתונים של המשימה; הכללים קצרים ונשענים על הטקסטים שכאן.
 // מקור התוכן: challenge/inspect-bridge.html (״בדיקת גשר״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · שתי תמונות (זווית ואור) · נקודות תצפית בטוחות · מה חשוב? · שדר מהחלל (זרוע סורקת) · האתגר נחשף.
-import { photoScene, photoUpdate, spotArea, baseArea, bankScene, bankUpdate, POINTS, SHOWS, PARTS_N, MID_AREA, gateScene, gateUpdate, boomScene, boomUpdate } from '../../art/inspect-bridge.js';
+import { initTheme, photoScene, photoUpdate, spotArea, baseArea, bankScene, bankUpdate, POINTS, SHOWS, PARTS_N, MID_AREA, gateScene, gateUpdate, boomScene, boomUpdate } from '../../art/inspect-bridge.js';
 import { craftScene } from '../../space/art.js';
+
+initTheme();
 
 const S1 = {
   spot: 'רגע. צולמו מאותה נקודה ובאותה שעה?',

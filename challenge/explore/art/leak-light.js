@@ -2,6 +2,17 @@
 import * as k from './kit.js';
 
 const FONT = k.FONT;
+
+const THEME_ID = 'll-theme';
+const THEME_CSS = `
+.app.mission-leak-light .stage-briefing .brief-mission { display: none; }
+.app.mission-leak-light .coach { display: none; }
+`;
+export function initTheme() {
+  if (typeof document === 'undefined') return;
+  document.getElementById('app')?.classList.add('mission-leak-light');
+  if (!document.getElementById(THEME_ID)) document.head.append(Object.assign(document.createElement('style'), { id: THEME_ID, textContent: THEME_CSS }));
+}
 // the school day on the timeline, read right to left like the page: x from 920 (8:00) to 80 (14:00), 140 units per hour
 const X = h => 920 - (h - 8) * 140;
 export const LESSONS = [[8, 9, 'חשבון'], [9, 9.5, 'הפסקה'], [9.5, 10.5, 'מדעים'], [10.5, 11.5, 'אומנות'], [11.5, 12, 'הפסקה'], [12, 14, 'עברית']];
@@ -48,8 +59,8 @@ ${LESSONS.map(([a, b, n]) => `<rect x="${X(b) + 2}" y="${T + 12}" width="${(b - 
 ${[8, 10, 12, 14].map(h => `<text x="${X(h)}" y="${T + 92}" text-anchor="middle" font-size="16" fill="#9fb6cc" font-family="${FONT}">${h}:00</text>`).join('')}
 <g class="evs">${EVENTS.map((h, i) => `<g class="ev ev-${i} tr" opacity="0" transform="translate(${X(h)} ${T + 62})"><path d="M0 -10 L-7 4 H-1 L-4 14 L8 -2 H2 L6 -10Z" fill="#ffd36b"/></g>`).join('')}</g>
 <g class="seen">${EVENTS.map((h, i) => `<circle class="rep rep-${i} tr" opacity="0" cx="${X(h)}" cy="${T + 62}" r="15" fill="none" stroke="#5ee3a1" stroke-width="4"/>`).join('')}</g>
-<g class="vmarks">${VISITS.map((h, i) => `<g class="vm vm-${i} tr" opacity="0" transform="translate(${X(h)} ${T + 6})"><path d="M0 0 V62" stroke="#4beeff" stroke-width="4"/><circle r="8" fill="#4beeff"/></g>`).join('')}</g>
-<g class="now tr"><path d="M0 ${T + 4} V${T + 76}" stroke="#fff" stroke-width="3"/></g>`, 'light');
+<g class="vmarks">${VISITS.map((h, i) => `<g class="vm vm-${i} tr" opacity="0" transform="translate(${X(h)} ${T + 48})"><path d="M0 0 V30" stroke="#4beeff" stroke-width="4" stroke-linecap="round"/><circle r="6" fill="#4beeff"/></g>`).join('')}</g>
+<g class="now tr"><path d="M0 ${T + 46} V${T + 80}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`, 'light');
 }
 export function dayUpdate(svg, s) {
   const hNow = s.visit >= 0 ? VISITS[s.visit] : s.log ? 14 : 10.8;
@@ -122,17 +133,18 @@ export function cornerUpdate(svg, e) {
 /** Space console: Hubble and the readings of one gyroscope, over an hour, a day or a week. */
 const SPIKES = { hour: [], day: [.55], week: [.12, .31, .55, .74, .9] };
 export function gyroScene(uid) {
+  initTheme();
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 420', 'טלסקופ החלל האבל וגרף הקריאות של ג׳ירוסקופ', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 420, 23)}
-<g transform="translate(165 112)"><g class="float">${k.img(A('hubble-telescope'), -130, -86, 260, 172)}</g></g>${k.tag(165, 214, 'האבל', { w: 110, size: 20 })}
-<g transform="translate(165 226)">${k.img(A('gyroscope'), -55, 0, 110, 151)}</g>${k.tag(165, 400, 'ג׳ירוסקופ', { w: 120, size: 17 })}
-<g transform="translate(330 40)">
-  <rect width="640" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
-  <text x="620" y="40" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">קריאות הג׳ירוסקופ</text>
-  <rect x="30" y="150" width="580" height="60" fill="#5ee3a1" opacity=".1"/>
+<g transform="translate(165 92)"><g class="float">${k.img(A('hubble-telescope'), -120, -80, 240, 158)}</g></g>${k.tag(165, 192, 'האבל', { w: 110, size: 20 })}
+<g transform="translate(165 228)">${k.img(A('gyroscope'), -50, 0, 100, 138)}</g>${k.tag(165, 392, 'ג׳ירוסקופ', { w: 120, size: 17 })}
+<g transform="translate(330 56)">
+  <rect width="640" height="330" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
+  <text x="620" y="38" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">קריאות הג׳ירוסקופ</text>
+  <rect x="30" y="146" width="580" height="60" fill="#5ee3a1" opacity=".1"/>
   <path class="g-line" d="" fill="none" stroke="#5ee3a1" stroke-width="4" stroke-linejoin="round"/>
-  <text class="g-span" x="320" y="320" text-anchor="middle" font-size="22" font-weight="900" fill="#ecf8ff" font-family="${FONT}"></text>
+  <text class="g-span" x="320" y="308" text-anchor="middle" font-size="22" font-weight="900" fill="#ecf8ff" font-family="${FONT}"></text>
 </g>`, 'gyro');
 }
 export function gyroUpdate(svg, s) {

@@ -7,6 +7,17 @@ const FONT = k.FONT;
 const A = n => k.asset('inspect-bridge', n);
 const RA = n => k.R['inspect-bridge/' + n];
 
+const THEME_ID = 'ib-theme';
+const THEME_CSS = `
+.app.mission-inspect-bridge .stage-briefing .brief-mission { display: none; }
+.app.mission-inspect-bridge .coach { display: none; }
+`;
+export function initTheme() {
+  if (typeof document === 'undefined') return;
+  document.getElementById('app')?.classList.add('mission-inspect-bridge');
+  if (!document.getElementById(THEME_ID)) document.head.append(Object.assign(document.createElement('style'), { id: THEME_ID, textContent: THEME_CSS }));
+}
+
 /* ---------- the stream, seen along its course, with the bridge across it ----------
    river-bank-background looks down the stream, so a bridge across it is seen from the side: the painted
    elevation (bridge-full) spans from bank to bank. The background is drawn whole (no slicing), so the
@@ -188,6 +199,7 @@ const BOOM = { x: SH.x + 562 * SHS, y: SH.y + 401 * SHS, w: 560 };
 BOOM.h = BOOM.w / RA('shuttle-inspection-boom');
 export const POSE = [0, -9, -18];
 export function boomScene(uid) {
+  initTheme();
   const id = s => `${uid}-${s}`;
   const cam = [BOOM.x + BOOM.w - 22, BOOM.y + BOOM.h * .3];
   const [d0, d1] = [cellAt(0, 0), cellAt(TILES - 1, 0)];
@@ -202,6 +214,12 @@ ${k.img(A('space-shuttle-underside'), SH.x, SH.y, SH.w, SH.w / RA('space-shuttle
 <g class="arm tr" style="transform-origin:${BOOM.x}px ${BOOM.y}px">
   <path class="beam tr-fast" d="M${cam[0]} ${cam[1]} L${d0[0]} ${d0[1]} L${d1[0]} ${d1[1]}Z" fill="#ff5a4a" opacity="0"/>
   ${k.img(A('shuttle-inspection-boom'), BOOM.x, BOOM.y - BOOM.h / 2, BOOM.w, BOOM.h)}</g>
+<g class="scan-ind tr-fast" opacity="0" transform="translate(150 44)">
+  <rect x="-126" y="-24" width="252" height="52" rx="14" fill="#07172d" fill-opacity=".92" stroke="#ff7a6b" stroke-width="1.8"/>
+  <text y="-2" text-anchor="middle" font-size="18" font-weight="800" fill="#ffd9d4" font-family="${FONT}">סורק את מגן החום…</text>
+  <rect x="-106" y="10" width="212" height="7" rx="3.5" fill="#172d4a"/>
+  <rect class="scan-bar" x="-106" y="10" width="212" height="7" rx="3.5" fill="#ff6a5a" style="transform-origin:106px 13.5px;transform:scaleX(0)"/>
+</g>
 <g class="prev" transform="translate(744 376)"><rect width="240" height="146" rx="14" fill="#07172d" stroke="#ffd36b" stroke-opacity=".75" stroke-width="2"/>
   <text x="120" y="34" text-anchor="middle" font-size="22" font-weight="900" fill="#ffd36b" font-family="${FONT}">הסריקה הקודמת</text>
   ${k.img(A('shuttle-inspection-boom'), 30, 64 - pb / 2, 180, pb)}
@@ -210,6 +228,18 @@ ${k.img(A('space-shuttle-underside'), SH.x, SH.y, SH.w, SH.w / RA('space-shuttle
 export function boomUpdate(svg, s) {
   svg.querySelector('.arm').style.transform = `rotate(${POSE[s.pos]}deg)`;
   svg.querySelector('.beam').style.opacity = s.scanning ? .28 : 0;
+  const ind = svg.querySelector('.scan-ind'), bar = svg.querySelector('.scan-bar');
+  ind.style.opacity = s.scanning ? 1 : 0;
+  if (s.scanning) {
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(0.05)';
+    bar.getBoundingClientRect();
+    bar.style.transition = 'transform 1500ms linear';
+    bar.style.transform = 'scaleX(1)';
+  } else {
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(0)';
+  }
   // the new scan's cells, where this pose put them; after "compare", last scan's cells over them
   svg.querySelectorAll('.pc').forEach((g, i) => g.querySelectorAll('.cl').forEach((c, p) => {
     const on = p === s.pos && s.scanned.includes(i);
