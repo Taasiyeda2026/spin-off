@@ -7,9 +7,22 @@ const FONT = k.FONT;
 const A = n => k.asset('plants-greenhouse', n);
 const P = n => `plants-greenhouse/${n}`;
 
+const THEME_ID = 'pg-theme';
+const THEME_CSS = `
+.app.mission-plants-greenhouse .stage-briefing .brief-mission { display: none; }
+@media (min-width: 961px) {
+  .app.mission-plants-greenhouse .tx-story { padding: 10px 12px; font-size: .92rem; line-height: 1.42; }
+  .app.mission-plants-greenhouse .tx-bridge { gap: 8px; }
+  .app.mission-plants-greenhouse .tx-bridge .br-col { gap: 6px; }
+  .app.mission-plants-greenhouse .tx-bridge .br-item { padding: 7px 10px; font-size: .9rem; min-height: 40px; }
+  .app.mission-plants-greenhouse .tx-head { margin-bottom: 4px; }
+}
+`;
+
 export function initTheme() {
   if (typeof document === 'undefined') return;
   document.getElementById('app')?.classList.add('mission-plants-greenhouse');
+  if (!document.getElementById(THEME_ID)) document.head.append(Object.assign(document.createElement('style'), { id: THEME_ID, textContent: THEME_CSS }));
 }
 
 const txt = (x, y, s, size = 20, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-size="${size}" font-weight="${o.weight || 800}" fill="${o.fill || '#fff'}" font-family="${FONT}">${s}</text>`;
@@ -22,22 +35,22 @@ const show = (svg, sel, on) => svg.querySelectorAll(sel).forEach(g => { g.style.
 // ---------- Act 1: three seedlings on the greenhouse table ----------
 // x of each pot and how it looks up close (height, leaves, stem); the tall one is first
 export const SEEDS = [
-  { k: 'tall', x: 360, name: 'seedling-tall-weak', h: 330, rank: 1, fresh: 3, lines: ['הכי גבוה', 'עלים בהירים', 'גבעול דק'] },
-  { k: 'mid', x: 560, name: 'seedling-healthy', h: 250, rank: 2, fresh: 1, lines: ['בינוני', 'עלים ירוקים', 'גבעול עבה'] },
-  { k: 'low', x: 760, name: 'seedling-wilted', h: 215, rank: 3, fresh: 2, lines: ['נמוך', 'עלים שמוטים', 'גבעול כפוף'] }
+  { k: 'tall', x: 350, name: 'seedling-tall-weak', h: 270, rank: 1, fresh: 3, lines: ['הכי גבוה', 'עלים בהירים', 'גבעול דק'] },
+  { k: 'mid', x: 545, name: 'seedling-healthy', h: 210, rank: 2, fresh: 1, lines: ['בינוני', 'עלים ירוקים', 'גבעול עבה'] },
+  { k: 'low', x: 735, name: 'seedling-wilted', h: 180, rank: 3, fresh: 2, lines: ['נמוך', 'עלים שמוטים', 'גבעול כפוף'] }
 ];
-const TABLE = 430;
-export const SEED_HITS = SEEDS.map(s => ({ k: s.k, area: [s.x - 90, TABLE - s.h, 180, s.h] }));
+const TABLE = 344;
+export const SEED_HITS = SEEDS.map(s => ({ k: s.k, area: [s.x - 86, TABLE - s.h, 172, s.h] }));
 
 export function tableScene(uid) {
   const id = s => `${uid}-${s}`;
-  const card = s => fade(`card card-${s.k}`, `<rect x="${s.x - 78}" y="${TABLE - s.h - 108}" width="156" height="96" rx="12" fill="#081a33" opacity=".9" stroke="#4beeff" stroke-opacity=".5"/>${s.lines.map((l, i) => txt(s.x, TABLE - s.h - 80 + i * 28, l, 19, { weight: i ? 600 : 800, fill: i ? '#cfe6ff' : '#ffd36b' })).join('')}`);
-  const rank = s => fade(`rank rank-${s.k}`, `<g transform="translate(${s.x} ${TABLE + 30})"><rect x="-60" y="-20" width="120" height="40" rx="12" fill="#1d3a5a"/>${txt(0, 7, `גובה ${s.rank}`, 18)}</g><g transform="translate(${s.x} ${TABLE + 76})"><rect x="-60" y="-20" width="120" height="40" rx="12" fill="${s.fresh === 1 ? '#1f6b46' : '#4a2b2b'}"/>${txt(0, 7, `רעננות ${s.fresh}`, 18)}</g>`);
+  const card = s => fade(`card card-${s.k}`, `<rect x="${s.x - 78}" y="${TABLE + 16}" width="156" height="96" rx="12" fill="#081a33" opacity=".92" stroke="#4beeff" stroke-opacity=".55"/>${s.lines.map((l, i) => txt(s.x, TABLE + 44 + i * 28, l, 19, { weight: i ? 600 : 800, fill: i ? '#cfe6ff' : '#ffd36b' })).join('')}`);
+  const rank = s => fade(`rank rank-${s.k}`, `<g transform="translate(${s.x} ${TABLE + 42})"><rect x="-60" y="-20" width="120" height="40" rx="12" fill="#1d3a5a"/>${txt(0, 7, `גובה ${s.rank}`, 18)}</g><g transform="translate(${s.x} ${TABLE + 88})"><rect x="-60" y="-20" width="120" height="40" rx="12" fill="${s.fresh === 1 ? '#1f6b46' : '#4a2b2b'}"/>${txt(0, 7, `רעננות ${s.fresh}`, 18)}</g>`);
   return k.svg('0 0 1000 560', 'שלושה שתילים על שולחן בחממה, מיכל והמדריכה', `${k.defs(id)}
 ${k.backdrop(A('greenhouse-interior'), 1000, 560)}
 ${k.put('shared/girl-01', 110, 548, 330)}${k.put('shared/guide-standing', 905, 552, 380)}
-${SEEDS.map(s => `${fade(`ring ring-${s.k}`, `<ellipse cx="${s.x}" cy="${TABLE - 6}" rx="96" ry="18" fill="none" stroke="#4beeff" stroke-width="4"/>`)}${pot(s.name, s.x, TABLE, s.h)}`).join('')}
-${fade('ruler', `<path d="M240 ${TABLE} V${TABLE - 320}" stroke="#ffd36b" stroke-width="4"/>${[0, 1, 2, 3].map(i => `<path d="M232 ${TABLE - i * 100} H248" stroke="#ffd36b" stroke-width="3"/>`).join('')}${SEEDS.map(s => `<path d="M244 ${TABLE - s.h + 30} H${s.x - 30}" stroke="#ffd36b" stroke-width="2" stroke-dasharray="6 6"/>`).join('')}`)}
+${SEEDS.map(s => `${fade(`ring ring-${s.k}`, `<ellipse cx="${s.x}" cy="${TABLE - 4}" rx="86" ry="15" fill="none" stroke="#4beeff" stroke-width="4"/>`)}${pot(s.name, s.x, TABLE, s.h)}`).join('')}
+${fade('ruler', `<path d="M236 ${TABLE} V${TABLE - 270}" stroke="#ffd36b" stroke-width="4"/>${[0, 1, 2, 3].map(i => `<path d="M228 ${TABLE - i * 85} H244" stroke="#ffd36b" stroke-width="3"/>`).join('')}${SEEDS.map(s => `<path d="M240 ${TABLE - s.h + 26} H${s.x - 26}" stroke="#ffd36b" stroke-width="2" stroke-dasharray="6 6"/>`).join('')}`)}
 ${SEEDS.map(card).join('')}${SEEDS.map(rank).join('')}`, 'gh-table');
 }
 export function tableUpdate(svg, s) {
@@ -59,7 +72,7 @@ export function soilScene(uid) {
 ${fade(`out out-${key}`, pot('seedling-healthy', p.x, BASE2, 340), 1)}
 ${fade(`cut cut-${key}`, k.box(P(cut), p.x - 170, BASE2 - 340, 340))}
 ${fade(`wet wet-${key}`, `<ellipse cx="${p.x}" cy="${BASE2 - 142}" rx="86" ry="14" fill="#4beeff" opacity=".35"/>${chip(p.x, BASE2 - 190, 'לח מלמעלה', { w: 140 })}`)}
-${fade(`probe probe-${key}`, `${k.box(P('plant-monitoring-sensor'), p.x + 40, BASE2 - 300, 96)}<g transform="translate(${p.x + 150} ${BASE2 - 280})"><rect x="0" y="0" width="34" height="150" rx="10" fill="#0b2140" stroke="#4beeff" stroke-opacity=".6"/><rect class="lvl" x="5" y="${145 - 140 * level}" width="24" height="${140 * level}" rx="6" fill="${p.deep === 'dry' ? '#ff9a5a' : '#4beeff'}"/>${txt(17, 180, p.deep === 'dry' ? 'יבש' : 'לח', 20, { fill: p.deep === 'dry' ? '#ffb27a' : '#8fe9ff' })}</g>`)}
+${fade(`probe probe-${key}`, `${k.box(P('plant-monitoring-sensor'), p.x + 10, BASE2 - 256, 84)}<g transform="translate(${p.x + 144} ${BASE2 - 280})"><rect x="0" y="0" width="34" height="150" rx="10" fill="#0b2140" stroke="#4beeff" stroke-opacity=".6"/><rect class="lvl" x="5" y="${145 - 140 * level}" width="24" height="${140 * level}" rx="6" fill="${p.deep === 'dry' ? '#ff9a5a' : '#4beeff'}"/>${txt(17, 180, p.deep === 'dry' ? 'יבש' : 'לח', 20, { fill: p.deep === 'dry' ? '#ffb27a' : '#8fe9ff' })}</g>`)}
 ${chip(p.x, BASE2 + 26, p.label, { w: 230, size: 17 })}</g>`;
   };
   return k.svg('0 0 1000 560', 'שני עציצים עם שתילים דומים, חיישן לחות וחתך של האדמה', `${k.defs(id)}
@@ -77,21 +90,21 @@ export function soilUpdate(svg, s) {
 
 // ---------- Act 3: light, a week at a time ----------
 // two seedlings of the same kind, the same soil and water; only the light over B changes.
-const BASE3 = 470;
+const BASE3 = 352;
 export const LIGHT = { shade: 'צל', normal: 'אור רגיל', extra: 'תאורה נוספת' };
 export function lightScene(uid) {
   const id = s => `${uid}-${s}`;
   const grow = (side, x) => `<g class="g3 g3-${side}">
-${fade(`d0 d0-${side}`, pot('seedling-healthy', x, BASE3, 170), 1)}
-${fade(`r-ok r-ok-${side}`, pot('seedling-healthy', x, BASE3, 290))}
-${fade(`r-tall r-tall-${side}`, pot('seedling-tall-weak', x, BASE3, 360))}</g>`;
+${fade(`d0 d0-${side}`, pot('seedling-healthy', x, BASE3, 145), 1)}
+${fade(`r-ok r-ok-${side}`, pot('seedling-healthy', x, BASE3, 225))}
+${fade(`r-tall r-tall-${side}`, pot('seedling-tall-weak', x, BASE3, 285))}</g>`;
   return k.svg('0 0 1000 560', 'שני שתילים מאותו סוג על שולחן ניסוי, ומעל אחד מהם צל או תאורה', `${k.defs(id)}
 ${k.backdrop(A('greenhouse-experiment-background'), 1000, 560)}
 ${grow('a', 330)}${grow('b', 680)}
-${fade('shade', `${k.box(P('greenhouse-shade-screen'), 540, 20, 290)}<path d="M560 160 L620 ${BASE3 - 40} M680 170 L700 ${BASE3 - 40} M790 160 L760 ${BASE3 - 40}" stroke="#0b1a33" stroke-width="40" opacity=".18"/>`)}
-${fade('lamp', `${k.box(P('greenhouse-grow-light'), 560, 30, 240)}<path d="M590 120 L610 ${BASE3 - 60} H750 L770 120Z" fill="#ffe9a8" opacity=".22"/>`)}
-<g transform="translate(500 516)"><rect x="-200" y="-22" width="400" height="44" rx="14" fill="#081a33" opacity=".88"/>${txt(0, 8, 'אותה אדמה · אותם מים · אותו שתיל', 19, { fill: '#cfe6ff', weight: 700 })}</g>
-${chip(330, 70, 'א׳ · אור רגיל', { w: 170 })}<g class="lab-b">${chip(680, 520 - 450, 'ב׳', { w: 170, cls: 'lab-b-tag' })}</g>
+${fade('shade', `${k.box(P('greenhouse-shade-screen'), 540, 20, 290)}<path d="M560 150 L620 ${BASE3 - 30} M680 160 L700 ${BASE3 - 30} M790 150 L760 ${BASE3 - 30}" stroke="#0b1a33" stroke-width="38" opacity=".18"/>`)}
+${fade('lamp', `${k.box(P('greenhouse-grow-light'), 560, 30, 240)}<path d="M590 116 L610 ${BASE3 - 40} H750 L770 116Z" fill="#ffe9a8" opacity=".22"/>`)}
+<g transform="translate(500 508)"><rect x="-200" y="-22" width="400" height="44" rx="14" fill="#081a33" opacity=".88"/>${txt(0, 8, 'אותה אדמה · אותם מים · אותו שתיל', 19, { fill: '#cfe6ff', weight: 700 })}</g>
+${chip(330, 62, 'א׳ · אור רגיל', { w: 170 })}<g class="lab-b">${chip(680, 62, 'ב׳', { w: 170, cls: 'lab-b-tag' })}</g>
 <g class="cal" transform="translate(90 120)"><rect x="-60" y="-50" width="120" height="110" rx="14" fill="#081a33" opacity=".92" stroke="#ffd36b" stroke-opacity=".6"/>${txt(0, -18, 'יום', 20, { fill: '#ffd36b' })}<text class="day" x="0" y="38" text-anchor="middle" font-size="46" font-weight="900" fill="#fff" font-family="${FONT}">0</text></g>`, 'gh-light');
 }
 export function lightUpdate(svg, s) {
@@ -110,20 +123,27 @@ export function lightUpdate(svg, s) {
 }
 
 // ---------- Act 4: a fair test with the drip line and sensors ----------
-const BASE4 = 470;
+const BASE4 = 352;
 export function fairScene(uid) {
   const id = s => `${uid}-${s}`;
   const look = (side, x) => `<g class="f4-${side}">
-${['ok', 'tall', 'wilt', 'rec'].map(v => fade(`f4 f4-${side}-${v}`, pot({ ok: 'seedling-healthy', tall: 'seedling-tall-weak', wilt: 'seedling-wilted', rec: 'seedling-recovered' }[v], x, BASE4, v === 'tall' ? 380 : 330), v === 'ok' ? 1 : 0)).join('')}
-${k.box(P('plant-monitoring-sensor'), x + 58, BASE4 - 150, 84)}</g>`;
+${['ok', 'tall', 'wilt', 'rec'].map(v => fade(`f4 f4-${side}-${v}`, pot({ ok: 'seedling-healthy', tall: 'seedling-tall-weak', wilt: 'seedling-wilted', rec: 'seedling-recovered' }[v], x, BASE4, v === 'tall' ? 286 : 250), v === 'ok' ? 1 : 0)).join('')}
+${k.box(P('plant-monitoring-sensor'), x + 16, BASE4 - 166, 68)}</g>`;
   return k.svg('0 0 1000 560', 'שני עציצים בטפטוף, עם חיישנים, ושינוי אחד בכל פעם', `${k.defs(id)}
 ${k.backdrop(A('greenhouse-experiment-background'), 1000, 560)}
-${k.box(P('drip-irrigation-kit'), 360, 448, 300, { cls: 'kit' })}
-${look('a', 300)}${look('b', 700)}
-${fade('sh4', `${k.box(P('greenhouse-shade-screen'), 560, 20, 280)}`)}
-${fade('drop4', `<g fill="#4beeff">${[0, 1, 2].map(i => `<circle cx="${740 + i * 18}" cy="${BASE4 - 90 + i * 6}" r="5" opacity=".9"/>`).join('')}</g>${chip(700, BASE4 + 34, 'מעט מים', { w: 130 })}`)}
-${chip(300, 60, 'א׳ · כרגיל', { w: 150 })}${chip(700, 60, 'ב׳', { w: 150 })}
-<g class="cal" transform="translate(500 90)"><rect x="-70" y="-34" width="140" height="68" rx="14" fill="#081a33" opacity=".92" stroke="#ffd36b" stroke-opacity=".6"/><text class="day" x="0" y="12" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="${FONT}">יום 0</text></g>`, 'gh-fair');
+${look('a', 310)}${look('b', 690)}
+<g class="drip-line" fill="none" stroke-linecap="round">
+  <path d="M220 ${BASE4 + 8} H780" stroke="#1e2d3d" stroke-width="8"/>
+  <path d="M220 ${BASE4 + 8} H780" stroke="#455d75" stroke-width="3"/>
+  <path d="M286 ${BASE4 + 8} V${BASE4 - 92} Q286 ${BASE4 - 102} 298 ${BASE4 - 98}" stroke="#1e2d3d" stroke-width="5"/>
+  <path d="M666 ${BASE4 + 8} V${BASE4 - 92} Q666 ${BASE4 - 102} 678 ${BASE4 - 98}" stroke="#1e2d3d" stroke-width="5"/>
+  <circle cx="298" cy="${BASE4 - 98}" r="4.5" fill="#ff8a4c"/>
+  <circle cx="678" cy="${BASE4 - 98}" r="4.5" fill="#ff8a4c"/>
+</g>
+${fade('sh4', `${k.box(P('greenhouse-shade-screen'), 550, 20, 280)}`)}
+${fade('drop4', `<g fill="#4beeff"><circle cx="678" cy="${BASE4 - 84}" r="4" opacity=".9"/></g>${chip(690, BASE4 + 44, 'מעט מים', { w: 130 })}`)}
+${chip(310, 58, 'א׳ · כרגיל', { w: 150 })}${chip(690, 58, 'ב׳', { w: 150 })}
+<g class="cal" transform="translate(500 84)"><rect x="-70" y="-32" width="140" height="64" rx="14" fill="#081a33" opacity=".92" stroke="#ffd36b" stroke-opacity=".6"/><text class="day" x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="${FONT}">יום 0</text></g>`, 'gh-fair');
 }
 export function fairUpdate(svg, s) {
   const r = s.result || {};
@@ -150,7 +170,7 @@ ${k.put('shared/astronaut', 200, 500, 380)}
 ${k.box(P('space-plant-growth-chamber'), 400, 60, 470)}
 ${fade('beams', `<path d="M480 150 L460 340 H800 L780 150Z" fill="#ff7ad9" opacity=".22"/>${chip(630, 62, 'LED: אין שמש בפנים', { w: 210 })}`)}
 ${fade('drop', `<circle cx="620" cy="300" r="22" fill="#8fe9ff" opacity=".85"/><circle cx="612" cy="292" r="6" fill="#fff" opacity=".8"/>${chip(630, 450, 'המים לא נופלים למטה', { w: 230 })}`)}
-${fade('feed', `<rect x="850" y="190" width="56" height="40" rx="8" fill="#0b2140" stroke="#4beeff" stroke-width="3"/><circle cx="878" cy="210" r="11" fill="none" stroke="#4beeff" stroke-width="3"/><path d="M878 190 Q900 80 960 40" stroke="#4beeff" stroke-width="3" stroke-dasharray="8 8" fill="none"/><circle cx="962" cy="34" r="14" fill="url(#${id('sky')})" stroke="#bfe6ff" stroke-width="2"/>${chip(880, 268, 'נשלח לכדור הארץ', { w: 170 })}`)}`, 'gh-space');
+${fade('feed', `<rect x="850" y="190" width="56" height="40" rx="8" fill="#0b2140" stroke="#4beeff" stroke-width="3"/><circle cx="878" cy="210" r="11" fill="none" stroke="#4beeff" stroke-width="3"/><path d="M878 190 Q906 130 936 106" stroke="#4beeff" stroke-width="3" stroke-dasharray="8 8" fill="none"/><circle cx="942" cy="96" r="14" fill="url(#${id('sky')})" stroke="#bfe6ff" stroke-width="2"/>${chip(880, 268, 'נשלח לכדור הארץ', { w: 170 })}`)}`, 'gh-space');
 }
 export function chamberUpdate(svg, s) {
   show(svg, '.beams', s.seen.includes('led'));
