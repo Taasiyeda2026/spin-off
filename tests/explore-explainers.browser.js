@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8123';
 const OUT = process.env.OUT || '';
 const [W, H] = [+(process.argv[2] || 1366), +(process.argv[3] || 657)];
-const IDS = ['plants-roof', 'plants-vacation'];
+const IDS = ['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature'];
 const problems = [];
 
 (async () => {
@@ -52,8 +52,9 @@ const problems = [];
       if (await p.locator('.xp-area[hidden]').count()) fail(`point ${i + 1}: its area is not highlighted`);
       if ((await p.locator('.xp-text').innerText()).length < 20) fail(`point ${i + 1}: no explanation`);
       if (await m.getAttribute('aria-pressed') !== 'true') fail(`point ${i + 1}: not marked as chosen`);
-      if (await p.locator('.xp-sw').count()) { await p.locator('.xp-sw[data-v="after"]').click(); await p.waitForTimeout(300);
-        if (!(await p.locator('.xp-shot img').getAttribute('src')).includes('after')) fail(`point ${i + 1}: before/after does not switch`); }
+      if (await p.locator('.xp-sw').count()) { const was = await p.locator('.xp-shot img').getAttribute('src');
+        await p.locator('.xp-sw[data-v="after"]').click(); await p.waitForTimeout(300);
+        if (await p.locator('.xp-shot img').getAttribute('src') === was) fail(`point ${i + 1}: the switch does not change the picture`); }
       if (i < n - 1 && await p.locator('.xp-q').isVisible()) fail('the open question shows before all points are found');
       if (OUT) await p.screenshot({ path: `${OUT}/${W}-${id}-${i + 1}.png` });
     }
