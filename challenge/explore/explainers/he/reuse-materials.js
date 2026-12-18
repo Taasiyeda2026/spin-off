@@ -22,7 +22,7 @@ export default {
         { label: 'לא לשימוש', badge: 'רטוב · קרוע · מלוכלך', shot: { src: BAD, alt: 'קרטון רטוב וקרוע, נייר מלוכלך וכוס סדוקה', cap: 'שאריות פגומות' },
           text: 'קרטון רטוב מדבק, נייר קרוע וכוס סדוקה. לא כל מה שנשאר הוא ״חומר שימושי״.' }
       ] },
-    { id: 'test', label: 'מה בודקים?', at: [16, 40], arrow: 'down', area: [10, 50, 40, 40],
+    { id: 'test', label: 'מה בודקים?', at: [24, 62], arrow: 'down', area: [10, 50, 40, 40],
       layers: [{ src: GOOD, x: 14, y: 50, w: 32 }],
       tabsLabel: 'תכונות של חומר',
       tabs: [
@@ -37,7 +37,7 @@ export default {
       fxSvg: `${q(41, 10)}${q(61, 10)}${q(83, 10)}`,
       shots: [{ src: A('makers-workshop-background'), alt: 'ארגזים סגורים על המדף העליון', cap: 'מה יש בארגזים?', lens: { pos: '62% 8%', zoom: 2 } }],
       text: 'פעם שמרו הכול בקופסה אחת, ואיש לא מצא חתיכה ישרה וחזקה בזמן. לשמור זה לא מספיק: צריך לדעת מה יש, כמה ובאיזה מצב.' },
-    { id: 'safe', label: 'בטוח לשימוש?', at: [86, 44], arrow: 'down', area: [54, 50, 36, 40],
+    { id: 'safe', label: 'בטוח לשימוש?', at: [76, 62], arrow: 'down', area: [54, 50, 36, 40],
       layers: [{ src: BAD, x: 56, y: 52, w: 30 }],
       fxSvg: '<rect x="55" y="52" width="33" height="36" rx="2" fill="none" stroke="#ff8a7a" stroke-width=".8" stroke-dasharray="2 1.5"/>',
       shots: [{ src: BAD, alt: 'שברי פלסטיק וקרטון מלוכלך מקרוב', cap: 'רק מבוגר מפנה', lens: { pos: '60% 60%', zoom: 1.7 } }],

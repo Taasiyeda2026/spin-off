@@ -43,6 +43,7 @@ const S5 = {
 export default {
   id: 'reuse-lights',
   layout: 'ref',
+  stageNames: ['המשימה', 'אור מבחוץ', 'ריק עכשיו?', 'שני אזורים', 'שדר מהחלל', 'האתגר נחשף'],
   domain: 'reuse',
   domainName: 'חיסכון במשאבים',
   title: 'תאורה חסכונית',

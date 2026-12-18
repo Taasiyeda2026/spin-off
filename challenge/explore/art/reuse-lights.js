@@ -8,9 +8,14 @@ const FONT = k.FONT;
 const A = n => k.asset('reuse-lights', n);
 const P = n => `reuse-lights/${n}`;
 
+const THEME_ID = 'rl-theme';
+const THEME_CSS = `
+.app.mission-reuse-lights .stage-briefing .brief-mission { display: none; }
+`;
 export function initTheme() {
   if (typeof document === 'undefined') return;
   document.getElementById('app')?.classList.add('mission-reuse-lights');
+  if (!document.getElementById(THEME_ID)) document.head.append(Object.assign(document.createElement('style'), { id: THEME_ID, textContent: THEME_CSS }));
 }
 
 const txt = (x, y, s, size = 20, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-size="${size}" font-weight="${o.weight || 800}" fill="${o.fill || '#fff'}" font-family="${FONT}">${s}</text>`;
@@ -29,8 +34,9 @@ export const SPOTS = [
 export function hallScene(uid) {
   const id = s => `${uid}-${s}`;
   return k.svg('0 0 1000 560', 'מסדרון בית ספר עם חלונות משמאל ופנייה למסדרון צדדי מימין', `${k.defs(id)}
+<defs><linearGradient id="${id('shade')}" x1="0" y1="0" x2="1" y2="0"><stop offset="52%" stop-color="#06101f" stop-opacity="0"/><stop offset="100%" stop-color="#06101f" stop-opacity=".36"/></linearGradient></defs>
 ${k.backdrop(A('school-corridor-background'), 1000, 560)}
-<path d="M700 100 H1000 V470 H700Z" fill="#06101f" opacity=".32"/>
+<rect width="1000" height="560" fill="url(#${id('shade')})"/>
 ${k.put('shared/boy-02', 600, 552, 250)}
 ${k.box(P('light-meter'), 655, 380, 60)}
 ${chip(620, 270, 'איתן ומד האור', { w: 170 })}
@@ -107,8 +113,9 @@ export function zoneScene(uid) {
 <g class="ok ok-${key} tr" opacity="0">${k.tag(z.x, 500, `${z.label}: מספיק אור`, { w: 260, size: 17, bg: '#1f6b46' })}</g>
 <g class="dark dark-${key} tr" opacity="0">${k.tag(z.x, 500, `${z.label}: חשוך מדי`, { w: 260, size: 17, bg: '#7a2b2b' })}</g></g>`;
   return k.svg('0 0 1000 560', 'שני אזורים במסדרון, מנורה מעל כל אחד ומד אנרגיה', `${k.defs(id)}
+<defs><linearGradient id="${id('zshade')}" x1="0" y1="0" x2="1" y2="0"><stop offset="46%" stop-color="#06101f" stop-opacity="0"/><stop offset="100%" stop-color="#06101f" stop-opacity=".38"/></linearGradient></defs>
 ${k.backdrop(A('school-corridor-background'), 1000, 560)}
-<path d="M560 90 H1000 V470 H560Z" fill="#06101f" opacity=".35"/>
+<rect width="1000" height="560" fill="url(#${id('zshade')})"/>
 <rect class="cloudy tr" width="1000" height="560" fill="#2a3446" opacity="0"/>
 ${Object.entries(ZONES).map(([key, z]) => zone(key, z)).join('')}
 <g transform="translate(515 260)">${k.box(P('energy-monitor'), -110, -80, 220)}<g transform="translate(0 -14)">${[0, 1, 2, 3].map(i => `<rect class="eb eb-${i}" x="${-62 + i * 32}" y="-18" width="24" height="36" rx="4" fill="#2b3f5c"/>`).join('')}</g>${k.tag(0, 110, 'חשמל למנורות', { w: 180, size: 17 })}</g>
@@ -136,6 +143,7 @@ export function stationScene(uid) {
 ${k.backdrop(A('space-station-work-module'), 1000, 520)}
 <rect class="tint" width="1000" height="520" fill="#cfe8ff" opacity=".22" style="transition:fill .6s,opacity .6s"/>
 ${k.box(P('space-station-led-panel'), 330, 30, 340)}
+<g class="win-cue tr"><rect x="24" y="124" width="222" height="222" rx="18" fill="none" stroke="#4beeff" stroke-width="3.5" stroke-dasharray="10 8" opacity=".88"/>${chip(135, 114, 'געו בחלון', { w: 140, size: 17 })}</g>
 ${fade('solar', `<rect x="20" y="300" width="300" height="200" rx="16" fill="#081a33" opacity=".92"/>${k.box(P('orbital-solar-array'), 40, 315, 180)}${txt(230, 420, 'חשמל', 18, { fill: '#ffd36b' })}${txt(230, 444, 'מהשמש', 18, { fill: '#ffd36b' })}`)}
 <g transform="translate(500 190)"><rect x="-110" y="-28" width="220" height="56" rx="16" fill="#081a33" opacity=".9" stroke="#ffd36b" stroke-opacity=".6"/><text class="mode" y="9" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">אור לעבודה</text></g>`, 'rl-station');
 }
@@ -144,4 +152,5 @@ export function stationUpdate(svg, s) {
   const t = svg.querySelector('.tint'); t.setAttribute('fill', m.fill); t.setAttribute('opacity', m.op);
   svg.querySelector('.mode').textContent = s.mode === 'work' ? 'אור לעבודה' : s.mode === 'evening' ? 'אור חם לפני שינה' : 'אור עמום לשינה';
   show(svg, '.solar', s.solar);
+  show(svg, '.win-cue', !s.solar);
 }

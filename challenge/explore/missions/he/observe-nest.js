@@ -43,6 +43,7 @@ const S5 = {
 export default {
   id: 'observe-nest',
   layout: 'ref',
+  stageNames: ['המשימה', 'הגדלה', 'שתי תצפיות', 'זמן תצפית', 'שדר מהחלל', 'האתגר נחשף'],
   domain: 'observe',
   domainName: 'צילום מרחוק',
   title: 'קן ציפורים',
