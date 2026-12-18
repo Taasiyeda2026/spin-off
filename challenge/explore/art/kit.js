@@ -253,7 +253,7 @@ export const R = {
   'navigation-equipment/space-cargo-wall': 2.3810,
   'navigation-equipment/sports-bench': 7.0043,
   'navigation-equipment/sports-hall-background': 1.5635,
-  'plants-greenhouse/drip-irrigation-kit': 2.0000,
+  'plants-greenhouse/drip-irrigation-kit': 1.4000,
   'plants-greenhouse/greenhouse-experiment-background': 1.7778,
   'plants-greenhouse/greenhouse-grow-light': 2.4000,
   'plants-greenhouse/greenhouse-interior': 1.7778,

@@ -123,34 +123,26 @@ export function lightUpdate(svg, s) {
 }
 
 // ---------- Act 4: a fair test with the drip line and sensors ----------
-const BASE4 = 352;
+const BASE4 = 310;
 export function fairScene(uid) {
   const id = s => `${uid}-${s}`;
-  const look = (side, x) => `<g class="f4-${side}">
-${['ok', 'tall', 'wilt', 'rec'].map(v => fade(`f4 f4-${side}-${v}`, pot({ ok: 'seedling-healthy', tall: 'seedling-tall-weak', wilt: 'seedling-wilted', rec: 'seedling-recovered' }[v], x, BASE4, v === 'tall' ? 286 : 250), v === 'ok' ? 1 : 0)).join('')}
-${k.box(P('plant-monitoring-sensor'), x + 16, BASE4 - 166, 68)}</g>`;
-  return k.svg('0 0 1000 560', 'שני עציצים בטפטוף, עם חיישנים, ושינוי אחד בכל פעם', `${k.defs(id)}
+  return k.svg('0 0 1000 560', 'שולחן ניסוי עם מכל מים, מערכת טפטוף, שני עציצים וחיישנים', `${k.defs(id)}
+<defs><mask id="${id('kit-mask')}"><rect width="1000" height="560" fill="#fff"/><rect class="kit-hole" x="626" y="132" width="146" height="176" rx="12" fill="#000" opacity="0"/></mask></defs>
 ${k.backdrop(A('greenhouse-experiment-background'), 1000, 560)}
-${look('a', 310)}${look('b', 690)}
-<g class="drip-line" fill="none" stroke-linecap="round">
-  <path d="M220 ${BASE4 + 8} H780" stroke="#1e2d3d" stroke-width="8"/>
-  <path d="M220 ${BASE4 + 8} H780" stroke="#455d75" stroke-width="3"/>
-  <path d="M286 ${BASE4 + 8} V${BASE4 - 92} Q286 ${BASE4 - 102} 298 ${BASE4 - 98}" stroke="#1e2d3d" stroke-width="5"/>
-  <path d="M666 ${BASE4 + 8} V${BASE4 - 92} Q666 ${BASE4 - 102} 678 ${BASE4 - 98}" stroke="#1e2d3d" stroke-width="5"/>
-  <circle cx="298" cy="${BASE4 - 98}" r="4.5" fill="#ff8a4c"/>
-  <circle cx="678" cy="${BASE4 - 98}" r="4.5" fill="#ff8a4c"/>
+<g mask="url(#${id('kit-mask')})">${k.box(P('drip-irrigation-kit'), 175, 92, 650)}</g>
+<g class="f4-b">
+${['tall', 'wilt', 'rec'].map(v => fade(`f4 f4-b-${v}`, pot({ tall: 'seedling-tall-weak', wilt: 'seedling-wilted', rec: 'seedling-recovered' }[v], 698, BASE4, v === 'tall' ? 196 : 168), 0)).join('')}
 </g>
-${fade('sh4', `${k.box(P('greenhouse-shade-screen'), 550, 20, 280)}`)}
-${fade('drop4', `<g fill="#4beeff"><circle cx="678" cy="${BASE4 - 84}" r="4" opacity=".9"/></g>${chip(690, BASE4 + 44, 'מעט מים', { w: 130 })}`)}
-${chip(310, 58, 'א׳ · כרגיל', { w: 150 })}${chip(690, 58, 'ב׳', { w: 150 })}
-<g class="cal" transform="translate(500 84)"><rect x="-70" y="-32" width="140" height="64" rx="14" fill="#081a33" opacity=".92" stroke="#ffd36b" stroke-opacity=".6"/><text class="day" x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="${FONT}">יום 0</text></g>`, 'gh-fair');
+${fade('sh4', `${k.box(P('greenhouse-shade-screen'), 585, 18, 230)}`)}
+${fade('drop4', `${chip(698, 344, 'מעט מים', { w: 130 })}`)}
+${chip(555, 58, 'א׳ · כרגיל', { w: 140 })}${chip(698, 58, 'ב׳', { w: 110 })}
+<g class="cal" transform="translate(275 72)"><rect x="-70" y="-32" width="140" height="64" rx="14" fill="#081a33" opacity=".92" stroke="#ffd36b" stroke-opacity=".6"/><text class="day" x="0" y="10" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="${FONT}">יום 0</text></g>`, 'gh-fair');
 }
 export function fairUpdate(svg, s) {
-  const r = s.result || {};
-  for (const v of ['ok', 'tall', 'wilt', 'rec']) {
-    show(svg, `.f4-a-${v}`, v === 'ok');
-    show(svg, `.f4-b-${v}`, (r.b || 'ok') === v);
-  }
+  const bState = (s.result || {}).b || 'ok';
+  const hole = svg.querySelector('.kit-hole');
+  if (hole) hole.setAttribute('opacity', bState === 'ok' ? '0' : '1');
+  for (const v of ['tall', 'wilt', 'rec']) show(svg, `.f4-b-${v}`, bState === v);
   show(svg, '.sh4', s.light === 'shade');
   show(svg, '.drop4', s.water === 'little');
   svg.querySelector('.day').textContent = `יום ${s.day}`;
