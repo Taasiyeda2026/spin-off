@@ -54,7 +54,7 @@ const problems = [];
       if (await m.getAttribute('aria-pressed') !== 'true') fail(`point ${i + 1}: not marked as chosen`);
       if (await p.locator('.xp-sw').count()) { await p.locator('.xp-sw[data-v="after"]').click(); await p.waitForTimeout(300);
         if (!(await p.locator('.xp-shot img').getAttribute('src')).includes('after')) fail(`point ${i + 1}: before/after does not switch`); }
-      if (i < n - 1 && await p.locator('.xp-q').count()) fail('the open question shows before all points are found');
+      if (i < n - 1 && await p.locator('.xp-q').isVisible()) fail('the open question shows before all points are found');
       if (OUT) await p.screenshot({ path: `${OUT}/${W}-${id}-${i + 1}.png` });
     }
     if (await p.locator('.xp-mark.is-seen').count() !== n) fail('every found point should be marked');

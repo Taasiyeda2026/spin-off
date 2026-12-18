@@ -16,13 +16,14 @@ const icon = name => { const t = document.createElement('template'); t.innerHTML
 
 export function runMission(mission, { root, lang, startAt = 0 }) {
   const t = STRINGS[lang] || STRINGS.he;
+  const stageNames = mission.stageNames || t.stages;
   // Missions brought to the reference standard opt into the master game's 75% scene / 25% rail layout.
   root.classList.toggle('ref-layout', mission.layout === 'ref');
   let state, current = null, hintLevel = 0, busy = false, curHost = null, curStep = null, coached = false;
 
   // ---------- frame ----------
   const backLink = h('a', { class: 'hud-btn hud-back', href: mission.article, 'aria-label': t.backToArticle }, icon('back'), h('span', {}, t.backToArticle));
-  const dots = t.stages.map((name, i) => h('li', { class: 'dot', 'data-i': i }, h('span', { class: 'dot-n' }, i + 1), h('span', { class: 'dot-label' }, name)));
+  const dots = stageNames.map((name, i) => h('li', { class: 'dot', 'data-i': i }, h('span', { class: 'dot-n' }, i + 1), h('span', { class: 'dot-label' }, name)));
   const progress = h('ol', { class: 'hud-progress', 'aria-label': t.progress }, dots);
   const hintBtn = h('button', { class: 'hud-btn hud-hint', type: 'button', 'aria-label': t.hint, onclick: () => giveHint() }, icon('hint'), h('span', {}, t.hint), h('span', { class: 'hint-pips', 'aria-hidden': 'true' }, h('i'), h('i')));
   const soundBtn = h('button', { class: 'hud-btn hud-icon', type: 'button', 'aria-pressed': 'true', 'aria-label': t.soundOn, onclick: () => {
@@ -121,8 +122,8 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
   function stageWarpQuick(si) { markProgress(si); }
   async function stageWarp(si) {
     markProgress(si);
-    warp.querySelector('.warp-n').textContent = t.stageOf(si + 1, t.stages.length);
-    warp.querySelector('.warp-name').textContent = t.stages[si];
+    warp.querySelector('.warp-n').textContent = t.stageOf(si + 1, stageNames.length);
+    warp.querySelector('.warp-name').textContent = stageNames[si];
     warp.classList.add('on');
     play('stage');
     await wait(1150);
@@ -135,7 +136,7 @@ export function runMission(mission, { root, lang, startAt = 0 }) {
       d.classList.toggle('is-now', i === si);
       if (i === si) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
     });
-    promptStage.textContent = t.stages[si];
+    promptStage.textContent = stageNames[si];
   }
 
   function mount(step) {

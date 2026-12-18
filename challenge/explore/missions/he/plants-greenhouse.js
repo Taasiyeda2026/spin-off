@@ -46,6 +46,7 @@ const S5 = {
 export default {
   id: 'plants-greenhouse',
   layout: 'ref',
+  stageNames: ['המשימה', 'מתחת לאדמה', 'שבוע של אור', 'השוואה הוגנת', 'שדר מהחלל', 'האתגר נחשף'],
   domain: 'plants',
   domainName: 'צמחים וחקלאות',
   title: 'החממה',
