@@ -8,9 +8,14 @@ const FONT = k.FONT;
 const A = n => k.asset('observe-nest', n);
 const P = n => `observe-nest/${n}`;
 
+const THEME_ID = 'on-theme';
+const THEME_CSS = `
+.app.mission-observe-nest .stage-briefing .brief-mission { display: none; }
+`;
 export function initTheme() {
   if (typeof document === 'undefined') return;
   document.getElementById('app')?.classList.add('mission-observe-nest');
+  if (!document.getElementById(THEME_ID)) document.head.append(Object.assign(document.createElement('style'), { id: THEME_ID, textContent: THEME_CSS }));
 }
 
 const txt = (x, y, s, size = 20, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-size="${size}" font-weight="${o.weight || 800}" fill="${o.fill || '#fff'}" font-family="${FONT}">${s}</text>`;
@@ -137,14 +142,14 @@ export function dayScene(uid) {
   return k.svg('0 0 1000 560', 'קן עם גוזלים על ענף, מצלמת טבע רחוקה וציר של יום שלם', `${k.defs(id)}
 ${k.backdrop(A('tree-canopy-background'), 1000, 560)}<rect width="1000" height="560" fill="#04101f" opacity=".3"/>
 ${k.box(P('nesting-branch'), 120, 250, 420)}
-${k.box(P('nest-with-chicks'), 260, 200, 150)}
-${fade('feed', k.box(P('adult-bird-feeding'), 360, 140, 130))}
+${k.box(P('nest-with-chicks'), 258, 228, 150)}
+${fade('feed', k.box(P('adult-bird-feeding'), 355, 168, 130))}
 ${fade('fly', k.box(P('adult-bird-flying'), 470, 90, 150))}
 ${fade('perch', k.box(P('adult-bird-perched'), 470, 170, 100), 1)}
 ${chip(330, 60, 'שבועיים אחרי הביצים: יש גוזלים', { w: 330, size: 17 })}
 <g class="tbl tr" opacity="0"><rect x="650" y="40" width="330" height="220" rx="16" fill="#081a33" opacity=".9" stroke="#4beeff" stroke-opacity=".4"/>${txt(815, 72, 'ביקורים שנרשמו', 20, { fill: '#ffd36b' })}</g>
 ${Object.entries(WINDOWS).map(([key, w], i) => row(key, w, i)).join('')}
-${k.box(P('wildlife-camera'), 880, 275, 80)}${chip(810, 420, 'מצלמת טבע · רחוק מהקן', { w: 250, size: 16 })}
+${k.box(P('wildlife-camera'), 732, 248, 82)}${chip(775, 412, 'מצלמת טבע · רחוק מהקן', { w: 250, size: 16 })}
 <rect x="100" y="440" width="800" height="52" rx="10" fill="#081a33" opacity=".92" stroke="#4beeff" stroke-opacity=".5"/>
 ${Object.entries(WINDOWS).map(([key, w]) => band(key, w)).join('')}
 ${[8, 10, 12, 14, 16, 18].map(h => `<path d="M${TX(h)} 492 V502" stroke="#cfe6ff" stroke-width="2"/>${txt(TX(h), 524, `${String(h).padStart(2, '0')}:00`, 15, { fill: '#cfe6ff', weight: 700 })}`).join('')}
