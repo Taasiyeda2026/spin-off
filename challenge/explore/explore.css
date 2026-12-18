@@ -921,35 +921,6 @@ button.ft-chip:disabled { opacity: .85; }
 .disc-inline .disc-ok { margin-inline-start: auto; }
 .sim-range { direction: ltr; }   /* with "+" on the right of the row (RTL), the larger values sit on the right too */
 
-/* Long experiment layouts: feedback in the task bar and the continuation dock
-   must occupy their own document rows, not stick over scrolled controls.
-   Scope the change to the three missions with reproduced overlap failures. */
-@media (min-width: 700px) {
-  .app.flow-feedback-layout .hud,
-  .app.flow-feedback-layout .prompt,
-  .app.flow-feedback-layout .dock {
-    position: relative;
-    inset: auto;
-  }
-  .app.flow-feedback-layout .dock {
-    margin: 8px -16px 0;
-    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
-    min-height: 80px;
-    align-items: center;
-    background: transparent;
-  }
-  .app.flow-feedback-layout .dock:has(.next-btn:not([hidden])) {
-    bottom: auto;
-    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
-    background: transparent;
-  }
-  .app.flow-feedback-layout:has(.next-btn:not([hidden])) { padding-bottom: 12px; }
-  .app.flow-feedback-layout .stage :is(button, [role=button], svg, .scene-hit, .insight, .trade-out, .disc-inline) {
-    scroll-margin-top: 12px;
-    scroll-margin-bottom: 12px;
-  }
-}
-
 /* Reference layout (the proportions of the approved master game, inspect-pipe), opt-in per mission with
    .app.ref-layout. Desktop and laptop: the scene keeps a steady 75% column and the controls a 25% rail at
    every screen height. When the height is short the picture keeps its own ratio inside the full-width
@@ -983,4 +954,14 @@ button.ft-chip:disabled { opacity: .85; }
   .app.ref-layout .fairtest > .ft-diff { grid-column: 2; grid-row: 3; }
   .app.ref-layout .fairtest > .row { grid-column: 2; grid-row: 4; }
   .app.ref-layout .fairtest > .trade-out { grid-column: 2; grid-row: 5; }
+}
+@media (min-width: 961px) {
+  /* Reference layout for the hall (shuffle) and row (lens) scenes as well. */
+  .app.ref-layout :is(.shuffle, .lens) {
+    grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr);
+    justify-content: stretch; gap: 8px 16px; width: 100%;
+  }
+  .app.ref-layout :is(.hall-stage, .row-stage) {
+    width: min(100%, calc((100dvh - 296px) * var(--ar, 1.9))); justify-self: center;
+  }
 }

@@ -8,6 +8,7 @@ const SLOT_NAME = s => s[0] === 'b' ? `תיק על הספסל, מקום ${+s[1] 
 
 export default {
   id: 'navigation-equipment',
+  layout: 'ref',
   domain: 'navigate',
   domainName: 'ניווט ואיתור',
   title: 'איתור ציוד',

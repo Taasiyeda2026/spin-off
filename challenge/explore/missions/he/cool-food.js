@@ -37,6 +37,7 @@ const LEG_NAME = { launch: 'השיגור', station: 'התחנה', gap: 'המעב
 
 export default {
   id: 'cool-food',
+  layout: 'ref',
   domain: 'cool',
   domainName: 'חימום וקירור',
   title: 'אוכל בדרכים',
@@ -149,6 +150,10 @@ export default {
       conclusion: 'רק הפתיחה הייתה שונה, אז יודעים: כל פתיחה מכניסה אוויר חם. ומבחוץ לא רואים את זה.',
       rememberKey: 'boxes',
       discovery: { id: 'boxes', icon: 'search', text: 'משנים רק דבר אחד בכל פעם.' },
+      paths: [
+        { name: 'open the closed box', demo: [{ k: 'b' }, { toast: /נשאר סגור/ }] },
+        { name: 'move it into the sun too', demo: [{ k: 'a', pause: 1300 }, { k: 'a', pause: 1300 }, { c: 'place', v: 'sun' }, { toast: /שני דברים שונים/ }] }
+      ],
       demo: [{ k: 'a', pause: 1300 }, { k: 'a', pause: 1300 }, { shot: '03a-door' }, { c: 'place', v: 'shade' }, { c: 'check' }, { toast: /9°/, what: 'the opened box is warmer inside' }]
     } }] },
 

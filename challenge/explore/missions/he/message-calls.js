@@ -45,6 +45,7 @@ const S3 = {
 
 export default {
   id: 'message-calls',
+  layout: 'ref',
   domain: 'message',
   domainName: 'תקשורת מרחוק',
   title: 'שיחות בנסיעה',
@@ -221,6 +222,7 @@ export default {
           if (s.plan === null) return [this.hints.plan, null, 'מאיזו נקודה במסלול רואים שוב את כדור הארץ, בלי שהירח מסתיר?'];
           return [this.hints.check, 'c:go', 'מה יקרה לקשר כשהחללית תצא מהצל של הירח?'];
         },
+        paths: [{ name: 'fly on without a plan', demo: [{ c: 'go' }, { wait: 300 }, { c: 'go' }, { wait: 300 }, { c: 'go' }, { toast: /קודם סמנו/ }] }],
         demo: [{ c: 'go' }, { toast: /עדיין יש קשר/, what: 'over the Moon, still in touch' }, { c: 'go' }, { toast: /הירח עומד/, what: 'the Moon blocks the signal' }, { shot: '05a-behind' }, { k: 'm3' }, { c: 'go' }, { toast: /חישב מראש/, what: 'contact came back where it was planned' }] },
       where: 'מאחורי הירח אין קשר, אבל יודעים מראש מתי.',
       trueTag: 'זה קורה באמת',
