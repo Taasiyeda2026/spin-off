@@ -43,23 +43,34 @@ export function rideUpdate(svg, s) {
   svg.querySelector('.ph-ic').style.fill = s.dropped ? '#ff8a7a' : '#5ee3a1';
 }
 
-/** Act 2: Yoav writes an update; Mom, at home, reads it and thinks what she can do. */
+/** Act 2: Yoav writes an update (his phone bubble, one part per line); Mom, at home, gets only what fits.
+ *  s.parts: the parts in order; s.got: how many of them reached her whole; s.think: what she thinks. */
 export function noteScene(uid) {
   const id = s => `${uid}-${s}`;
+  const line = i => `<g class="part part-${i}" opacity="0"><text class="pt" x="250" y="${-68 + i * 40}" text-anchor="start" font-size="28" font-weight="800" fill="#1a2a3a" font-family="${FONT}"></text><text class="pcut" x="-250" y="${-68 + i * 40}" text-anchor="end" font-size="20" font-weight="800" fill="#c2512e" font-family="${FONT}">לא הגיע</text></g>`;
   return k.svg('0 0 1000 460', 'ההודעה של יואב, ואמא בבית שקוראת אותה', `${k.defs(id)}
 ${k.img(k.asset('message-calls', 'home-interior-background'), 0, 0, 1000, 460, { fit: 'slice' })}
-<ellipse cx="270" cy="440" rx="58" ry="9" fill="#3a2a1a" opacity=".28"/>${k.put('message-calls/mother-at-home', 270, 444, 380)}
-<g transform="translate(680 150)"><path d="M-260 -110 H260 Q280 -110 280 -90 V90 Q280 110 260 110 H-160 L-220 150 L-200 110 H-260 Q-280 110 -280 90 V-90 Q-280 -110 -260 -110Z" fill="#fff" stroke="#c0b090" stroke-width="3"/>
-<text class="msg" x="250" y="-56" text-anchor="start" font-size="34" font-weight="800" fill="#1a2a3a" font-family="${FONT}"></text>
-<text class="msg2" x="250" y="-10" text-anchor="start" font-size="34" font-weight="800" fill="#1a2a3a" font-family="${FONT}"></text>
-<path d="M-250 20 H250" stroke="#e2d6bf" stroke-width="2"/>
-<text class="think" x="250" y="74" text-anchor="start" font-size="34" font-weight="900" font-family="${FONT}"></text></g>`, 'note');
+<ellipse cx="200" cy="440" rx="58" ry="9" fill="#3a2a1a" opacity=".28"/>${k.put('message-calls/mother-at-home', 200, 444, 380)}
+<g transform="translate(624 150)"><path d="M-270 -124 H270 Q290 -124 290 -104 V100 Q290 120 270 120 H210 L250 150 L170 120 H-270 Q-290 120 -290 100 V-104 Q-290 -124 -270 -124Z" fill="#e6f7ec" stroke="#7fb894" stroke-width="3"/>
+<text x="262" y="-98" text-anchor="start" font-size="20" font-weight="800" fill="#2f6a48" font-family="${FONT}">יואב:</text>
+<text class="empty" x="250" y="-48" text-anchor="start" font-size="28" fill="#6a7a70" font-family="${FONT}">…</text>
+${[0, 1, 2, 3, 4].map(line).join('')}</g>
+<g class="thought tr" opacity="0"><circle cx="300" cy="150" r="9" fill="#fff" stroke="#c0b090" stroke-width="2"/><circle cx="330" cy="200" r="13" fill="#fff" stroke="#c0b090" stroke-width="2"/>
+<g transform="translate(624 378)"><rect x="-290" y="-54" width="580" height="108" rx="54" fill="#fff" stroke="#c0b090" stroke-width="3"/>
+<text x="262" y="-20" text-anchor="start" font-size="20" font-weight="800" fill="#8a6a3a" font-family="${FONT}">אמא חושבת:</text>
+<text class="think" x="250" y="26" text-anchor="start" font-size="30" font-weight="900" font-family="${FONT}"></text></g></g>`, 'note');
 }
 export function noteUpdate(svg, s) {
-  const parts = s.parts;
-  const line1 = parts.slice(0, 2).join(' · '), line2 = parts.slice(2).join(' · ');
-  svg.querySelector('.msg').textContent = line1 || '…';
-  svg.querySelector('.msg2').textContent = line2;
+  svg.querySelector('.empty').style.opacity = s.parts.length ? 0 : 1;
+  [0, 1, 2, 3, 4].forEach(i => {
+    const g = svg.querySelector(`.part-${i}`), p = s.parts[i], lost = i >= s.got;
+    g.style.opacity = p ? 1 : 0;
+    g.querySelector('.pt').textContent = p || '';
+    g.querySelector('.pt').style.fill = lost ? '#9aa3ad' : '#1a2a3a';
+    g.querySelector('.pt').style.textDecoration = lost ? 'line-through' : 'none';
+    g.querySelector('.pcut').style.opacity = p && lost ? 1 : 0;
+  });
+  svg.querySelector('.thought').style.opacity = s.think ? 1 : 0;
   const t = svg.querySelector('.think');
   t.textContent = s.think || '';
   t.style.fill = s.ready ? '#2f8a5a' : '#c2512e';
@@ -79,24 +90,42 @@ export function choiceUpdate(svg, e) {
   svg.querySelector('.text').style.opacity = e === 'text' ? 1 : 0;
 }
 
-/** Space console: Apollo 8 around the Moon. Behind the Moon there is no line to the Earth. */
-export const ORBIT = [[0, 'מול כדור הארץ'], [90, 'בצד'], [180, 'מאחורי הירח']];
+/** Space console: Apollo 8 around the Moon, seen from above (not to scale). The craft moves a quarter orbit at a
+ *  time (s.step counts the quarters, so the turn never runs backwards). The line to the Earth is cut while the
+ *  Moon stands between them; after the first loss the shadow of the Moon shows, and the child marks on the orbit
+ *  where they think the line will come back (s.plan). */
+export const ORBIT = [[0, 'מול כדור הארץ'], [90, 'מעל הירח'], [180, 'מאחורי הירח'], [270, 'בצד השני']];
+const MOON = [640, 220], RO = 190;
+export const craftAt = pos => { const a = ORBIT[pos][0] * Math.PI / 180; return [MOON[0] - RO * Math.cos(a), MOON[1] - RO * Math.sin(a)]; };
 export function moonScene(uid) {
   const id = s => `${uid}-${s}`;
-  return k.svg('0 0 1000 440', 'הירח, החללית אפולו 8 סביבו, וכדור הארץ הרחוק', `${k.spaceDefs(id)}
+  const mark = (pos, cls) => { const [x, y] = craftAt(pos); return `<g class="mark ${cls} tr" opacity="0" transform="translate(${x} ${y})"><circle r="30" fill="none" stroke="#ffd36b" stroke-width="5" stroke-dasharray="7 6"/><circle r="6" fill="#ffd36b"/></g>`; };
+  return k.svg('0 0 1000 440', 'הירח, החללית אפולו 8 סביבו, וכדור הארץ הרחוק. לא בקנה מידה', `${k.spaceDefs(id)}
 ${k.spaceBg(id, 1000, 440, 17)}
+<g class="shade tr" opacity="0"><path d="M640 ${MOON[1] - 131} H1000 V${MOON[1] + 131} H640Z" fill="#000" opacity=".45"/><path d="M640 ${MOON[1] - 131} H1000 M640 ${MOON[1] + 131} H1000" stroke="#ff8a7a" stroke-width="3" stroke-dasharray="10 8" opacity=".8"/>${k.tag(905, MOON[1], 'הירח מסתיר', { w: 150, size: 19, bg: '#5a2a2a' })}</g>
 <g transform="translate(120 220)">${k.img(k.asset('message-calls', 'earth-globe'), -56, -56, 112, 112)}${k.tag(0, 90, 'כדור הארץ', { w: 140, size: 20 })}</g>
-<g transform="translate(640 220)"><circle r="190" fill="none" stroke="#4beeff" stroke-opacity=".25" stroke-width="3" stroke-dasharray="8 10"/>${k.img(k.asset('message-calls', 'moon'), -131, -132, 262, 264)}
-<g class="craft tr-slow"><g transform="translate(-190 0) rotate(-90)">${k.img(k.asset('message-calls', 'apollo-8'), -41, -19, 82, 38)}</g></g></g>
-<path class="link tr" d="M176 220 L450 220" stroke="#5ee3a1" stroke-width="5" stroke-dasharray="12 10"/>
+<circle cx="${MOON[0]}" cy="${MOON[1]}" r="${RO}" fill="none" stroke="#4beeff" stroke-opacity=".25" stroke-width="3" stroke-dasharray="8 10"/>
+<path class="link tr" d="" stroke="#5ee3a1" stroke-width="5" stroke-dasharray="12 10" fill="none"/>
+<path class="cut tr" d="M${MOON[0] - 131} ${MOON[1]} m-14 -14 l28 28 m0 -28 l-28 28" stroke="#ff8a7a" stroke-width="6" stroke-linecap="round" opacity="0"/>
+<g transform="translate(${MOON[0]} ${MOON[1]})">${k.img(k.asset('message-calls', 'moon'), -131, -132, 262, 264)}</g>
+${mark(3, 'mark-3')}${mark(0, 'mark-0')}
+<g transform="translate(${MOON[0]} ${MOON[1]})"><g class="craft tr-slow"><g transform="translate(${-RO} 0) rotate(-90)">${k.img(k.asset('message-calls', 'apollo-8'), -41, -19, 82, 38)}</g></g></g>
 <g class="lost tr" opacity="0">${k.tag(640, 40, 'אין קשר', { w: 140, bg: '#c2512e' })}</g>
-<g class="clock tr" opacity="0">${k.tag(640, 410, 'כ־45 דקות בכל הקפה', { w: 240, bg: '#0b1a33', size: 20 })}</g>`, 'moon');
+<g class="clock tr" opacity="0">${k.tag(160, 380, 'כ־45 דקות בכל הקפה', { w: 240, bg: '#0b1a33', size: 20 })}</g>
+${k.tag(915, 420, 'לא בקנה מידה', { w: 150, size: 17, bg: '#0b1a33', op: .75 })}`, 'moon');
 }
 export function moonUpdate(svg, s) {
-  svg.querySelector('.craft').style.transform = `rotate(${ORBIT[s.pos][0]}deg)`;
-  svg.querySelector('.craft').style.transformOrigin = '640px 220px';
-  const lost = s.pos === 2;
-  svg.querySelector('.link').style.opacity = lost ? 0 : s.pos === 1 ? .5 : 1;
+  const pos = s.step % 4, craft = svg.querySelector('.craft');
+  // the group already stands at the Moon's centre, so the turn is about its own origin
+  craft.style.transformOrigin = '0 0';
+  craft.style.transform = `rotate(${s.step * 90}deg)`;
+  const lost = pos === 2, [x, y] = craftAt(pos);
+  svg.querySelector('.link').setAttribute('d', lost ? `M176 ${MOON[1]} L${MOON[0] - 131} ${MOON[1]}` : `M176 ${MOON[1]} L${x.toFixed(0)} ${y.toFixed(0)}`);
+  svg.querySelector('.link').style.stroke = lost ? '#ff8a7a' : '#5ee3a1';
+  svg.querySelector('.cut').style.opacity = lost ? 1 : 0;
   svg.querySelector('.lost').style.opacity = lost ? 1 : 0;
+  svg.querySelector('.shade').style.opacity = s.seen.includes(2) ? 1 : 0;
   svg.querySelector('.clock').style.opacity = s.seen.includes(2) ? 1 : 0;
+  svg.querySelector('.mark-3').style.opacity = s.plan === 3 ? 1 : 0;
+  svg.querySelector('.mark-0').style.opacity = s.plan === 0 ? 1 : 0;
 }

@@ -2,34 +2,36 @@
 // מקור התוכן: challenge/leak-door.html (״הדלת שלא נסגרת״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · צופים במבקרים (זמן פתיחה ארוך אינו תמיד תקלה) · יומן הספרנית (תנאים שמופיעים יחד) · מה חשוב? · שדר מהחלל (וויאג׳ר 1) · האתגר נחשף.
 import { doorScene, doorUpdate, logScene, logUpdate, entryScene, entryUpdate, voyagerScene, voyagerUpdate } from '../../art/leak-door.js';
-import { stationScene } from '../../space/art.js';
+import { craftScene } from '../../space/art.js';
 
 const SECS = { fast: 5, slow: 14, group: 26 };
 const S1 = {
-  fast: 'ילד עבר מהר. הדלת נפתחה ונסגרה תוך 5 שניות.',
-  slow: 'הפתעה! הדלת חיכתה 14 שניות, עד שהמבקרת עברה בבטחה. זה דווקא טוב!',
-  group: 'כולם עברו, והדלת עדיין פתוחה. רגיל או חריג? עוד אי אפשר לדעת.',
-  next: 'בחרו מבקר אחר וצפו שוב.',
+  fast: 'הדלת נפתחה ונסגרה תוך 5 שניות.',
+  slow: 'הדלת חיכתה 14 שניות, עד שהמבקרת עברה בבטחה.',
+  group: 'הילדים נשארו באזור המקווקו, והדלת חיכתה 26 שניות.',
+  next: 'בחרו מבקר אחר.',
   miss: { same: 'כבר צפיתם במבקר הזה. בחרו מישהו אחר.' }
 };
 const S2 = {
-  prompt: 'הדלת נשארה פתוחה הרבה פעמים. מה עוד כדאי לרשום ביומן?',
-  people: 'בפעמים הארוכות לא היה אף אחד ליד הדלת!',
-  wind: 'בכל הפעמים הארוכות נשבה רוח חזקה.',
-  stand: 'הפתעה! גם התצוגה עמדה ליד הדלת בדיוק באותן פעמים. רוח או תצוגה? אי אפשר לדעת עדיין.',
+  people: 'בפעמים הארוכות לא עבר אף אחד!',
+  wind: 'בפעמים הארוכות נשבה רוח.',
+  stand: 'הפתעה! גם התצוגה עמדה ליד הדלת באותן פעמים.',
   more: 'רשמו עוד פרט.',
-  miss: { faces: 'את זה לא צריך. לא שומרים פרטים מזהים של מבקרים.' }
+  miss: { faces: 'לא צריך. לא שומרים פרטים מזהים.' }
 };
 const S3 = {
-  prompt: 'החללית שולחת נתונים מוזרים. בדקו את המסכים.',
   att: 'דיווח הכיוון נראה משובש לגמרי.',
-  sig: 'אבל האות חזק ויציב. החללית ממשיכה לעבוד.',
-  ant: 'הפתעה! האנטנה עדיין מכוונת בדיוק לכדור הארץ. החללית בסדר. משהו בדיווח השתבש.',
-  miss: { first: 'קודם בדקו את שני המסכים העליונים.' }
+  sig: 'האות חזק ויציב, כמו תמיד.',
+  ant: 'נכון! האות חזק, אז האנטנה מכוונת. רק הדיווח השתבש.',
+  miss: {
+    no: 'אם האנטנה הייתה פונה הצידה, האות היה נחלש. מה מראה מסך האות?',
+    early: 'אולי. איך אפשר לבדוק את זה? הסתכלו במסכים.'
+  }
 };
 
 export default {
   id: 'leak-door',
+  layout: 'ref',
   domain: 'leak',
   domainName: 'זיהוי תקלות',
   title: 'הדלת שלא נסגרת',
@@ -41,27 +43,31 @@ export default {
       image: 'assets/leak-door/scene.webp', imageSmall: 'assets/leak-door/scene-640.webp',
       from: 'שדר מהספרייה',
       quote: '״הדלת שכחה להיסגר!״',
-      lines: ['דלת הזכוכית נשארת לפעמים פתוחה.', 'כשאיש התחזוקה מגיע, הכול נראה תקין.'],
-      mission: 'המשימה שלכם: לגלות מתי זו תקלה, ומתי הדלת עושה בדיוק מה שצריך.',
+      lines: ['יובל קורא ליד הדלפק, והדלת שוב פתוחה.', 'הספרנית בטוחה: ״החיישן מקולקל!״'],
+      mission: 'המשימה שלכם: לגלות מתי זו באמת תקלה.',
       cta: 'עומדים ליד הדלפק'
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
       play: 'door-visitors',
       title: 'צופים בדלת',
-      goal: 'דלת שנשארת פתוחה זמן רב, היא מקולקלת?',
+      goal: 'דלת פתוחה הרבה זמן: היא מקולקלת?',
       scene: doorScene, update: doorUpdate,
       init: { pick: 'fast', who: '', walk: 0, open: false, secs: 0, last: 0, seen: [] },
       controls: [
-        { c: 'pick', type: 'seg', label: 'מי נכנס?', icon: 'person', options: [{ v: 'fast', label: 'ילד ממהר' }, { v: 'slow', label: 'מבקרת עם שקית' }, { v: 'group', label: 'קבוצת ילדים' }] },
+        { c: 'pick', type: 'seg', label: 'מי נכנס?', icon: 'person', options: [{ v: 'fast', label: 'ילד ממהר' }, { v: 'slow', label: 'מבקרת בכיסא גלגלים' }, { v: 'group', label: 'קבוצת ילדים' }] },
         { c: 'watch', label: 'צופים', icon: 'search', primary: true }
       ],
       readout: s => ({ icon: 'clock', label: 'פתיחות שנמדדו', value: `${s.seen.length} מתוך 3` }),
-      prompt: 'לא עומדים מול הדלת בכוונה. רק צופים במי שנכנס.',
+      predict: { q: 'ילד ממהר: 5 שניות. ומבקרת בכיסא גלגלים?', options: [
+        { v: 'same', label: 'גם 5 שניות' },
+        { v: 'more', label: 'יותר זמן', ok: true }
+      ] },
+      prompt: 'צופים במי שנכנס.',
       coach: 'c:watch',
       say: S1,
       act(s, a, t) {
-        if (a.c === 'pick') { s.pick = a.v; return { coach: s.seen.includes(a.v) ? null : 'c:watch' }; }
+        if (a.c === 'pick') { s.pick = a.v; return {}; }
         if (a.c === 'watch') {
           if (s.seen.includes(s.pick)) return { toast: ['info', t.miss.same] };
           Object.assign(s, { who: s.pick, walk: 0, open: false, secs: 0, last: 0 });
@@ -72,15 +78,16 @@ export default {
         if (a.c === '_close') {
           s.open = false; s.last = s.secs; s.secs = 0; s.seen.push(s.who);
           const done = s.seen.length === 3, wow = s.who !== 'fast';
-          return { toast: [wow ? 'hint' : 'info', t[s.who], wow ? 4200 : 2600], prompt: done ? null : t.next, coach: done ? null : 'c:pick', play: wow ? 'find' : null, done };
+          return { toast: [wow ? 'hint' : 'info', t[s.who], wow ? 4200 : 2600], prompt: done ? null : t.next, play: wow ? 'find' : null, done };
         }
       },
-      hints: { watch: 'לחצו ״צופים״.', pick: 'בחרו מבקר שעוד לא צפיתם בו.' },
-      hint(s) { return s.seen.includes(s.pick) ? [this.hints.pick, 'c:pick'] : [this.hints.watch, 'c:watch']; },
-      conclusion: 'זמן פתיחה ארוך אינו תמיד תקלה. לפעמים הדלת שומרת על מי שעובר.',
+      hints: { watch: 'לחצו ״צופים״.', pick: 'בחרו מבקר שעוד לא צפיתם בו.', thinkWatch: 'מה תעשה הדלת כשמישהו עובר בה? בואו נראה.', thinkPick: 'מי עוד נכנס לספרייה? האם כולם עוברים באותה מהירות?' },
+      hint(s) { return s.seen.includes(s.pick) ? [this.hints.pick, 'c:pick', this.hints.thinkPick] : [this.hints.watch, 'c:watch', this.hints.thinkWatch]; },
+      conclusion: 'פתיחה ארוכה היא לא תמיד תקלה. לפעמים הדלת שומרת על מי שעובר.',
       rememberKey: 'normal',
-      discovery: { id: 'normal', icon: 'person', text: 'דלת שמחכה למבקרת איטית עושה בדיוק מה שצריך.' },
-      demo: [{ c: 'watch' }, { wait: 300 }, { c: 'watch' }, { toast: /כבר צפיתם/, what: 'same visitor twice' }, { c: 'pick', v: 'slow' }, { c: 'watch' }, { wait: 300 }, { toast: /חיכתה/, what: 'the long opening was for safety' }, { shot: '02a-slow' }, { c: 'pick', v: 'group' }, { c: 'watch' }, { wait: 300 }]
+      discovery: { id: 'normal', icon: 'person', text: 'דלת שמחכה למבקרת איטית עושה את עבודתה.' },
+      paths: [{ name: 'same visitor twice', demo: [{ c: 'watch' }, { wait: 300 }, { c: 'watch' }, { toast: /כבר צפיתם/ }] }],
+      demo: [{ c: 'predict', v: 'same' }, { c: 'watch' }, { wait: 300 }, { c: 'pick', v: 'slow' }, { c: 'watch' }, { wait: 300 }, { toast: /חיכתה/, what: 'the long opening was for safety' }, { shot: '02a-slow' }, { c: 'pick', v: 'group' }, { c: 'watch' }, { wait: 300 }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -96,8 +103,7 @@ export default {
         { c: 'faces', label: 'צילום פנים', icon: 'x', off: s => s.faces }
       ],
       readout: s => ({ icon: 'search', label: 'פרטים ביומן', value: `${s.cols.length} מתוך 3` }),
-      prompt: S2.prompt,
-      coach: 'c:people',
+      prompt: 'הדלת נשארה פתוחה הרבה פעמים. מה עוד כדאי לרשום ביומן?',
       say: S2,
       act(s, a, t) {
         if (a.c === 'faces') { s.faces = true; return { toast: ['info', t.miss.faces, 3200] }; }
@@ -106,88 +112,98 @@ export default {
         const done = s.cols.length === 3;
         return { toast: done ? ['hint', t.stand, 5200] : ['info', t[a.c], 3000], prompt: done ? null : t.more, play: done ? 'find' : null, done };
       },
-      hints: { add: 'בחרו פרט נוסף לרשום ביומן.' },
-      hint(s) { return [this.hints.add, s.cols.includes('people') ? (s.cols.includes('wind') ? 'c:stand' : 'c:wind') : 'c:people']; },
-      conclusion: 'רואים מתי זה קורה. עוד לא יודעים למה. ״החיישן מקולקל״ זה הסבר שלא הוכח.',
+      hints: { add: 'בחרו פרט נוסף לרשום ביומן.', think: 'מה עוד היה יכול להיות שונה בפעמים הארוכות, ליד הדלת?' },
+      hint(s) { return [this.hints.add, s.cols.includes('people') ? (s.cols.includes('wind') ? 'c:stand' : 'c:wind') : 'c:people', this.hints.think]; },
+      conclusion: 'רוח ותצוגה הופיעו תמיד יחד. אז מי מהן מפעילה את החיישן? עוד אי אפשר לדעת.',
       rememberKey: 'pattern',
       discovery: { id: 'pattern', icon: 'search', text: 'שני תנאים שמופיעים יחד מראים דפוס, לא סיבה.' },
-      demo: [{ c: 'faces' }, { toast: /לא שומרים/, what: 'faces are not needed' }, { c: 'people' }, { c: 'wind' }, { shot: '03a-wind' }, { c: 'stand' }, { toast: /רוח או תצוגה/, what: 'two conditions together' }]
+      demo: [{ c: 'faces' }, { toast: /לא שומרים/, what: 'faces are not needed' }, { c: 'people' }, { c: 'wind' }, { shot: '03a-wind' }, { c: 'stand' }, { toast: /באותן פעמים/, what: 'two conditions together' }]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
       title: 'מה חשוב בדלת?',
-      goal: 'מה יקרה אם נשנה את זמן הפתיחה?',
+      goal: 'ואם נשנה את זמן הפתיחה?',
       scene: entryScene, update: entryUpdate,
       prompt: 'נסו את שתי האפשרויות.',
+      think: 'מה יקרה למבקרת בכיסא הגלגלים, ומה יקרה לאוויר בספרייה, בכל אפשרות?',
       options: [
-        { id: 'short', label: 'דלת שנסגרת מהר', result: 'פחות אוויר חם נכנס. אבל מי שהולך לאט לא מספיק לעבור.', effect: 'short', icon: 'clock' },
-        { id: 'keep', label: 'דלת שמחכה תמיד', result: 'כולם עוברים בבטחה. אבל אוויר חם נכנס, והדפים עפים.', effect: 'keep', icon: 'person' }
+        { id: 'short', label: 'דלת שנסגרת מהר', result: 'פחות חום נכנס, אבל מי שאיטי לא מספיק לעבור.', effect: 'short', icon: 'clock' },
+        { id: 'keep', label: 'דלת שמחכה תמיד', result: 'כולם עוברים, אבל חום נכנס כל הזמן.', effect: 'keep', icon: 'person' }
       ],
-      conclusion: 'הספרנית רוצה גם כניסה בטוחה ונגישה, וגם דלת שלא פתוחה בלי צורך.',
+      need: { q: 'איזו דלת מתאימה לכולם?', think: 'בכל אפשרות משהו נפגע. מה ישמור גם על המבקרים וגם על האוויר?', hint: 'בחרו את מה שעוזר בשני המקרים.', options: [
+        { label: 'דלת שתמיד נסגרת מהר', why: 'מי שאיטי עלול להיתקע.' },
+        { label: 'דלת שמחכה רק כשמישהו עובר', ok: true, why: 'כך כולם עוברים בבטחה, וחום לא בורח.' },
+        { label: 'דלת שתמיד פתוחה', why: 'חום נכנס כל היום, גם בלי מבקרים.' }
+      ] },
+      conclusion: 'צריך כניסה בטוחה לכולם, וגם דלת שלא פתוחה בלי צורך.',
       rememberKey: 'why',
-      discovery: { id: 'need', icon: 'scale', text: 'צריך לשמור על כל המבקרים, וגם לא לבזבז חום וקור.' }
+      discovery: { id: 'need', icon: 'scale', text: 'דלת טובה שומרת על המבקרים, ולא מבזבזת חום.' }
     } }] },
 
     { steps: [{ mechanic: 'transmission', config: {
       title: 'שדר מהחלל',
-      goal: 'גם בחלל, נתון מוזר אינו תמיד תקלה במערכת.',
-      scene: stationScene,
+      goal: 'גם בחלל, נתון מוזר לא אומר שהכול מקולקל.',
+      scene: uid => craftScene(uid, 'leak-door/voyager-1', { label: 'החללית וויאג׳ר 1, רחוק מאוד מכדור הארץ', w: 250, y: 170, horizon: false }),
       incoming: 'שדר נכנס מהחלל',
       promptIncoming: 'מתחברים לחללית רחוקה…',
-      story: 'וויאג׳ר 1 טסה כבר עשרות שנים, רחוק מאוד מכל כוכבי הלכת.',
-      console: { kind: 'sim', play: 'door-voyager', title: 'מסכי וויאג׳ר 1',
+      story: 'וויאג׳ר 1 רחוקה מאוד, ואין בה אנשים. אות ממנה מגיע אלינו אחרי כמעט יום.',
+      console: { kind: 'sim', play: 'door-voyager', title: 'מסכי וויאג׳ר 1', liveTag: 'הגיע אחרי כמעט יום',
         scene: voyagerScene, update: voyagerUpdate,
-        init: { seen: [], ant: false, noise: '7F 00 ## 3A ??' },
+        init: { seen: [], ant: false, aim: '', noise: '7F 00 ## 3A ??' },
         hits: [
           { k: 'att', area: [580, 166, 380, 90], label: 'מסך דיווח הכיוון' },
-          { k: 'sig', area: [580, 60, 380, 90], label: 'מסך עוצמת האות' },
-          { k: 'ant', area: [580, 272, 380, 90], label: 'מסך האנטנה' }
+          { k: 'sig', area: [580, 60, 380, 90], label: 'מסך עוצמת האות' }
         ],
-        prompt: S3.prompt, coach: 'k:att',
+        controls: [{ c: 'aim', type: 'seg', label: 'האנטנה מכוונת לכדור הארץ?', icon: 'satellite', options: [{ v: 'yes', label: 'כן' }, { v: 'no', label: 'לא' }] }],
+        prompt: 'נתוני הכיוון מוזרים. האם האנטנה עדיין מכוונת אלינו?',
         say: S3,
         act(s, a, t) {
-          if (a.k === 'ant') {
-            if (s.seen.length < 2) return { toast: ['info', t.miss.first] };
-            s.ant = true; return { toast: ['hint', t.ant, 4600], done: true, play: 'find' };
+          if (a.c === 'aim') {
+            s.aim = a.v;
+            if (a.v === 'no') return { toast: ['info', t.miss.no, 4200] };
+            if (!s.seen.includes('sig')) return { toast: ['info', t.miss.early, 3200] };
+            s.ant = true; return { toast: ['hint', t.ant, 5200], done: true, play: 'find' };
           }
-          if (s.seen.includes(a.k)) return {};
+          if (!a.k || s.seen.includes(a.k)) return {};
           s.seen.push(a.k);
           if (a.k === 'att') s.noise = 'Z9 ## 00 ?? 7F';
-          return { toast: ['info', t[a.k]], coach: s.seen.length < 2 ? (a.k === 'att' ? 'k:sig' : 'k:att') : 'k:ant' };
+          return { toast: ['info', t[a.k]] };
         },
-        hints: { look: 'געו במסך שעוד לא בדקתם.', ant: 'געו במסך האנטנה.' },
-        hint(s) { return s.seen.length < 2 ? [this.hints.look, s.seen.includes('att') ? 'k:sig' : 'k:att'] : [this.hints.ant, 'k:ant']; },
-        demo: [{ k: 'ant' }, { toast: /קודם/, what: 'check the other screens first' }, { k: 'att' }, { k: 'sig' }, { k: 'ant' }, { toast: /מכוונת/, what: 'the spacecraft is fine, the report is wrong' }] },
-      where: 'הנתון נראה משובש, אבל החללית עצמה עבדה כרגיל.',
-      trueTag: 'זה קורה באמת',
-      trueStory: 'ב־2022 החללית וויאג׳ר 1 שלחה נתוני כיוון משובשים. אבל האות שלה נשאר חזק, כלומר האנטנה עדיין כוונה לכדור הארץ. המהנדסים בדקו בזהירות ומצאו שרק הדיווח השתבש.',
+        hints: { look: 'געו במסך עוצמת האות.', aim: 'עכשיו ענו: האנטנה מכוונת?', thinkLook: 'אם האנטנה הייתה פונה הצידה, מה היה קורה לאות שמגיע אלינו?', thinkAim: 'האות חזק ויציב. מה זה אומר על הכיוון של האנטנה?' },
+        hint(s) { return s.seen.includes('sig') ? [this.hints.aim, 'c:aim', this.hints.thinkAim] : [this.hints.look, 'k:sig', this.hints.thinkLook]; },
+        demo: [{ c: 'aim', v: 'no' }, { toast: /נחלש/, what: 'a turned antenna would weaken the signal' }, { k: 'att' }, { k: 'sig' }, { c: 'aim', v: 'yes' }, { toast: /מכוונת/, what: 'strong signal: the antenna still points at the Earth' }] },
+      where: 'הנתון משובש, אבל החללית המשיכה לעבוד.',
+      trueTag: 'זה קרה באמת',
+      trueStory: 'ב־2022 וויאג׳ר 1 שלחה נתוני כיוון משובשים, אבל האות נשאר חזק. המהנדסים מצאו שהנתונים עברו דרך מחשב ישן שכבר לא עבד, ותיקנו בהודעה מכדור הארץ.',
       source: 'מקור: NASA JPL, תקלת נתונים בוויאג׳ר 1',
-      promptBridge: 'מה דומה? געו בכל דבר מהספרייה.',
+      promptBridge: 'איזה דבר בוויאג׳ר מזכיר כל דבר מהספרייה?',
       bridgeQ: 'הדלת והחללית: אותה חידה',
       earthHead: 'בספרייה', earthHeadIcon: 'search',
       spaceHead: 'בוויאג׳ר',
       pairs: [
-        { id: 'odd', earth: 'דלת שנשארה פתוחה', earthIcon: 'clock', space: 'נתוני כיוון משובשים', spaceIcon: 'satellite', why: 'משהו נראה מוזר, אבל לא ברור שזו תקלה.' },
-        { id: 'check', earth: 'מבקרת שעברה בבטחה', earthIcon: 'person', space: 'אות חזק ויציב', spaceIcon: 'gauge', why: 'סימן נוסף מראה שהמערכת עושה את עבודתה.' }
+        { id: 'odd', earth: 'דלת שנשארה פתוחה הרבה זמן', earthIcon: 'clock', space: 'נתוני כיוון משובשים', spaceIcon: 'satellite', why: 'נראה מוזר, אבל לא ברור מה השתבש.' },
+        { id: 'check', earth: 'בודקים מי עבר בדלת', earthIcon: 'person', space: 'בודקים את עוצמת האות', spaceIcon: 'gauge', why: 'סימן נוסף עוזר לבדוק.' }
       ],
+      decoys: [{ space: 'אסטרונאוט שמתקן את האנטנה', spaceIcon: 'person', why: 'בוויאג׳ר אין אנשים. מתקנים בהודעות מכדור הארץ.' }],
       sparkTitle: 'ומה עם יובל?',
-      spark: 'אילו סימנים יעזרו ליובל להבדיל בין תקין לחריג?',
+      spark: 'מה יעזור ליובל להבדיל בין תקין לחריג?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, משווים כמה נתונים לפני שקובעים שיש תקלה.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, משווים כמה סימנים לפני שקובעים.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
       title: 'האתגר נחשף',
       done: 'סגרתם את התיק!',
       problemLabel: 'הבעיה במשפט אחד',
-      problem: 'קשה להבדיל בין דלת שעושה את עבודתה לבין דלת שנשארת פתוחה בלי צורך, בלי לסכן מבקרים.',
+      problem: 'קשה לדעת מתי הדלת פתוחה בשביל מבקר, ומתי בלי צורך.',
       facts: [
-        { icon: 'person', label: 'למי עוזרים?', text: 'לספרנית, לאיש התחזוקה ולכל המבקרים.' },
-        { icon: 'search', label: 'מה מקשה?', text: 'זה לא קורה בכל פעם, ותנאים מופיעים יחד.' },
-        { icon: 'scale', label: 'מה הם צריכים?', text: 'תיעוד בטוח, בלי פרטים מזהים.' }
+        { icon: 'person', label: 'למי עוזרים?', text: 'לספרנית ולמבקרים.' },
+        { icon: 'search', label: 'מה מקשה?', text: 'זה לא קורה תמיד, ותנאים מופיעים יחד.' },
+        { icon: 'scale', label: 'מה הם צריכים?', text: 'לדעת מתי הפתיחה מיותרת, בלי לפגוע בפרטיות.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'ומה עוד הייתם רוצים לברר, לפני שחושבים על רעיונות?',
+      open: 'דלת פתוחה: תקלה או עבודה טובה? מה תבדקו קודם?',
+      ask: ['האם הדלת נפתחת גם בלי מבקרים?', 'האם זה קורה רק ברוח?', 'ומה אם התצוגה רחוקה?'],
       hint: 'הסבירו לחבר: למה דלת שמחכה זמן רב יכולה להיות דלת טובה?',
       replay: 'משחקים שוב',
       back: 'חזרה לכתבה',

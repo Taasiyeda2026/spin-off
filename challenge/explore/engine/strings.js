@@ -19,7 +19,7 @@ export const STRINGS = {
     toChallenges: 'לכל האתגרים',
     loading: 'מתחברים למרכז הבקרה…',
     found: (a, b) => `${a} מתוך ${b}`,
-    why: 'למה?',
+    why: 'המטרה:',
     caseFile: 'תיק החקירה: גילויים שנאספו',
     newDiscovery: 'גילוי חדש לתיק החקירה',
     gotIt: 'הבנתי',

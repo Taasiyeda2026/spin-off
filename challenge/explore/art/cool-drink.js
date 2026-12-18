@@ -107,5 +107,7 @@ export function orbitScene(uid) {
   <circle cx="${ORBIT.cx}" cy="${ORBIT.cy}" r="96" fill="none" stroke="#8fd0ff" stroke-width="5" opacity=".35"/>
   <circle cx="${ORBIT.cx}" cy="${ORBIT.cy}" r="96" fill="url(#${id('night')})"/></g>
 <g class="orb-st"><circle r="30" class="st-halo"/><rect x="-26" y="-6" width="18" height="12" fill="#2e5aa8" stroke="#9cc0ff"/><rect x="8" y="-6" width="18" height="12" fill="#2e5aa8" stroke="#9cc0ff"/><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#dfe6ee"/><rect class="face-s" x="5" y="-9" width="4" height="18" fill="#ffb43b"/><rect class="face-d" x="-9" y="-9" width="4" height="18" fill="#6fa8ff"/></g>
+<g transform="translate(70 28)"><rect x="-58" y="-17" width="116" height="30" rx="15" fill="#0b1a33" stroke="#4beeff" stroke-opacity=".5"/><text y="5" text-anchor="middle" font-size="16" font-weight="800" fill="#b9d3e5" font-family="Heebo, sans-serif">המחשה</text></g>
+<text x="12" y="448" font-size="15" fill="#9fb4d6" font-family="Heebo, sans-serif" direction="rtl" text-anchor="end">לא בקנה מידה: התחנה קרובה הרבה יותר לכדור הארץ</text>
 </svg>`;
 }

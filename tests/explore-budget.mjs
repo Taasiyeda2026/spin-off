@@ -20,10 +20,11 @@ const SEC_PER_STAGE = 12; // orientation on each new screen
 const BUDGET = { min: 5, max: 8, slowMax: 10 }; // minutes: typical within the target, cautious under 10
 const SPREAD = 0.2;                        // words and minutes within ±20% of the mean
 
-const OPTIONAL = new Set(['hints', 'hint']);            // shown only when a child asks
-const SPOKEN = new Set(['bagLabel', 'floatLabel', 'labels']); // screen reader labels, not on screen
+const OPTIONAL = new Set(['hints', 'hint', 'think']);   // shown only when a child asks
+const SPOKEN = new Set(['bagLabel', 'floatLabel', 'labels', 'paths']); // screen reader labels, not on screen; test-only paths
 const MISTAKE = new Set(['miss', 'wrong', 'msgs', 'outMsg', 'notHereMsg', 'earlyMsg', 'normalMsg', 'wrongPlace',
-  'nomatch', 'matchAgain', 'none', 'tooMany', 'breakMsg', 'plainMsg']); // only after a wrong try: half weight
+  'nomatch', 'matchAgain', 'none', 'tooMany', 'breakMsg', 'plainMsg',
+  'decoys', 'match']); // only after a wrong try (or one of match/miss after a guess): half weight
 const HEB = /[֐-׿]/;
 const words = s => s.split(/\s+/).filter(w => HEB.test(w)).length;
 
@@ -37,7 +38,11 @@ function collect(node, key, acc) {
     }
   } else if (Array.isArray(node)) node.forEach(n => collect(n, key, acc));
   else if (node && typeof node === 'object')
-    for (const [k, v] of Object.entries(node)) collect(v, OPTIONAL.has(key) || MISTAKE.has(key) ? key : k, acc);
+    for (const [k, v] of Object.entries(node)) {
+      // a choice that does not fit ({ label, why } without ok): its reason shows only after that wrong pick
+      const wrongWhy = k === 'why' && 'label' in node && !node.ok;
+      collect(v, OPTIONAL.has(key) || MISTAKE.has(key) ? key : wrongWhy ? 'miss' : k, acc);
+    }
   return acc;
 }
 

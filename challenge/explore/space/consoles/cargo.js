@@ -27,8 +27,7 @@ export function mount(host, cfg, api, found) {
 
   async function tap(key, btn) {
     if (phase === 'any') {
-      phase = 'wait';
-      api.play('oops');
+      phase = 'wait';   // not a mistake: every bag looks the same, which is the point
       pulse(btn, 'nudge');
       api.toast('info', cfg.sameMsg, 2800);
       await wait(1500);

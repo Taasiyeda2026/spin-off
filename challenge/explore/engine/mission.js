@@ -14,9 +14,13 @@ const ICON = {
 };
 const icon = name => { const t = document.createElement('template'); t.innerHTML = ICON[name]; return t.content.firstChild; };
 
-export function runMission(mission, { root, lang }) {
+export function runMission(mission, { root, lang, startAt = 0 }) {
   const t = STRINGS[lang] || STRINGS.he;
-  let state, current = null, hintLevel = 0, busy = false;
+  // In-flow feedback and navigation on wide screens (navigation-equipment, until its group is brought to the reference layout).
+  root.classList.toggle('flow-feedback-layout', ['navigation-equipment'].includes(mission.id));
+  // Missions brought to the reference standard opt into the master game's 75% scene / 25% rail layout.
+  root.classList.toggle('ref-layout', mission.layout === 'ref');
+  let state, current = null, hintLevel = 0, busy = false, curHost = null, curStep = null, coached = false;
 
   // ---------- frame ----------
   const backLink = h('a', { class: 'hud-btn hud-back', href: mission.article, 'aria-label': t.backToArticle }, icon('back'), h('span', {}, t.backToArticle));
@@ -89,8 +93,13 @@ export function runMission(mission, { root, lang }) {
   mission.stages.forEach((st, si) => st.steps.forEach((step, k) => steps.push({ ...step, stage: si, first: k === 0 })));
 
   function restart() {
+    coached = false;
     state = { index: -1, found: {}, done: new Set(), discoveries: [] };
     caseCount.textContent = '0';
+    // a link to one stage (#id/3, used by the focused tests of wrong tries) opens there once; a restart starts over
+    const at = startAt > 0 ? steps.findIndex(x => x.stage === startAt) : -1;
+    startAt = 0;
+    if (at > 0) { state.index = at - 1; for (let si = 0; si < steps[at].stage; si++) state.done.add(si); }
     advance(true);
   }
 
@@ -134,10 +143,12 @@ export function runMission(mission, { root, lang }) {
   function mount(step) {
     hintLevel = 0;
     renderPips();
+    pending.splice(0).forEach(f => f(false));   // discoveries still on screen are filed
     toast.clear();
     stageEl.replaceChildren();
     stageEl.className = `stage stage-${step.mechanic}`;
     const host = h('div', { class: 'step enter' });
+    curHost = host; curStep = step;
     stageEl.append(host);
     stageEl.scrollTop = 0;
     window.scrollTo({ top: 0 });
@@ -153,7 +164,7 @@ export function runMission(mission, { root, lang }) {
       ready: label => {
         nextBtn.querySelector('span').textContent = label || t.next; nextBtn.hidden = false; pulse(nextBtn, 'pop');
         // the conclusion is not left under the next button (a phone scrolls it into view above the button)
-        const last = [...stageEl.querySelectorAll('.insight')].pop();
+        const last = [...stageEl.querySelectorAll('.insight, .disc-inline')].pop();   // a discovery under it too
         if (last) requestAnimationFrame(() => last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
       },
       unready: () => { nextBtn.hidden = true; },
@@ -178,8 +189,11 @@ export function runMission(mission, { root, lang }) {
   }
 
   // a ghost hand shows the gesture once; it disappears at the first touch
+  // the hand shows only the very first action of the mission (and the briefing's start button): after that,
+  // the child finds the next control by reading, which is part of the inquiry
   function coach(host, el, kind) {
     if (!el) return;
+    if (curStep?.stage > 0) { if (coached) return; coached = true; }
     const hand = h('span', { class: `coach coach-${kind}`, 'aria-hidden': 'true' }, h('span', { class: 'coach-ring' }), iconFrom('hand'));
     el.classList.add('has-coach');
     el.append(hand);
@@ -195,24 +209,36 @@ export function runMission(mission, { root, lang }) {
     host.addEventListener('keydown', off, true);
   }
 
-  // a discovery is shown in the feedback place until the child closes it, then flies into the investigation file;
-  // when the step ends first, it is filed without the flight
+  // a discovery appears in the step itself, under the result and the conclusion it comes from, so it covers
+  // nothing and cannot be missed; "הבנתי" files it in the investigation file (so does the next button)
   function discover(d) {
     if (state.discoveries.some(x => x.id === d.id)) return;
     state.discoveries.push(d);
-    const card = h('div', { class: 'discovery in-slot' },
-      h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)),
-      h('button', { type: 'button', class: 'disc-ok' }, t.gotIt));
-    play('find');
-    toast.hold(card, how => {
-      if (how === 'cleared') { caseCount.textContent = String(state.discoveries.length); return; }
+    let filed = false;
+    const file = animate => {
+      if (filed) return; filed = true;
+      if (!animate || !card.isConnected) { card.remove(); caseCount.textContent = String(state.discoveries.length); pulse(caseBtn, 'pop'); return; }
       const r = card.getBoundingClientRect();
-      card.classList.remove('in-slot'); card.inert = true;   // on its way to the file: nothing to press
+      card.inert = true;   // on its way to the file: nothing to press
       card.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;transform:none`;
       root.append(card);
       fly(card);
-    });
+    };
+    const card = h('div', { class: 'discovery disc-inline' },
+      h('span', { class: 'disc-ico' }, iconFrom(d.icon)), h('div', {}, h('small', {}, t.newDiscovery), h('strong', {}, d.text)),
+      h('button', { type: 'button', class: 'disc-ok', onclick: () => file(true) }, t.gotIt));
+    play('find');
+    const box = curHost?.querySelector('.tx-after:not([hidden]), .trade-out') || null;
+    if (box) {
+      box.append(card);
+      pending.push(file);
+      requestAnimationFrame(() => card.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
+    } else {
+      card.classList.remove('disc-inline');
+      toast.hold(card, how => file(how !== 'cleared'));
+    }
   }
+  const pending = [];
   function fly(card, after) {
     card.classList.add('flying');
     const to = caseBtn.getBoundingClientRect(), from = card.getBoundingClientRect();
@@ -231,7 +257,7 @@ export function runMission(mission, { root, lang }) {
     renderPips();
     const hnt = current.hint(hintLevel);
     if (!hnt) return;
-    toast('hint', hnt.text, 0, { hold: 'close' });
+    toast('hint', hnt.text, 0, { hold: 'stage' });
     if (hintLevel === 2) api0().highlight(hnt.el);
   }
   const api0 = () => ({ highlight: el => { if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); pulse(el, 'glow-hint'); } } });

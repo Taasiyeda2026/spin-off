@@ -25,7 +25,8 @@ if (process.env.AXE) { try { axeSource = fs.readFileSync(require.resolve('axe-co
 
 async function runMission(b, id) {
   const custom = path.join(__dirname, 'explore', `${id}.js`);
-  const play = fs.existsSync(custom) ? require(custom) : autoPlay((await import(pathToFileURL(path.join(MISSIONS_DIR, `${id}.js`)))).default);
+  const mission = (await import(pathToFileURL(path.join(MISSIONS_DIR, `${id}.js`)))).default;
+  const play = fs.existsSync(custom) ? require(custom) : autoPlay(mission);
   const fail = msg => { problems.push(`${id}: ${msg}`); console.log('  ✗ ' + msg); };
   const ok = msg => console.log('  ✓ ' + msg);
   const ctx = await b.newContext(device ? { ...devices[device] } : { viewport: { width: +W, height: +H } });
@@ -43,14 +44,20 @@ async function runMission(b, id) {
     setInterval(() => {
       const fb = [...document.querySelectorAll('.toast, .discovery:not(.flying)')];
       const hits = [];
+      // the visible part of the page starts under the sticky task bar: the part of a control scrolled under the bar
+      // is hidden by the bar itself (with or without feedback in it), so only the part below it counts
+      const bar = document.querySelector('.prompt');
+      const top = bar && /sticky|fixed/.test(getComputedStyle(bar).position) ? bar.getBoundingClientRect().bottom : 0;
       for (const f of fb) {
         const a = f.getBoundingClientRect();
         for (const c of document.querySelectorAll(SEL)) {
           if (c.disabled || f.contains(c) || c.closest('[hidden], [inert], .toast-region')) continue;
           const r = c.getBoundingClientRect();
-          if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
-          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top);
-          if (w > 6 && h > 6) hits.push(`${(f.innerText || '').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).trim().slice(0, 24)}`);
+          // only the part of the control below the bar is on screen: measure the overlap there
+          const vt = Math.max(r.top, top);
+          if (!r.width || r.bottom - vt < 6 || r.top > innerHeight) continue;
+          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left), h = Math.min(a.bottom, r.bottom) - Math.max(a.top, vt);
+          if (w > 6 && h > 6) hits.push(`${(f.innerText || '').replace(/\s+/g, ' ').slice(0, 24)} ⟂ ${(c.getAttribute('aria-label') || c.innerText || c.className).replace(/\s+/g, ' ').trim().slice(0, 24)}`);
         }
       }
       streak = hits.length ? streak + 1 : 0;
@@ -130,7 +137,11 @@ async function runMission(b, id) {
   await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
   tStep = Date.now();
 
-  await play({ p, tap, tapXY, tapAt, toast, expectToast, next, shot, ok, fail, wait: ms => p.waitForTimeout(ms) });
+  const api = { p, tap, tapXY, tapAt, toast, expectToast, next, shot, ok, fail, wait: ms => p.waitForTimeout(ms) };
+  // a hand-written script plays its own experiments and hands the shared stages (decision, space) to the runner
+  api.stage = (i, n) => autoPlay(mission, [i])(api, n);
+  api.bridge = i => matchTwins(api, mission.stages[i].steps[0].config);
+  await play(api);
 
   // summary
   await p.waitForTimeout(2600);
@@ -160,9 +171,15 @@ async function runMission(b, id) {
 
 // Missions built on the shared scene engine carry their shortest full play as data (config.demo):
 // the same runner plays them, stage by stage, with the same checks as the hand-written scripts.
-function autoPlay(mission) {
+// the space bridge: one decoy first if there is one (it must not link), then every Earth thing with its twin
+async function matchTwins({ p, tap, wait }, cfg) {
+  if (cfg.decoys?.length) { await tap(p.locator(`.tw-garden[data-id="${cfg.pairs[0].id}"]`)); await tap(p.locator('.tw-space[data-id="x0"]')); await wait(700); }
+  for (const pr of cfg.pairs) { await tap(p.locator(`.tw-garden[data-id="${pr.id}"]`)); await tap(p.locator(`.tw-space[data-id="${pr.id}"]`)); await wait(700); }
+}
+
+function autoPlay(mission, only) {
   const steps = mission.stages.map(st => st.steps[0]);
-  return async ({ p, tap, expectToast, next, shot, wait, fail }) => {
+  return async ({ p, tap, expectToast, next, shot, wait, fail }, label) => {
     // a coach hand may scroll the page smoothly: tap only once the page stands still
     const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
     async function demo(list, scope, tagName) {
@@ -182,20 +199,32 @@ function autoPlay(mission) {
       }
     }
     for (const [i, step] of steps.entries()) {
-      const n = String(i + 1).padStart(2, '0');
+      if (only && !only.includes(i)) continue;
+      const n = label || String(i + 1).padStart(2, '0');
       const cfg = step.config || {};
-      if (step.mechanic === 'sim') { await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`); }
+      // a guess before the experiment: the demo may make it ({c:'predict', v}); otherwise the runner takes the first
+      const guess = async pr => { if (!pr) return; const o = p.locator('.predict-opt'); await o.first().waitFor({ state: 'visible', timeout: 9000 }); await settle(); await tap(o.first()); await wait(500); };
+      if (step.mechanic === 'sim') {
+        if (cfg.predict && !(cfg.demo || []).some(d => d.c === 'predict')) await guess(cfg.predict);
+        await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`);
+      }
       else if (step.mechanic === 'tradeoff') {
+        await guess(cfg.predict);
         const opts = p.locator('.trade-btn');
         for (let k = 0; k < await opts.count(); k++) { await tap(opts.nth(k)); await wait(2200); if (!k) await shot(`${n}a-option`); }
+        if (cfg.need) {   // what matters most: one wrong pick first (it must say why), then the right one
+          const ok = cfg.need.options.findIndex(o => o.ok), bad = cfg.need.options.findIndex(o => !o.ok);
+          await p.locator('.need-opt').first().waitFor({ state: 'visible', timeout: 9000 });
+          if (bad >= 0) { await tap(p.locator(`.need-opt[data-i="${bad}"]`)); await wait(900); }
+          await tap(p.locator(`.need-opt[data-i="${ok}"]`)); await wait(900);
+        }
         await next(`${n}-decision`);
       } else if (step.mechanic === 'transmission') {
         await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
         await demo(cfg.console.demo, '.tx-console', cfg.console.play);
         await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 15000 });
         await shot(`${n}b-story`);
-        const pairs = cfg.pairs.length;
-        for (let k = 0; k < pairs; k++) { await tap(p.locator('.tw-garden:not(.is-linked)').first()); await wait(700); }
+        await matchTwins({ p, tap, wait }, cfg);
         await next(`${n}-space`);
       }
     }

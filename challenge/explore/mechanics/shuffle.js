@@ -1,7 +1,9 @@
 // "הציוד זז" (finding equipment, act 1). The player sees where the bag was put, then watches practice
 // go by: more children arrive, bags are moved to make room, coats are thrown on top. At the drink
 // break they try to find the bag. Whatever they tap, the replay shows where it went: memory of the
-// place is not enough when someone else moves things. Then "where" information narrows the search.
+// place is not enough when someone else moves things. Then the coach tells where bags were moved
+// (cfg.coachMsg): information about the new place narrows the search to one row.
+//   hints = { look: [think, action], find: [think, action] }
 import { h, svgFrom, wait, pulse, reducedMotion } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
 
@@ -45,6 +47,7 @@ export function mount(el, cfg, api) {
     api.play('stage');
     api.toast('info', cfg.breakMsg, 2600);
     api.prompt(cfg.prompt2);
+    api.resetHints?.();   // the hints of the search are new: the ones spent before practice do not count
     // one tap target per bag on the hall (in-scene targets, positioned over the art)
     const vb = svg.viewBox.baseVal;
     for (const b of svg.querySelectorAll('.bag-g:not(.is-off)')) {
@@ -81,8 +84,14 @@ export function mount(el, cfg, api) {
     pulse(out, 'pop');
     await wait(2600);
     if (!alive) return;
+    // Ori did not see the replay: what he can know comes from someone who did
+    const said = h('p', { class: 'trade-result' }, icon('person'), cfg.coachMsg);
+    out.append(said);
+    pulse(said, 'pop');
     svg.querySelector('.row2-hl').setAttribute('opacity', '1');
     svg.classList.add('narrow');
+    await wait(2000);
+    if (!alive) return;
     out.append(h('div', { class: 'insight' }, icon('search'), h('p', {}, cfg.conclusion)));
     api.prompt(cfg.conclusion);
     api.remember(cfg.rememberKey, true);
@@ -92,8 +101,8 @@ export function mount(el, cfg, api) {
 
   return {
     hint(level) {
-      if (phase === 'look') return { text: cfg.hints[0], el: go };
-      if (phase === 'find') return level === 2 ? { text: cfg.hints[2], el: hits.querySelector(`[data-id="${cfg.remembered}"]`) } : { text: cfg.hints[1] };
+      if (phase === 'look') return level === 1 ? { text: cfg.hints.look[0] } : { text: cfg.hints.look[1], el: go };
+      if (phase === 'find') return level === 1 ? { text: cfg.hints.find[0] } : { text: cfg.hints.find[1], el: hits.querySelector(`[data-id="${cfg.remembered}"]`) };
       return { text: 'צפו במה שקרה לתיק.' };
     },
     destroy() { alive = false; }

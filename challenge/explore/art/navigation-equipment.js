@@ -32,14 +32,19 @@ export function bag(o = {}) {
 ${o.bottle ? `<g class="d-bottle">${k.img(A('green-sports-bottle'), 170, 26, 17.6, 64)}</g>` : ''}
 ${o.keychain ? `<g class="d-key">${k.img(A('green-keychain'), 128 - 760 * .03, 25 - 11 * .03, 1536 * .03, 1024 * .03)}</g>` : ''}
 ${o.ribbon === 'full' ? `<g class="d-ribbon">${k.img(A('green-ribbon'), 80 - 768 * .0232, -6 - 27 * .0232, 1536 * .0232, 1024 * .0232)}</g>` : ''}
-${o.ribbon === 'tip' ? `<g class="d-ribbon d-tip"><path d="M82 31 l-3 12 M86 31 l5 11" stroke="#2fae3c" stroke-width="3.4" stroke-linecap="round"/><path d="M82 31 l-3 12 M86 31 l5 11" stroke="#7fe07c" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>` : ''}
 ${o.coat ? coat(o.coat, o.coatLift) : ''}
+${o.ribbon === 'tip' ? tip() : ''}
 </g>`;
 }
 
+// the ends of Ori's ribbon, hanging from the handle below the hem of the coat. Drawn over the coat, so that
+// from below (crouching, when the hem rises) the two green tails show clearly under it.
+const TAIL = 'M83 50 C 81 60, 77 70, 74 84 M91 50 C 94 60, 98 70, 103 82';
+const tip = () => `<g class="d-ribbon d-tip"><path d="${TAIL}" stroke="#1f7a2b" stroke-width="7.5" stroke-linecap="round" fill="none"/><path d="${TAIL}" stroke="#3fc94e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="${TAIL}" stroke="#a8f0a4" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/></g>`;
+
 function coat(color, lift) {
-  // a painted coat dropped over the bag; seen from below (crouching) its lower edge sits a little higher
-  const e = lift ? 9 : 0;
+  // a painted coat dropped over the bag; seen from below (crouching) its lower edge sits higher
+  const e = lift ? 16 : 0;
   return `<g class="d-coat">${k.img(A(color === 'olive' ? 'coat-olive' : 'coat-blue'), 8, -24 - e, 186, 186 * 575 / 1194)}</g>`;
 }
 
@@ -101,8 +106,9 @@ ${k.img(A('equipment-shelves'), ROWSHELF.x, ROWSHELF.y, 1536 * ROWSHELF.s, 1024 
   <filter id="${id('far')}"><feGaussianBlur stdDeviation="3.2"/></filter>
 </defs>
 <g class="far" filter="url(#${id('far')})">${back}${draw('far')}</g>
-<g class="near" clip-path="url(#${id('lens')})" opacity="0"><g class="near-zoom">${back}<g class="v-stand">${draw('stand')}</g><g class="v-crouch">${draw('crouch')}</g></g></g>
+<g class="near" clip-path="url(#${id('lens')})" opacity="0"><g class="near-zoom"><g class="v-stand">${back}${draw('stand')}</g><g class="v-crouch"><g transform="translate(0 -26)">${back}${draw('crouch')}</g></g></g></g>
 <g class="lens-ring" opacity="0"><circle cx="500" cy="200" r="120" fill="none" stroke="#e9f6ff" stroke-width="7"/><circle cx="500" cy="200" r="126" fill="none" stroke="#0b1a33" stroke-width="4" opacity=".7"/><path d="M584 284 l64 64" stroke="#2b3443" stroke-width="20" stroke-linecap="round"/><path d="M584 284 l64 64" stroke="#59616b" stroke-width="12" stroke-linecap="round"/></g>
+<g class="v-crouch">${k.tag(500, 34, 'מבט מלמטה', { w: 170, size: 22, bg: '#0b1a33' })}</g>
 </svg>`;
 }
 
@@ -122,7 +128,17 @@ ${k.img(A('sports-hall-background'), 0, -110, 1000, 640, { fit: 'slice', style: 
 </g>
 <g class="eyes">${eyes}</g>
 <g class="qs" font-family="Heebo, sans-serif" font-weight="900" fill="#d2402f" font-size="56"><text x="190" y="230">?</text><text x="480" y="190">?</text><text x="790" y="236">?</text></g>
+<g class="small-coat" opacity="0" style="transition:opacity .6s 1.1s">${k.img(A('coat-olive'), 420 + 8 * .8, 250 - 24 * .8, 186 * .8, 186 * 575 / 1194 * .8)}</g>
+<g class="small-say" opacity="0" style="transition:opacity .5s 1.6s">${k.tag(500, 150, 'איפה הסרט?', { w: 190, size: 24, bg: '#c2512e' })}</g>
 </svg>`;
+}
+/** The third option of "מה חשוב?": a small mark. The bag joins its twins, and a coat lands on it. */
+export function tagUpdate(svg, e) {
+  const small = e === 'small';
+  svg.querySelectorAll('.twin').forEach(t => { t.style.opacity = small ? 1 : ''; });
+  svg.querySelector('.hero').style.transform = small ? 'translate(420px, 250px) scale(.8)' : 'translate(390px, 218px) scale(1.1)';
+  svg.querySelector('.small-coat').setAttribute('opacity', small ? 1 : 0);
+  svg.querySelector('.small-say').setAttribute('opacity', small ? 1 : 0);
 }
 
 /** Space: inside a station module. Walls of white cloth cargo bags, all alike. */

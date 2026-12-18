@@ -2,36 +2,48 @@
 // מקור התוכן: challenge/message-field.html (״קשר בין קבוצות בשטח״) ו״רמז מעולם החלל״ שבה.
 // מסלול: משימה · שתי מפות (לכל קבוצה חלק מהתמונה) · נשלח או התקבל (מחפשים קליטה בלי להתרחק) · מה חשוב? · שדר מהחלל (פקודה למאדים) · האתגר נחשף.
 import { mapScene, mapUpdate, SPOTS, hillScene, hillUpdate, restScene, restUpdate, roverScene, roverUpdate, FAR } from '../../art/message-field.js';
-import { stationScene } from '../../space/art.js';
+import { craftScene } from '../../space/art.js';
 
+const grp = key => SPOTS[key][2] === 'א' ? 'a' : 'b';
 const S1 = {
-  rest: 'קבוצה א׳: הגענו לפינת המנוחה כבר ב־13:20.',
-  shade: 'קבוצה א׳: ליד החניון יש צל טוב יותר.',
-  bridge: 'קבוצה ב׳: הגשר רטוב! הולכים מסביב.',
-  late: 'קבוצה ב׳: נגיע לפינת המנוחה רק ב־14:30.',
-  other: 'עכשיו עברו למפה של הקבוצה השנייה.',
-  alone: 'הפתעה! כל קבוצה החליטה נכון לפי מה שידעה, והן לא נפגשו.',
-  miss: { fog: 'את זה הקבוצה הזאת לא רואה. עברו למפה השנייה.' }
+  rest: 'א׳: הגענו לפינת המנוחה ב־13:20.',
+  shade: 'א׳: ליד החניון יש צל טוב יותר.',
+  bridge: 'ב׳: הגשר רטוב! הולכים מסביב.',
+  late: 'ב׳: נגיע לפינת המנוחה רק ב־14:30.',
+  other: 'עכשיו המפה של ב׳.',
+  guess: 'כל אחת מחליטה לבד. ייפגשו?',
+  right: 'צדקתם!', wow: 'הפתעה!',
+  alone: 'א׳ עברה לחניון. ב׳ הגיעה לפינה ריקה.',
+  notes: 'איזה פתק חייב לעבור?',
+  sentA: 'ב׳ יודעת: א׳ בחניון.',
+  sentB: 'א׳ יודעת: ב׳ מאחרת.',
+  met: 'נפגשים ליד החניון!',
+  miss: { fog: 'את זה הקבוצה הזאת לא רואה.', rest: 'זה כבר קרה. מה ב׳ לא יודעת?', bridge: 'זה לא משנה איפה ומתי נפגשים.' }
 };
 const S2 = {
-  prompt: 'המדריך רוצה לעדכן את המדריכה. שלחו הודעה.',
   wait: 'אין קליטה. ההודעה מחכה בתור.',
-  sent: 'קליטה לרגע! ההודעה נשלחה. אבל האם הגיעה?',
-  far: 'רחוק מדי! המדריך לא רואה את הילדים.',
-  climb: 'עלו קצת בשביל, בלי לאבד את הילדים מהעין.',
-  ack: 'הפתעה! רק כשהגיעה תשובה, יודעים שההודעה התקבלה.',
+  sent: 'קליטה לרגע! נשלחה. אבל הגיעה?',
+  far: 'רחוק מדי! הילדים לא בטווח ראייה.',
+  climb: 'עלו בשביל, אבל שמרו על הילדים.',
+  little: 'עדיין אין קליטה.',
+  delivered: 'נמסרה. אבל האם קראה?',
+  ack: 'הפתעה! רק תשובה מראה שהבינו.',
   miss: { nosig: 'כאן אין קליטה. גם תשובה לא תגיע.' }
 };
 const S3 = {
-  prompt: 'הרובוט נוסע אל מצוק. בחרו איפה הוא ושלחו ״עצור!״.',
-  moon: 'בירח: שנייה אחת. הרובוט נעצר מיד.',
-  near: 'מאדים קרוב: 3 דקות! נעצר ממש ליד המצוק.',
-  far: 'הפתעה! 22 דקות בדרך. הרובוט כבר הגיע לקצה המצוק!',
-  miss: { first: 'נסו קודם מקום קרוב יותר.' }
+  moon: 'בירח: שנייה. הרובוט נעצר מיד.',
+  near: 'מאדים קרוב: 3 דקות. נעצר ליד הסלע.',
+  far: 'הפתעה! 22 דקות. הרובוט כבר הגיע לסלע.',
+  compare: 'השוו למקום אחר.',
+  reply: 'הפקודה הגיעה. אבל מה הרובוט עשה?',
+  earth: 'התמונה הגיעה ישר. עכשיו יודעים מה קרה.',
+  orb: 'הלוויין העביר תמונה. עכשיו יודעים מה קרה.',
+  miss: { now: 'אין קשר: כדור הארץ שקע, ואין לוויין מעל.' }
 };
 
 export default {
   id: 'message-field',
+  layout: 'ref',
   domain: 'message',
   domainName: 'תקשורת מרחוק',
   title: 'קשר בין קבוצות בשטח',
@@ -43,47 +55,62 @@ export default {
       image: 'assets/message-field/scene.webp', imageSmall: 'assets/message-field/scene-640.webp',
       from: 'שדר מהפארק',
       quote: '״אפשר לעדכן את הקבוצה השנייה?״',
-      lines: ['שתי קבוצות בשני שבילים, בלי קליטה.', 'צריך להיפגש בפינת המנוחה.'],
-      mission: 'המשימה שלכם: לגלות מה צריך לעבור בין הקבוצות.',
+      lines: ['שתי קבוצות בשני שבילים, בלי קליטה.', 'צריך להיפגש בפינת המנוחה ב־14:00.'],
+      mission: 'המשימה: לגלות מה צריך לעבור בין הקבוצות.',
       cta: 'יוצאים לשביל'
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
       play: 'field-maps',
       title: 'לכל קבוצה חצי מפה',
-      goal: 'מה כל קבוצה יודעת, ומה היא לא יודעת?',
+      goal: 'מה כל קבוצה לא יודעת?',
       scene: mapScene, update: mapUpdate,
-      init: { view: 'a', found: [], alone: false },
-      hits: Object.entries(SPOTS).map(([k, [x, y, g]]) => ({ k, area: [x - 80, y - 110, 160, 150], label: `מה קבוצה ${g}׳ יודעת כאן` })),
+      init: { view: 'a', found: [], alone: false, noteA: '', noteB: '' },
+      hits: Object.entries(SPOTS).map(([k, [x, y, g]]) => ({ k, area: [x - 70, y - 110, 140, 150], label: `פתק של ${g}׳`, show: s => !s.alone })),
       controls: [
-        { c: 'view', type: 'seg', label: 'המפה של', icon: 'search', options: [{ v: 'a', label: 'קבוצה א׳' }, { v: 'b', label: 'קבוצה ב׳' }] },
-        { c: 'alone', label: 'מה יקרה אם כל אחת תחליט לבד?', icon: 'question', primary: true, show: s => s.found.length === 4 }
+        { c: 'view', type: 'seg', label: 'המפה של', icon: 'search', options: [{ v: 'a', label: 'קבוצה א׳' }, { v: 'b', label: 'קבוצה ב׳' }], show: s => !s.alone },
+        { c: 'guess', type: 'seg', label: 'ייפגשו ב־14:00?', icon: 'question', options: [{ v: 'yes', label: 'כן' }, { v: 'no', label: 'לא' }], show: s => s.found.length === 4 && !s.alone },
+        { c: 'noteA', type: 'seg', label: 'הפתק של א׳ לב׳', icon: 'arrow', options: [{ v: 'rest', label: 'הגענו ב־13:20' }, { v: 'shade', label: 'עוברים לחניון' }], show: s => s.alone, off: s => !!s.noteA },
+        { c: 'noteB', type: 'seg', label: 'הפתק של ב׳ לא׳', icon: 'arrow', options: [{ v: 'bridge', label: 'הגשר רטוב' }, { v: 'late', label: 'נגיע ב־14:30' }], show: s => s.alone, off: s => !!s.noteB }
       ],
-      readout: s => ({ icon: 'search', label: 'גילויים', value: `${s.found.length} מתוך 4` }),
-      prompt: 'געו בסימנים על המפה של קבוצה א׳.',
+      readout: s => s.alone ? { icon: 'arrow', label: 'פתקים', value: `${!!s.noteA + !!s.noteB} מתוך 2` } : { icon: 'search', label: 'גילויים', value: `${s.found.length} מתוך 4` },
+      prompt: 'געו ב״?״ במפה של א׳.',
       coach: 'k:rest',
       say: S1,
       act(s, a, t) {
-        if (a.c === 'view') { s.view = a.v; return { coach: `k:${a.v === 'a' ? (s.found.includes('rest') ? 'shade' : 'rest') : (s.found.includes('bridge') ? 'late' : 'bridge')}` }; }
-        if (a.c === 'alone') { s.alone = true; return { toast: ['hint', t.alone, 4800], play: 'find', done: true }; }
+        if (a.c === 'view') { s.view = a.v; const open = Object.keys(SPOTS).find(x => grp(x) === a.v && !s.found.includes(x)); return { coach: open ? `k:${open}` : s.found.length === 4 ? 'c:guess' : null }; }
+        if (a.c === 'guess') { s.alone = true; return { toast: ['hint', `${a.v === 'no' ? t.right : t.wow} ${t.alone}`, 4600], prompt: t.notes, coach: 'c:noteA', play: 'oops' }; }
+        if (a.c === 'noteA' || a.c === 'noteB') {
+          const ok = a.c === 'noteA' ? 'shade' : 'late';
+          if (a.v !== ok) return { toast: ['info', t.miss[a.v]] };
+          s[a.c] = a.v;
+          if (s.noteA && s.noteB) return { toast: ['good', t.met, 4200], done: true, play: 'find' };
+          return { toast: ['info', a.c === 'noteA' ? t.sentA : t.sentB, 3000], coach: a.c === 'noteA' ? 'c:noteB' : 'c:noteA' };
+        }
         if (!a.k) return {};
-        const g = SPOTS[a.k][2] === 'א' ? 'a' : 'b';
-        if (g !== s.view) return { toast: ['info', t.miss.fog] };
-        if (s.found.includes(a.k)) return {};
+        if (grp(a.k) !== s.view) return { toast: ['info', t.miss.fog] };
+        if (s.found.includes(a.k)) return { toast: ['info', t[a.k], 3000] };   // the note can be read again
         s.found.push(a.k);
-        const mine = Object.keys(SPOTS).filter(x => (SPOTS[x][2] === 'א' ? 'a' : 'b') === s.view);
-        const left = mine.find(x => !s.found.includes(x));
-        return { toast: ['info', t[a.k], 3000], prompt: left ? null : s.found.length < 4 ? t.other : null, coach: left ? `k:${left}` : s.found.length < 4 ? 'c:view' : 'c:alone' };
+        const left = Object.keys(SPOTS).find(x => grp(x) === s.view && !s.found.includes(x));
+        if (s.found.length === 4) return { toast: ['info', t[a.k], 3000], prompt: t.guess, coach: 'c:guess' };
+        return { toast: ['info', t[a.k], 3000], prompt: left ? null : t.other, coach: left ? `k:${left}` : 'c:view' };
       },
-      hints: { look: 'געו בסימן על המפה הפתוחה.', other: 'עברו למפה של הקבוצה השנייה.', alone: 'לחצו על הכפתור הגדול.' },
       hint(s) {
-        const H = this.hints, open = Object.keys(SPOTS).find(x => (SPOTS[x][2] === 'א' ? 'a' : 'b') === s.view && !s.found.includes(x));
-        return s.found.length === 4 ? [H.alone, 'c:alone'] : open ? [H.look, `k:${open}`] : [H.other, 'c:view'];
+        const open = Object.keys(SPOTS).find(x => grp(x) === s.view && !s.found.includes(x));
+        if (s.alone) return !s.noteA ? ['בחרו ״עוברים לחניון״.', 'c:noteA', 'מה קבוצה ב׳ לא רואה מהמקום שלה?'] : ['בחרו ״נגיע ב־14:30״.', 'c:noteB', 'מה קבוצה א׳ לא יודעת על ב׳?'];
+        if (s.found.length === 4) return ['בחרו ״כן״ או ״לא״.', 'c:guess', 'מי יודע על השינוי של מי?'];
+        return open ? ['געו בסימן ״?״ במפה.', `k:${open}`, 'מה הקבוצה רואה מהמקום שלה?'] : ['עברו למפה השנייה.', 'c:view', 'איזו מפה עוד לא בדקתם?'];
       },
       conclusion: 'לכל קבוצה יש מידע שהשנייה צריכה.',
       rememberKey: 'half',
-      discovery: { id: 'half', icon: 'search', text: 'כל קבוצה מחזיקה חלק מהתמונה. צריך לשתף בשני הכיוונים.' },
-      demo: [{ k: 'rest' }, { k: 'shade' }, { c: 'view', v: 'b' }, { k: 'bridge' }, { k: 'late' }, { shot: '02a-maps' }, { c: 'alone' }, { toast: /לא נפגשו/, what: 'each decided alone, nobody met' }]
+      discovery: { id: 'half', icon: 'search', text: 'כל קבוצה רואה חלק. משתפים בשני הכיוונים.' },
+      demo: [{ shot: '02s-mapA' }, { k: 'rest' }, { k: 'shade' }, { c: 'view', v: 'b' }, { k: 'bridge' }, { k: 'late' }, { shot: '02a-maps' }, { c: 'guess', v: 'no' }, { toast: /פינה ריקה/, what: 'each decided alone, nobody met' }, { shot: '02b-alone' }, { c: 'noteA', v: 'shade' }, { c: 'noteB', v: 'late' }, { toast: /נפגשים/, what: 'both notes sent, they meet' }],
+      paths: [
+        { name: 'fogged half', demo: [{ k: 'bridge' }, { toast: /לא רואה/ }] },
+        { name: 'read a note again', demo: [{ k: 'rest' }, { wait: 300 }, { k: 'rest' }, { toast: /13:20/ }] },
+        { name: 'guess they meet', demo: [{ k: 'rest' }, { k: 'shade' }, { c: 'view', v: 'b' }, { k: 'bridge' }, { k: 'late' }, { c: 'guess', v: 'yes' }, { toast: /הפתעה/ }] },
+        { name: 'wrong notes', demo: [{ k: 'rest' }, { k: 'shade' }, { c: 'view', v: 'b' }, { k: 'bridge' }, { k: 'late' }, { c: 'guess', v: 'no' }, { c: 'noteA', v: 'rest' }, { toast: /כבר קרה/ }, { c: 'noteB', v: 'bridge' }, { toast: /לא משנה/ }] }
+      ]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -91,13 +118,13 @@ export default {
       title: 'נשלח, או התקבל?',
       goal: 'איך יודעים שהעדכון הגיע?',
       scene: hillScene, update: hillUpdate,
-      init: { h: 0, queued: false, sent: false, acked: false },
+      init: { h: 0, queued: false, sent: false, delivered: false, acked: false, reply: '״קיבלנו! נפגשים בחניון.״' },
       controls: [
         { c: 'send', label: 'שולחים הודעה', icon: 'arrow', primary: true, off: s => s.queued },
         { c: 'h', type: 'seg', label: 'כמה עולים בשביל?', icon: 'person', options: [{ v: 0, label: 'בצל' }, { v: 1, label: 'קצת' }, { v: 2, label: 'עוד' }, { v: 3, label: 'עד הפסגה' }], show: s => s.queued },
-        { c: 'ack', label: 'מחכים לתשובה', icon: 'check', show: s => s.sent }
+        { c: 'ack', label: 'מחכים לתשובה', icon: 'check', show: s => s.sent, off: s => s.delivered }
       ],
-      prompt: S2.prompt,
+      prompt: 'שלחו עדכון למדריכה.',
       coach: 'c:send',
       say: S2,
       act(s, a, t) {
@@ -105,101 +132,138 @@ export default {
         if (a.c === 'h') {
           s.h = a.v;
           if (a.v === 3) return { toast: ['info', t.far, 3200] };
-          if (a.v === 2 && s.queued && !s.sent) { s.sent = true; return { toast: ['info', t.sent, 3400], coach: 'c:ack' }; }
+          if (a.v === 1) return { toast: ['info', t.little, 2400] };
+          if (a.v === 2 && !s.sent) { s.sent = true; return { toast: ['info', t.sent, 3400], coach: 'c:ack' }; }
           return {};
         }
         if (a.c === 'ack') {
-          if (s.h < 2) return { toast: ['info', t.miss.nosig] };
-          s.acked = true; return { toast: ['hint', t.ack, 4400], play: 'find', done: true };
+          if (s.h !== 2) return { toast: ['info', s.h === 3 ? t.far : t.miss.nosig] };
+          s.delivered = true; return { toast: ['info', t.delivered, 2400], lock: true, after: [1800, { c: '_reply' }] };
         }
+        if (a.c === '_reply') { s.acked = true; return { toast: ['hint', t.ack, 4400], play: 'find', done: true }; }
       },
-      hints: { send: 'לחצו ״שולחים הודעה״.', climb: 'בחרו ״עוד״. לא עד הפסגה.', ack: 'לחצו ״מחכים לתשובה״.' },
-      hint(s) { const H = this.hints; return !s.queued ? [H.send, 'c:send'] : !s.sent || s.h !== 2 ? [H.climb, 'c:h'] : [H.ack, 'c:ack']; },
-      conclusion: 'לשלוח זה עוד לא לדעת שהגיע.',
+      hint(s) {
+        return !s.queued ? ['לחצו ״שולחים הודעה״.', 'c:send', 'מה קורה להודעה כשאין קליטה?']
+          : !s.sent || s.h !== 2 ? ['בחרו ״עוד״.', 'c:h', 'איפה יש קליטה, בלי לאבד את הילדים?']
+            : ['לחצו ״מחכים לתשובה״.', 'c:ack', 'איך תדעו שהמדריכה קראה?'];
+      },
+      conclusion: 'נשלח עוד לא אומר שהגיע.',
       rememberKey: 'ack',
-      discovery: { id: 'ack', icon: 'check', text: 'רק תשובה בחזרה מראה שהעדכון התקבל.' },
-      demo: [{ c: 'send' }, { toast: /מחכה בתור/, what: 'no signal, queued' }, { c: 'h', v: 3 }, { toast: /רחוק מדי/, what: 'too far from the children' }, { c: 'h', v: 2 }, { toast: /האם הגיעה/, what: 'sent is not received' }, { shot: '03a-sent' }, { c: 'ack' }]
+      discovery: { id: 'ack', icon: 'check', text: 'רק תשובה מראה שהעדכון התקבל.' },
+      demo: [{ c: 'send' }, { toast: /מחכה בתור/, what: 'no signal, queued' }, { c: 'h', v: 2 }, { toast: /אבל הגיעה/, what: 'sent is not received' }, { shot: '03a-sent' }, { c: 'ack' }, { toast: /רק תשובה/, what: 'only the reply confirms' }],
+      paths: [
+        { name: 'summit: children out of sight', demo: [{ c: 'send' }, { c: 'h', v: 3 }, { toast: /רחוק מדי/ }] },
+        { name: 'a little: still no signal', demo: [{ c: 'send' }, { c: 'h', v: 1 }, { toast: /עדיין אין קליטה/ }] },
+        { name: 'wait for the reply in the shade', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 0 }, { c: 'ack' }, { toast: /אין קליטה/ }] }
+      ]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
       title: 'מה עושה קבוצה א׳?',
       goal: 'בלי קשר, מה עדיף?',
       scene: restScene, update: restUpdate,
+      predict: { q: 'א׳ עוברת. מה תמצא ב׳ ב־14:30?', options: [{ v: 'all', label: 'את כולם' }, { v: 'none', label: 'מקום ריק', ok: true }], match: 'צדקתם!', miss: 'הפתעה!' },
       prompt: 'נסו את שתי האפשרויות.',
+      think: 'מה קבוצה ב׳ יודעת בכל אפשרות?',
       options: [
-        { id: 'wait', label: 'מחכים בפינת המנוחה', result: 'קבוצה ב׳ תמצא אותם בטוח. אבל מחכים כמעט שעה.', effect: 'wait', icon: 'clock' },
-        { id: 'move', label: 'עוברים לצל ליד החניון', result: 'נוח יותר. אבל קבוצה ב׳ תגיע למקום ריק.', effect: 'move', icon: 'arrow' }
+        { id: 'wait', label: 'מחכים בפינת המנוחה', result: 'ב׳ תמצא אותם, אחרי 70 דקות המתנה.', effect: 'wait', icon: 'clock' },
+        { id: 'move', label: 'עוברים לצל ליד החניון', result: 'נוח. אבל ב׳ תגיע למקום ריק.', effect: 'move', icon: 'arrow' }
       ],
-      conclusion: 'שתי הקבוצות צריכות להיפגש, וגם לדעת על כל שינוי בתוכנית.',
+      need: { q: 'מה א׳ באמת צריכה?', think: 'מה חסר בשתי התוצאות?', hint: 'בחרו מה שעוזר גם לזוז וגם להיפגש.', options: [
+        { label: 'הכי הרבה צל', why: 'נוח, אבל ב׳ לא תמצא אותם.' },
+        { label: 'לא לזוז אף פעם', why: 'בטוח, אבל מחכים שעה בשמש.' },
+        { label: 'שכל שינוי יגיע לכולם', ok: true, why: 'כך אפשר לזוז ולהיפגש.' }
+      ] },
+      conclusion: 'משנים תוכנית? מעדכנים את כולם.',
       rememberKey: 'why',
-      discovery: { id: 'need', icon: 'scale', text: 'שינוי בתוכנית עוזר רק אם כולם יודעים עליו.' }
+      discovery: { id: 'need', icon: 'scale', text: 'שינוי עוזר רק כשכולם יודעים עליו.' }
     } }] },
 
     { steps: [{ mechanic: 'transmission', config: {
       title: 'שדר מהחלל',
-      goal: 'גם בחלל, מידע לוקח זמן להגיע.',
-      scene: stationScene,
+      goal: 'גם בחלל, הקשר מתעכב.',
+      scene: uid => craftScene(uid, 'shared/satellite', { label: 'לוויין במסלול סביב מאדים', w: 300, x: 420, y: 160, horizon: false, q: [[-90, 40], [90, 40]] }),
       incoming: 'שדר נכנס מהחלל',
-      promptIncoming: 'מתחברים למרכז השליטה של רובוט רחוק…',
-      story: 'רובוטים על הירח ועל מאדים מקבלים פקודות מכדור הארץ.',
+      promptIncoming: 'מתחברים לרובוט על מאדים…',
+      story: 'רובוט על מאדים מקבל פקודות מכדור הארץ.',
       console: { kind: 'sim', play: 'field-rover', title: 'פקודה לרובוט',
         scene: roverScene, update: roverUpdate,
-        init: { where: '', sending: false, drive: 0, tried: [] },
+        init: { where: '', sending: false, arrived: false, tried: [], phase: 'cmd', when: '', replying: false, photo: false },
         controls: [
-          { c: 'where', type: 'seg', label: 'איפה הרובוט?', icon: 'satellite', options: Object.entries(FAR).map(([v, [, label]]) => ({ v, label })) },
-          { c: 'send', label: 'שולחים: עצור!', icon: 'x', primary: true, off: s => !s.where }
+          { c: 'where', type: 'seg', label: 'איפה הרובוט?', icon: 'satellite', options: Object.entries(FAR).map(([v, [, label]]) => ({ v, label })), show: s => s.phase === 'cmd' },
+          { c: 'send', label: 'שולחים: עצור!', icon: 'x', primary: true, off: s => !s.where, show: s => s.phase === 'cmd' },
+          { c: 'when', type: 'seg', label: 'מתי הרובוט שולח תמונה?', icon: 'clock', options: [{ v: 'now', label: 'עכשיו' }, { v: 'earth', label: 'כשכדור הארץ בשמיים' }, { v: 'orb', label: 'כשלוויין עובר' }], show: s => s.phase === 'reply' }
         ],
-        prompt: S3.prompt, coach: 'c:where',
+        readout: s => s.tried.map(w => ({ icon: 'clock', label: FAR[w][1], value: FAR[w][2], tone: w === 'far' ? 'warn' : 'cool' })),
+        prompt: 'הרובוט נוסע אל סלע. שלחו ״עצור!״.', coach: 'c:where',
         say: S3,
         act(s, a, t) {
-          if (a.c === 'where') {
-            if (a.v === 'far' && !s.tried.length) return { toast: ['info', t.miss.first] };
-            s.where = a.v; s.drive = 0; return { coach: 'c:send' };
-          }
+          if (a.c === 'where') { s.where = a.v; s.arrived = false; return { coach: 'c:send' }; }
           if (a.c === 'send') {
             if (!s.where) return {};
-            s.sending = true; s.drive = { moon: 20, near: 140, far: 230 }[s.where];
-            return { silent: true, lock: true, after: [{ moon: 600, near: 1500, far: 2500 }[s.where], { c: '_arrive' }] };
+            s.sending = true; s.arrived = false;
+            return { silent: true, lock: true, after: [FAR[s.where][0], { c: '_arrive' }] };
           }
           if (a.c === '_arrive') {
-            s.sending = false; if (!s.tried.includes(s.where)) s.tried.push(s.where);
-            if (s.where === 'far') return { toast: ['hint', t.far, 4600], play: 'find', done: true };
-            return { toast: ['info', t[s.where], 3000], coach: 'c:where' };
+            s.sending = false; s.arrived = true; if (!s.tried.includes(s.where)) s.tried.push(s.where);
+            const toast = ['info', t[s.where], 3400];
+            if (s.tried.length < 2) return { toast, prompt: t.compare, coach: 'c:where' };
+            if (!s.tried.includes('far')) return { toast, prompt: t.compare, coach: 'c:where' };
+            const last = s.where;
+            s.phase = 'reply'; s.where = 'far';   // the answer is asked from the rover on Mars, far away
+            return { toast: last === 'far' ? ['hint', t.far, 4200] : toast, prompt: t.reply, coach: 'c:when' };
           }
+          if (a.c === 'when') {
+            s.when = a.v;
+            if (a.v === 'now') return { toast: ['info', t.miss.now] };
+            s.replying = true;
+            return { lock: true, after: [FAR[s.where][0] + 900, { c: '_photo' }] };
+          }
+          if (a.c === '_photo') { s.replying = false; s.photo = true; return { toast: ['hint', t[s.when], 4400], play: 'find', done: true }; }
         },
-        hints: { where: 'בחרו מקום, ולחצו ״שולחים: עצור!״.', far: 'עכשיו בחרו ״מאדים, כשרחוק״ ושלחו.' },
-        hint(s) { return s.tried.length ? [this.hints.far, 'c:where'] : [this.hints.where, 'c:where']; },
-        demo: [{ c: 'where', v: 'moon' }, { c: 'send' }, { wait: 300 }, { c: 'where', v: 'far' }, { c: 'send' }, { wait: 300 }, { toast: /22 דקות/, what: 'the command arrives too late' }] },
-      where: 'כשהמרחק גדול, הפקודה מגיעה מאוחר מדי.',
+        hint(s) {
+          if (s.phase === 'reply') return ['בחרו ״כשלוויין עובר״.', 'c:when', 'מתי יש לרובוט קשר?'];
+          if (!s.tried.length) return ['בחרו מקום ולחצו ״שולחים: עצור!״.', 'c:where', 'כמה זמן לוקח לפקודה להגיע?'];
+          return [s.tried.includes('far') ? 'בחרו מקום אחר ושלחו.' : 'בחרו ״מאדים, כשרחוק״ ושלחו.', 'c:where', 'לאן הפקודה תאחר יותר?'];
+        },
+        demo: [{ c: 'where', v: 'near' }, { c: 'send' }, { wait: 300 }, { c: 'where', v: 'far' }, { c: 'send' }, { toast: /22 דקות/, what: 'the command arrives too late' }, { shot: '05a-console' }, { c: 'when', v: 'orb' }, { toast: /עכשיו יודעים/, what: 'only the answer shows what happened' }],
+        paths: [
+          { name: 'moon first', demo: [{ c: 'where', v: 'moon' }, { c: 'send' }, { toast: /שנייה/ }, { shot: 'moon' }] },
+          { name: 'reply now: no link', demo: [{ c: 'where', v: 'far' }, { c: 'send' }, { wait: 200 }, { c: 'where', v: 'moon' }, { c: 'send' }, { c: 'when', v: 'now' }, { toast: /אין קשר/ }, { shot: 'nolink' }] },
+          { name: 'reply straight to Earth', demo: [{ c: 'where', v: 'far' }, { c: 'send' }, { wait: 200 }, { c: 'where', v: 'near' }, { c: 'send' }, { c: 'when', v: 'earth' }, { toast: /הגיעה ישר/ }] }
+        ] },
+      where: 'הקשר מתעכב, ולא תמיד יש קשר.',
       trueTag: 'זה קורה באמת',
-      trueStory: 'אות מכדור הארץ למאדים עובר בין 3 ל־22 דקות, לפי המרחק. לכן שולחים לרובוט תוכנית מראש, ומחכים לתשובה שמראה מה עשה.',
-      source: 'מקור: ESA, זמן העיכוב בין מאדים לכדור הארץ',
-      promptBridge: 'מה דומה? געו בכל דבר מהפארק.',
+      trueStory: 'אות למאדים עובר 3 עד 22 דקות. יש קשר ישיר, אבל רוב התמונות עוברות דרך לוויינים.',
+      source: 'מקור: NASA ו־ESA',
+      promptBridge: 'מה דומה? געו בדבר מהפארק.',
       bridgeQ: 'הפארק והרובוט: אותה חידה',
       earthHead: 'בפארק', earthHeadIcon: 'search',
       spaceHead: 'במאדים',
       pairs: [
-        { id: 'late', earth: 'הודעה שמחכה בתור', earthIcon: 'clock', space: 'פקודה שבדרך 22 דקות', spaceIcon: 'satellite', why: 'המידע מגיע אחרי שהמצב כבר השתנה.' },
-        { id: 'reply', earth: 'תשובה מהמדריכה', earthIcon: 'check', space: 'תשובה מהרובוט', spaceIcon: 'gauge', why: 'רק תשובה מראה שהעדכון הגיע.' }
+        { id: 'signal', earth: 'רגע של קליטה בשביל', earthIcon: 'person', space: 'לוויין שעובר מעל הרובוט', spaceIcon: 'satellite', why: 'שולחים כשיש קשר.' },
+        { id: 'reply', earth: 'תשובה מהמדריכה', earthIcon: 'check', space: 'תמונה מהרובוט', spaceIcon: 'search', why: 'רק תשובה מראה מה קרה.' }
       ],
-      sparkTitle: 'ומה עם תמר?',
-      spark: 'מה הקבוצות צריכות לסכם לפני שהן נפרדות?',
+      decoys: [{ space: 'הסלע מול הרובוט', spaceIcon: 'x', why: 'זו סכנה בדרך, לא בעיה של קשר.' }],
+      sparkTitle: 'ומה בפארק?',
+      spark: 'מה הקבוצות יסכמו לפני שהן נפרדות?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, כשהקשר איטי, מתכננים מראש ומחכים לתשובה.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל: מתכננים מראש ומחכים לתשובה.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
       title: 'האתגר נחשף',
       done: 'סגרתם את התיק!',
       problemLabel: 'הבעיה במשפט אחד',
-      problem: 'שתי קבוצות צריכות לתאם מקום ושעה, בלי קליטה ובלי לדעת אם העדכון הגיע.',
+      problem: 'שתי קבוצות צריכות לתאם מקום ושעה, בלי קליטה ובלי אישור.',
       facts: [
         { icon: 'person', label: 'למי עוזרים?', text: 'למדריך, למדריכה ולשתי הקבוצות.' },
         { icon: 'search', label: 'מה מקשה?', text: 'אין קליטה, ולכל קבוצה חצי מהמידע.' },
         { icon: 'scale', label: 'מה הם צריכים?', text: 'עדכון ברור, ותשובה שהוא התקבל.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'ומה עוד הייתם רוצים לברר, לפני שחושבים על רעיונות?',
+      open: 'איך הייתם עוזרים לקבוצות? גבשו רעיון משלכם.',
+      ask: ['״נשלחה״ זה כמו ״נקראה״?', 'מה עושים כשהתוכנית משתנה?', 'איפה בטיול אין קליטה?'],
       hint: 'הסבירו לחבר: מה ההבדל בין ״נשלח״ ל״התקבל״?',
       replay: 'משחקים שוב',
       back: 'חזרה לכתבה',

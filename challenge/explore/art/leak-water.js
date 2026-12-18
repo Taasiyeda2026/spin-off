@@ -35,8 +35,11 @@ export function pathScene(time, uid) {
   // dappled shade of the tree: in the morning it falls on the bed at the left; at noon on the path, beside the stain
   const dapple = (x0, y0, w, hh, n, seed) => { let r = seed; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
     return Array.from({ length: n }, () => { const x = x0 + rnd() * w, y = y0 + rnd() * hh, rx = 6 + rnd() * 16; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(1)}" ry="${(rx * (.3 + rnd() * .2)).toFixed(1)}" transform="rotate(${(-20 + rnd() * 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join(''); };
+  // morning: the sun is low, so the shade is long and falls across the near path, away from the stain
+  const long = (x0, y0, n, seed) => { let r = seed; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    return Array.from({ length: n }, (_, i) => { const x = x0 + i * 26 + rnd() * 12, y = y0 + rnd() * 40, rx = 50 + rnd() * 40; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(1)}" ry="${(4 + rnd() * 4).toFixed(1)}" transform="rotate(${(-14 + rnd() * 6).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join(''); };
   const shade = noon ? dapple(300, 330, 150, 70, 60, 3) + dapple(290, 196, 110, 22, 22, 9)
-    : dapple(20, 300, 150, 120, 50, 5);
+    : dapple(20, 300, 150, 120, 50, 5) + long(190, 396, 7, 7);
   return `<svg class="scene" viewBox="0 0 800 450" role="img" aria-label="${noon ? 'השביל בצהריים' : 'השביל בבוקר'}" preserveAspectRatio="xMidYMid slice">
 <defs>
   <radialGradient id="${id('wet')}" cx=".45" cy=".55" r=".7"><stop offset="0" stop-color="#4a4236"/><stop offset=".75" stop-color="#5f5649"/><stop offset="1" stop-color="#7a7062"/></radialGradient>
@@ -48,6 +51,7 @@ ${k.img(A(noon ? 'garden-path-noon' : 'garden-path-morning'), 0, 0, 800, 450, { 
   <g fill="#eef6fb" opacity="${noon ? .28 : .22}" filter="url(#${id('soft')})"><ellipse cx="${cx - 18}" cy="${cy - 2}" rx="30" ry="2.2" transform="rotate(-6 ${cx - 18} ${cy - 2})"/><ellipse cx="${cx + 30}" cy="${cy - 8}" rx="16" ry="1.6"/></g></g>
 <g fill="#2a2a1c" opacity="${noon ? .55 : .4}" filter="url(#${id('soft')})" style="mix-blend-mode:multiply">${shade}</g>
 <rect width="800" height="450" fill="${noon ? 'rgba(255,250,235,.05)' : 'rgba(255,190,120,.08)'}"/>
+<path class="stain-line" d="${wet}" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round" style="opacity:0;transition:opacity .5s"/>
 </svg>`;
 }
 
@@ -66,7 +70,10 @@ export const SOIL = {
   spot: { x0: 820, x1: 940 },
   pipeY: 326,
   tapX: 470,
-  emerge(x) { return x < 780 ? 862 + (x / 780) * 30 : Math.min(x + 160, 975); }
+  // the hard layer is lowest at the foot of the slope (x 800): water that reaches it, from anywhere, runs along it
+  // to there, collects, and the wet soil rises until it wets the path from below (pool: where it collects)
+  pool: { x0: 772, x1: 958, low: 800 },
+  emerge() { return 880; }
 };
 
 const lbl = (x, y, text, cls = '', fg = '#0b1b2c', bg = 'rgba(255,255,255,.92)') => {
@@ -130,6 +137,7 @@ ${k.img(A('garden-soil-cutaway'), 0, 0, 1000, 534)}
   ${lbl(560, 492, 'שכבת אדמה קשה: המים לא עוברים דרכה', '', '#ffe9da', 'rgba(60,24,12,.75)')}
 </g>
 <g class="wet-layer"></g>
+<g class="pool-lbl" font-family="Heebo, Arial" font-size="17" font-weight="700" style="opacity:0;transition:opacity .5s">${lbl(680, 440, 'המים נאספים למטה, ומרטיבים את השביל מלמטה', '', '#e8f7ff', 'rgba(8,40,70,.85)')}</g>
 <g class="water-layer"></g>
 <g class="marks-layer"></g>
 </svg>`;

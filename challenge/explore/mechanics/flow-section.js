@@ -1,14 +1,19 @@
 // Cross-section lab: place a water source (under the ground or on it), watch where the water goes,
 // and compare the stain it makes with the stain that was observed.
-// The mission supplies the drawing and a simple terrain model: surface(x), clayDepth, emerge(x), spot.
+// The mission supplies the drawing and a simple terrain model: surface(x), clayDepth, spot, and either pool
+// (water from anywhere runs along the hard layer to its lowest place, collects, and wets the surface from below)
+// or emerge(x) (where water from x comes out). cfg.predict: a guess after the first run, before the search.
 import { h, s, svgFrom, wait, reducedMotion } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
+import { askPredict, verdict } from '../engine/predict.js';
 
 export function mount(el, cfg, api) {
   const M = cfg.model;
   let phase = 'center', running = false, alive = true;
   const matches = [];
+  const placed = [];
   const need = cfg.need || 2;
+  let guess = null;
   const tried = new Set();
 
   const svg = svgFrom(cfg.scene('soil'));
@@ -18,7 +23,8 @@ export function mount(el, cfg, api) {
     ...(cfg.surface || []).map(src => h('button', { type: 'button', class: 'tool-btn', 'data-id': src.id, onclick: () => surfaceRun(src) }, icon(src.icon), h('span', {}, src.label))));
   const status = h('div', { class: 'soil-status' });
   const log = h('ol', { class: 'soil-log', 'aria-label': 'ניסיונות' });
-  el.append(h('section', { class: 'soil-lab' }, h('h2', { class: 'step-title' }, cfg.title), stage, tools, h('div', { class: 'soil-foot' }, status, log)));
+  const ask = h('div', { class: 'soil-ask' });
+  el.append(h('section', { class: 'soil-lab' }, h('h2', { class: 'step-title' }, cfg.title), stage, tools, ask, h('div', { class: 'soil-foot' }, status, log)));
 
   const spotC = (M.spot.x0 + M.spot.x1) / 2;
   const clayY = x => M.surface(x) + M.clayDepth;
@@ -27,13 +33,14 @@ export function mount(el, cfg, api) {
   api.coach(stage, 'tap');
 
   function setStatus(kind) {
-    const txt = phase === 'center' ? 'הניסוי של סהר' : phase === 'find' ? `נמצאו ${Math.min(matches.length, need)} מתוך ${need}` : `נוסו ${tried.size} מתוך 2 דרכים`;
+    const txt = phase === 'center' || phase === 'predict' ? 'הניסוי של סהר' : phase === 'find' || phase === 'end' ? (cfg.statusFind ? cfg.statusFind(Math.min(matches.length, need), need) : `נמצאו ${Math.min(matches.length, need)} מתוך ${need}`) : `נוסו ${tried.size} מתוך 2 דרכים`;
     status.replaceChildren(icon(kind === 'leak' ? 'drop' : 'cloud'), h('span', {}, txt));
   }
 
   // pointer → svg coordinates
   const toSvg = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
   svg.addEventListener('click', ev => {
+    if (phase === 'predict') { api.toast('info', 'קודם בחרו: מה לדעתכם יקרה?', 2200); return; }
     if (running || phase === 'surface' || phase === 'end') return;
     const { x, y } = toSvg(ev);
     if (x < 10 || x > 990 || y < M.surface(x) + 6 || y > 505) {
@@ -52,7 +59,7 @@ export function mount(el, cfg, api) {
   marksL.append(cursor);
   svg.setAttribute('tabindex', '0');
   svg.addEventListener('keydown', ev => {
-    if (running || phase === 'surface' || phase === 'end') return;
+    if (running || phase === 'surface' || phase === 'end' || phase === 'predict') return;
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { kx = Math.max(20, Math.min(980, kx + (ev.key === 'ArrowRight' ? 30 : -30))); ev.preventDefault(); }
     else if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
@@ -126,27 +133,81 @@ export function mount(el, cfg, api) {
     return g;
   }
 
-  async function leakRun(x, y) {
-    running = true;
-    api.play('tap');
-    const mark = leakMarker(x, y);
-    const cy = clayY(x) - 6;
+  // where the water goes: with a pool, along the hard layer down to its lowest place, then it collects and the wet
+  // soil rises until it reaches the surface (no "pipe" up); without one, along the layer to emerge(x), then up
+  function routeOf(x, y) {
+    const cy = clayY(x) - 6, route = [[x, y], [x, Math.max(y, cy)]];
+    if (M.pool) {
+      const low = M.pool.low, dir = x < low ? 1 : -1;
+      for (let xx = x + dir * 20; dir > 0 ? xx < low : xx > low; xx += dir * 20) route.push([xx, clayY(xx) - 6]);
+      route.push([low, clayY(low) - 6]);
+      return { route, ex: spotC };
+    }
     const ex = M.emerge(x);
-    const route = [[x, y], [x, Math.max(y, cy)]];
     for (let xx = x + 20; xx < ex; xx += 20) route.push([xx, clayY(xx) - 6]);
     route.push([ex, clayY(ex) - 6], [ex, M.surface(ex) - 4]);
+    return { route, ex };
+  }
+
+  // the wet soil at the foot of the slope fills up from the hard layer, until it reaches the surface
+  let pool = null;
+  async function fillPool() {
+    const P = M.pool, xs = [];
+    for (let x = P.x0; x <= P.x1; x += 6) xs.push(x);
+    const bottom = xs.map(x => [x, clayY(x)]);
+    const at = level => xs.map(x => [x, Math.min(clayY(x), Math.max(level, M.surface(x) + 3))]);
+    const pts = level => at(level).concat(bottom.slice().reverse()).map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+    if (!pool) { pool = s('polygon', { class: 'pool', fill: '#4aa8e8', opacity: 0.45, style: 'filter: blur(4px)' }); wetL.prepend(pool); }
+    const from = clayY(P.low), to = Math.min(...xs.map(x => M.surface(x))) - 1, dur = reducedMotion() ? 150 : 1500, t0 = performance.now();
+    await new Promise(res => {
+      const tick = now => {
+        if (!alive) return res();
+        const k = Math.min(1, (now - t0) / dur);
+        pool.setAttribute('points', pts(from + (to - from) * k));
+        if (k < 1) requestAnimationFrame(tick); else res();
+      };
+      requestAnimationFrame(tick);
+    });
+    const lbl = svg.querySelector('.pool-lbl');
+    if (lbl) lbl.style.opacity = 1;
+  }
+
+  const where = x => (cfg.places || []).find(p => x <= p.to)?.label || cfg.logLabel || 'נזילה באדמה';
+
+  async function leakRun(x, y) {
+    if (phase === 'find' && placed.some(px => Math.abs(px - x) < (cfg.apart || 110))) {
+      api.toast('info', cfg.tooClose || 'קרוב מדי למקום שכבר בדקתם. נסו רחוק יותר.', 2600);
+      return;
+    }
+    running = true;
+    api.play('tap');
+    placed.push(x);
+    const mark = leakMarker(x, y);
+    const { route, ex } = routeOf(x, y);
+    // a new run: the stain from the last one dries
+    wetL.querySelectorAll('.stain').forEach(g => g.remove());
+    if (pool) pool.setAttribute('points', '');
     await animateAlong(route);
+    if (!alive) return;
+    if (M.pool) await fillPool();
     if (!alive) return;
     const ok = Math.abs(ex - spotC) <= 50;
     stain(ex, 110, ok ? 'is-match' : 'is-miss');
-    addLog(ok, 'נזילה באדמה');
+    addLog(ok, where(x));
     if (phase === 'center') {
-      api.toast('oops', cfg.wrongPlace, 4200);
-      mark.classList.add('is-sahar');
+      api.toast(ok ? 'good' : 'oops', ok && cfg.saharMatch ? cfg.saharMatch : cfg.wrongPlace, 4200);
+      if (!ok) mark.classList.add('is-sahar');
       await wait(1500);
-      phase = 'find';
-      api.prompt(cfg.prompt2);
-      api.resetHints();
+      if (!alive) return;
+      if (cfg.predict) {
+        phase = 'predict';
+        api.resetHints();
+        guess = askPredict(ask, cfg.predict, api, () => { phase = 'find'; api.prompt(cfg.prompt2); api.resetHints(); setStatus('leak'); });
+      } else {
+        phase = 'find';
+        api.prompt(cfg.prompt2);
+        api.resetHints();
+      }
       setStatus('leak');
     } else if (phase === 'find') {
       if (!ok) { api.toast('oops', cfg.nomatch, 3000); }
@@ -167,12 +228,13 @@ export function mount(el, cfg, api) {
             setStatus('surface');
           } else {
             phase = 'end';
-            api.toast('good', cfg.match, 4200);
+            setStatus('leak');
+            api.toast('good', matches.length > 1 && cfg.matchAgain ? cfg.matchAgain : cfg.match, 4200);
             await wait(1600);
             finishInsight();
           }
         } else {
-          api.toast('good', matches.length === 1 && distinct ? cfg.match + ' נסו למצוא מקום נוסף, רחוק מהראשון.' : cfg.matchAgain, 4200);
+          api.toast('good', matches.length === 1 && distinct ? cfg.match + (cfg.more ?? ' נסו למצוא מקום נוסף, רחוק מהראשון.') : cfg.matchAgain, 4200);
           setStatus('leak');
         }
       }
@@ -233,7 +295,8 @@ export function mount(el, cfg, api) {
   }
 
   function finishInsight() {
-    el.querySelector('.soil-lab').append(h('div', { class: 'insight' }, icon('search'), h('div', {}, h('p', {}, cfg.conclusion), cfg.safety ? h('p', { class: 'safety' }, icon('hand'), cfg.safety) : null)));
+    const check = guess ? verdict(cfg.predict, guess.chosen()) : '';
+    el.querySelector('.soil-lab').append(h('div', { class: 'insight' }, icon('search'), h('div', {}, check ? h('p', { class: 'pred-check' }, check) : null, h('p', {}, cfg.conclusion), cfg.safety ? h('p', { class: 'safety' }, icon('hand'), cfg.safety) : null)));
     api.prompt(cfg.conclusion);
     api.play('good');
     if (cfg.discovery) api.discover(cfg.discovery);
@@ -247,7 +310,8 @@ export function mount(el, cfg, api) {
   return {
     hint(level) {
       if (phase === 'center') return { text: 'געו באדמה בדיוק מתחת לקו הצהוב המקווקו.', el: svg.querySelector('.observed') };
-      if (phase === 'find') return level === 2 ? { text: cfg.hints[1], el: svg.querySelector('.pipe-line') } : { text: cfg.hints[0] };
+      if (phase === 'predict') return { text: cfg.predict.hint || 'אין תשובה לא נכונה. בחרו מה שנראה לכם, ובדקו.' };
+      if (phase === 'find') return level === 2 ? { text: cfg.hints[1], el: cfg.hintRef === false ? null : svg.querySelector(cfg.hintRef || '.pipe-line') } : { text: cfg.hints[0] };
       if (phase === 'surface') return { text: 'לחצו על אחד הכפתורים: גשם, שטיפה או ברזייה.', el: tools };
       return null;
     },

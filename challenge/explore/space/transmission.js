@@ -3,7 +3,7 @@
 // 2. A console that is different in every space (cfg.console.kind): the player finds, by doing,
 //    the same difficulty they met on Earth, now in space.
 // 3. A true story, with its source.
-// 4. A bridge: the player connects each thing from the story on Earth to its twin in space.
+// 4. A bridge: the player matches each thing from the story on Earth to its twin in space, among decoys.
 // No solution or product is suggested: the moment ends with an open question.
 import { h, svgFrom, wait, pulse, reducedMotion } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
@@ -24,7 +24,7 @@ export function mount(el, cfg, api) {
   const view = h('div', { class: 'tx-view' }, station, caption, incoming);
   const screen = h('div', { class: 'tx-screen' });
   const consoleEl = h('div', { class: `tx-console tx-${cfg.console.kind} ${cfg.console.play ? `tx-${cfg.console.play}` : ''}`, hidden: true },
-    h('div', { class: 'tx-bar' }, h('span', { class: 'tx-live' }, 'LIVE'), h('span', {}, cfg.console.title)), screen);
+    h('div', { class: 'tx-bar' }, h('span', { class: 'tx-live' }, cfg.console.liveTag || 'שדר'), h('span', {}, cfg.console.title)), screen);
   const after = h('div', { class: 'tx-after', hidden: true });
   el.append(h('section', { class: 'tx' }, h('h2', { class: 'step-title' }, cfg.title), view, consoleEl, after));
   api.prompt(cfg.promptIncoming);
@@ -61,35 +61,54 @@ export function mount(el, cfg, api) {
     bridge();
   }
 
+  // The bridge is a real match: the child picks something from the Earth story, then finds its twin among
+  // the space items, which include at least one that does not fit (cfg.decoys). A wrong match says why.
+  let picked = null;
   function bridge() {
     phase = 'bridge';
-    const twins = cfg.pairs.map(p => {
-      const sp = h('div', { class: 'tw tw-space', 'data-id': p.id }, icon(p.spaceIcon), h('span', {}, p.space));
-      const gd = h('button', { type: 'button', class: 'tw tw-garden', 'data-id': p.id, onclick: () => link(p, gd, sp) }, icon(p.earthIcon), h('span', {}, p.earth));
-      return { p, gd, sp };
-    });
+    const gd = cfg.pairs.map(p => h('button', { type: 'button', class: 'tw tw-garden', 'data-id': p.id, 'aria-pressed': 'false', onclick: () => pick(p) }, icon(p.earthIcon), h('span', {}, p.earth)));
+    const items = cfg.pairs.map(p => ({ id: p.id, text: p.space, icon: p.spaceIcon })).concat((cfg.decoys || []).map((d, i) => ({ id: `x${i}`, text: d.space, icon: d.spaceIcon || 'satellite', why: d.why })));
+    // a fixed shuffle (not random): the twins do not stand opposite their pairs
+    const order = items.map((x, i) => [((i * 7 + 3) % (items.length + 1)), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const sp = order.map(x => h('button', { type: 'button', class: 'tw tw-space', 'data-id': x.id, onclick: e => match(x, e.currentTarget) }, icon(x.icon), h('span', {}, x.text)));
     const board = h('div', { class: 'bridge' },
-      h('div', { class: 'br-col' }, h('div', { class: 'br-head' }, icon(cfg.earthHeadIcon || 'person'), cfg.earthHead), ...twins.map(x => x.gd)),
+      h('div', { class: 'br-col' }, h('div', { class: 'br-head' }, icon(cfg.earthHeadIcon || 'person'), cfg.earthHead), ...gd),
       h('div', { class: 'br-mid', 'aria-hidden': 'true' }, h('span', {})),
-      h('div', { class: 'br-col' }, h('div', { class: 'br-head' }, icon('satellite'), cfg.spaceHead), ...twins.map(x => x.sp)));
+      h('div', { class: 'br-col' }, h('div', { class: 'br-head' }, icon('satellite'), cfg.spaceHead), ...sp));
     after.append(h('div', { class: 'br-wrap' }, h('p', { class: 'br-q' }, cfg.bridgeQ), board));
-    api.prompt(cfg.promptBridge);
+    api.prompt(cfg.promptBridge || 'בחרו דבר מכדור הארץ, ומצאו את התאום שלו בחלל.');
     api.resetHints();
-    api.coach(twins[0].gd, 'tap');
     board.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
-  async function link(p, gd, sp) {
+  function pick(p) {
     if (linked.has(p.id)) return;
+    picked = p;
+    api.play('tap');
+    el.querySelectorAll('.tw-garden').forEach(b => { const on = b.dataset.id === p.id; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-picked', on); });
+    api.prompt(`${p.earth}: מה התאום שלו בחלל?`);
+  }
+
+  async function match(x, b) {
+    if (b.classList.contains('is-linked')) return;
+    if (!picked) { api.toast('info', 'קודם בחרו דבר מהצד של כדור הארץ.'); return; }
+    if (x.id !== picked.id) {
+      api.toast('oops', x.why || `לא בדיוק. מה הבעיה של "${picked.earth}"? חפשו בחלל דבר עם אותה בעיה.`);
+      pulse(b, 'shake');
+      return;
+    }
+    const p = picked, gd = el.querySelector(`.tw-garden[data-id="${p.id}"]`);
+    picked = null;
     linked.add(p.id);
     api.play('find');
-    gd.classList.add('is-linked'); gd.disabled = true;
+    gd.classList.remove('is-picked'); gd.classList.add('is-linked'); gd.disabled = true;
     gd.append(h('span', { class: 'beam', 'aria-hidden': 'true' }));
-    await wait(500);
-    sp.classList.add('is-linked');
-    sp.append(h('em', {}, p.why));
-    api.toast('good', p.why, 2600);
+    b.classList.add('is-linked'); b.disabled = true;
+    await wait(400);
+    b.append(h('em', {}, p.why));
+    api.toast('good', p.why);
     if (linked.size === cfg.pairs.length) {
+      el.querySelectorAll('.tw-space:not(.is-linked)').forEach(x => { x.disabled = true; x.classList.add('is-out'); });
       await wait(1400);
       if (!alive) return;
       after.append(h('div', { class: 'tx-spark' }, h('span', { class: 'spark-ico' }, icon('spark')), h('div', {}, h('strong', {}, cfg.sparkTitle), h('p', {}, cfg.spark))));
@@ -102,8 +121,14 @@ export function mount(el, cfg, api) {
 
   return {
     hint(level) {
-      if (phase === 'console' && con) return con.hint(level);
-      if (phase === 'bridge') return { text: 'געו בכל דבר מהצד של כדור הארץ, ותראו את התאום שלו בחלל.', el: el.querySelector('.tw-garden:not(.is-linked)') };
+      // the first hint in a console is a question to look and think (cfg.console.think), the second says what to do
+      if (phase === 'console' && con) return level === 1 && cfg.console.think ? { text: cfg.console.think } : con.hint(level);
+      if (phase === 'bridge') {
+        const p = picked || cfg.pairs.find(x => !linked.has(x.id));
+        if (!p) return { text: 'כל הזוגות מחוברים.' };
+        if (level === 1) return { text: `מה הבעיה של "${p.earth}"? איזה דבר בחלל מתמודד עם אותה בעיה?` };
+        return { text: picked ? 'התאום מודגש עכשיו.' : `בחרו קודם "${p.earth}".`, el: picked ? el.querySelector(`.tw-space[data-id="${p.id}"]`) : el.querySelector(`.tw-garden[data-id="${p.id}"]`) };
+      }
       return { text: 'צפו בשדר. עוד רגע ממשיכים.' };
     },
     destroy() { alive = false; con?.destroy?.(); }

@@ -487,6 +487,7 @@ svg.ico { width: 1.25em; height: 1.25em; flex: none; }
 .cargo-stage svg { width: 100%; height: auto; display: block; }
 .module .zone { transition: opacity .5s; animation: dash 1s linear infinite; }
 .module .ctb-empty rect { transition: stroke .3s; }
+.module .ctb-empty { transition: opacity .4s; } .module:not(.zoned) .ctb-empty { opacity: 0; }   /* the gap shows once the record says where to look */
 .module .ctb-empty.flash rect { stroke: var(--warn); animation: blink .5s 4; }
 @keyframes blink { 50% { opacity: .3; } }
 .module .float { transition: opacity .3s; }
@@ -709,6 +710,8 @@ button.ft-chip:disabled { opacity: .85; }
     background: linear-gradient(180deg, rgba(2, 9, 24, 0), rgba(2, 9, 24, .94) 42%);
   }
   .app:has(.next-btn:not([hidden])) { padding-bottom: 112px; }
+  /* scrolled into view above the next button's bar, not under it */
+  .stage :is(.insight, .disc-inline) { scroll-margin-bottom: 120px; }
 }
 @media (min-width: 961px) {
   .stage-briefing .brief { align-items: center; }
@@ -881,3 +884,103 @@ button.ft-chip:disabled { opacity: .85; }
 /* hot air flowing into an open cooler */
 .hot-air path:nth-child(odd) { stroke-dasharray: 20 12; animation: dash 1.1s linear infinite; }
 .flow-dash { animation: dash 1s linear infinite; }
+
+/* ---------- inquiry: guess first, compare, choose what matters ---------- */
+.predict { margin: 10px auto 0; padding: 12px 14px; border-radius: var(--r); border: 1.5px dashed var(--cyan); background: rgba(75, 238, 255, .07); max-width: 760px; }
+.predict-q { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; font-weight: 800; font-size: 1.08rem; }
+.predict-q svg, .predict-chip svg { width: 24px; height: 24px; flex: none; color: var(--cyan); }
+.predict-opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.predict-opt { min-height: 48px; white-space: normal; text-align: center; }
+.predict.is-chosen { padding: 6px 12px; border-style: solid; border-color: rgba(75, 238, 255, .35); }
+.predict-chip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; font-weight: 700; }
+.predict-chip small { color: var(--cyan); font-weight: 800; font-size: .92rem; }
+.pred-check { margin: 0 0 4px; font-weight: 800; color: var(--cyan); }
+.sim-view { position: relative; }
+.sim-model { position: absolute; inset-inline-start: 8px; top: 8px; z-index: 2; padding: 2px 10px; border-radius: 999px; background: rgba(2, 9, 24, .72); color: #cfe8ff; font-size: .8rem; font-weight: 700; pointer-events: none; }
+.is-gated { opacity: .55; filter: saturate(.6); transition: opacity .4s, filter .4s; }
+.trade-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.trade-btn[aria-pressed="true"] { border-color: var(--cyan); }
+.need { margin-top: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--panel); border: 1.5px solid var(--warn); }
+.need-q { margin: 0 0 10px; font-weight: 800; font-size: 1.08rem; }
+.need-opts { display: grid; gap: 8px; }
+.need-opt { min-height: 48px; justify-content: flex-start; text-align: start; white-space: normal; line-height: 1.35; padding: 10px 14px; }
+.need-opt.is-miss { opacity: .5; border-color: var(--bad); text-decoration: line-through; text-decoration-color: rgba(255, 138, 122, .7); }
+.need-opt.is-ok { border-color: var(--good); background: rgba(94, 227, 161, .14); }
+.need-why { margin: 0 0 6px; font-weight: 700; }
+.tw-space { cursor: pointer; opacity: .9; min-height: 64px; }
+.tw-space:hover:not(:disabled) { border-color: #9b8cff; }
+.tw-garden.is-picked { border-color: var(--warn); box-shadow: 0 0 0 3px rgba(255, 211, 107, .25); }
+.tw-space.is-out { opacity: .35; cursor: default; }
+.rep-open { flex-direction: column; align-items: stretch; }
+.rep-open > p { margin: 0; display: flex; gap: 10px; align-items: center; }
+.rep-ask { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.rep-ask-opt { min-height: 48px; white-space: normal; color: var(--text, #fff); }
+.rep-ask-opt[aria-pressed="true"] { border-color: var(--warn); background: rgba(255, 211, 107, .16); }
+.rep-mine { margin: 8px 0 0; font-weight: 600; color: #ffe7b0; }
+.discovery.disc-inline { position: static; transform: none; left: auto; top: auto; width: auto; max-width: 100%; margin-top: 10px; animation: none; }
+.disc-inline .disc-ok { margin-inline-start: auto; }
+.sim-range { direction: ltr; }   /* with "+" on the right of the row (RTL), the larger values sit on the right too */
+
+/* Long experiment layouts: feedback in the task bar and the continuation dock
+   must occupy their own document rows, not stick over scrolled controls.
+   Scope the change to the three missions with reproduced overlap failures. */
+@media (min-width: 700px) {
+  .app.flow-feedback-layout .hud,
+  .app.flow-feedback-layout .prompt,
+  .app.flow-feedback-layout .dock {
+    position: relative;
+    inset: auto;
+  }
+  .app.flow-feedback-layout .dock {
+    margin: 8px -16px 0;
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    min-height: 80px;
+    align-items: center;
+    background: transparent;
+  }
+  .app.flow-feedback-layout .dock:has(.next-btn:not([hidden])) {
+    bottom: auto;
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    background: transparent;
+  }
+  .app.flow-feedback-layout:has(.next-btn:not([hidden])) { padding-bottom: 12px; }
+  .app.flow-feedback-layout .stage :is(button, [role=button], svg, .scene-hit, .insight, .trade-out, .disc-inline) {
+    scroll-margin-top: 12px;
+    scroll-margin-bottom: 12px;
+  }
+}
+
+/* Reference layout (the proportions of the approved master game, inspect-pipe), opt-in per mission with
+   .app.ref-layout. Desktop and laptop: the scene keeps a steady 75% column and the controls a 25% rail at
+   every screen height. When the height is short the picture keeps its own ratio inside the full-width
+   frame (letterboxed), so hotspots stay aligned and the column never shrinks to leave empty gaps. */
+@media (min-width: 961px) {
+  .app.ref-layout :is(.sim-act, .trade, .tx) {
+    grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr);
+    justify-content: stretch; align-items: start; gap: 8px 16px; width: 100%;
+  }
+  .app.ref-layout .sim-act .sim-view,
+  .app.ref-layout .trade .trade-view { width: 100%; background: #030d1d; }
+  .app.ref-layout .sim-act .sim-view > svg { width: 100%; height: auto; max-height: calc(100dvh - 296px); margin-inline: auto; }
+  .app.ref-layout .trade .trade-view > svg { width: 100%; height: auto; max-height: calc(100dvh - 296px); margin-inline: auto; }
+  .app.ref-layout .tx-console .sim-view > svg { width: 100%; height: auto; max-height: calc(100dvh - 300px); margin-inline: auto; }
+  .app.ref-layout .sim-act .sim-read { flex-direction: column; align-items: stretch; gap: 6px; }
+}
+@media (min-width: 961px) {
+  /* The same 75/25 split for scenes drawn as layered pictures (compare, soil, touch): the picture keeps its
+     ratio and is centred in the wide column, the controls stay in the narrow rail beside it. */
+  .app.ref-layout :is(.cmp, .soil-lab, .touch, .fairtest) {
+    grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr);
+    justify-content: stretch; gap: 8px 16px; width: 100%;
+  }
+  .app.ref-layout :is(.cmp-view, .soil-view, .rest-stage) {
+    width: min(100%, calc((100dvh - 296px) * var(--ar, 1.9))); justify-self: center;
+  }
+  /* Fair test: the two bottles with their thermometers are the evidence, so they take the wide column;
+     the trail, the differences and the walk button sit in the rail. */
+  .app.ref-layout .fairtest > .ft-cards { grid-column: 1; grid-row: 2 / span 4; margin-top: 0; }
+  .app.ref-layout .fairtest > .ft-trail { grid-column: 2; grid-row: 2; }
+  .app.ref-layout .fairtest > .ft-diff { grid-column: 2; grid-row: 3; }
+  .app.ref-layout .fairtest > .row { grid-column: 2; grid-row: 4; }
+  .app.ref-layout .fairtest > .trade-out { grid-column: 2; grid-row: 5; }
+}

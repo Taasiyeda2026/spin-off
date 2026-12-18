@@ -2,18 +2,22 @@
 // are lost. Tapping a bag brings the magnifier to it. Green things tempt (a key fob, a bottle), but the
 // real mark is a ribbon that a coat hides. Only crouching, looking from another angle, shows its tip.
 // A mark helps only when you can see it: up close, and sometimes from a different place.
+// Found only once both views were seen on Ori's bag: standing (the coat hides) and crouching (the tails show).
+// cfg.miss.coatLow: crouching at a coat with nothing under it; cfg.miss.lowFirst / prompt3: crouching at Ori's bag
+// before seeing it standing; hints = { think, coat, look }.
 import { h, svgFrom, wait, pulse } from '../engine/dom.js';
 import { icon } from '../engine/icons.js';
 
 export function mount(el, cfg, api) {
-  let alive = true, done = false, crouch = false, at = null;
+  let alive = true, done = false, crouch = false, at = null, seenStand = false, seenLow = false;
   const svg = svgFrom(cfg.scene('row', cfg.bags));
   const vb = svg.viewBox.baseVal;
   const hits = h('div', { class: 'row-hits' });
   const stage = h('div', { class: 'row-stage' }, svg, hits);
   const crouchBtn = h('button', { type: 'button', class: 'btn row-crouch', 'aria-pressed': 'false', onclick: () => toggleCrouch() }, icon('person'), h('span', {}, cfg.crouchLabel));
   const out = h('div', { class: 'trade-out', 'aria-live': 'polite' });
-  el.append(h('section', { class: 'lens' }, h('h2', { class: 'step-title' }, cfg.title), stage, h('div', { class: 'row' }, crouchBtn), out));
+  const row = h('div', { class: 'row' }, crouchBtn);
+  el.append(h('section', { class: 'lens' }, h('h2', { class: 'step-title' }, cfg.title), stage, row, out));
   api.prompt(cfg.prompt);
 
   cfg.bags.forEach((b, i) => {
@@ -57,11 +61,13 @@ export function mount(el, cfg, api) {
   }
 
   async function judge() {
-    const { b } = at;
-    if (b.id === cfg.target && crouch) return found();
-    const msg = b.id === cfg.target ? cfg.coatMsg : cfg.msgs[b.id] || cfg.plainMsg;
-    api.toast(b.id === cfg.target ? 'hint' : 'info', msg, 3200);
-    if (b.id === cfg.target) { api.prompt(cfg.prompt2); api.coach(crouchBtn, 'tap'); }
+    const { b } = at, mine = b.id === cfg.target;
+    if (mine && crouch) seenLow = true; else if (mine) seenStand = true;
+    if (mine && seenStand && seenLow) return found();
+    if (mine && crouch) { api.toast('hint', cfg.miss.lowFirst, 3600); api.prompt(cfg.miss.prompt3); return; }
+    const msg = mine || (b.coat && !crouch) ? cfg.coatMsg : b.coat ? cfg.miss.coatLow : cfg.msgs[b.id] || cfg.plainMsg;
+    api.toast(mine ? 'hint' : 'info', msg, 3200);
+    if (b.coat && !crouch) api.prompt(cfg.prompt2);
   }
 
   async function found() {
@@ -81,8 +87,9 @@ export function mount(el, cfg, api) {
 
   return {
     hint(level) {
-      if (level === 2) return at?.b.id === cfg.target ? { text: cfg.hints[1], el: crouchBtn } : { text: cfg.hints[1], el: hits.querySelector(`[data-id="${cfg.target}"]`) };
-      return { text: cfg.hints[0] };
+      if (level === 1) return { text: cfg.hints.think };
+      // the second hint names an action, never the bag: at a coat, look from below; elsewhere, look at the coats
+      return at?.b.coat ? { text: cfg.hints.coat, el: crouchBtn } : { text: cfg.hints.look };
     },
     destroy() { alive = false; }
   };

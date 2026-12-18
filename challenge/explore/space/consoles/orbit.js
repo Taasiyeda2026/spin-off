@@ -69,7 +69,7 @@ export function mount(host, cfg, api, found) {
     place(stop);
     if (cfg.stops[stop].dark) {
       phase = 'done';
-      advance.disabled = true;
+      advance.disabled = true; advance.hidden = true;   // the orbit is over: nothing more to press
       svg.classList.add('night');
       await wait(900);
       if (!alive) return;

@@ -24,7 +24,9 @@ const root = document.getElementById('app');
 const lang = document.documentElement.lang === 'ar' && STRINGS.ar ? 'ar' : 'he';
 
 async function boot() {
-  const id = decodeURIComponent(location.hash.slice(1)).replace(/[^a-z0-9-]/g, '');
+  const [rawId, rawAt] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const id = rawId.replace(/[^a-z0-9-]/g, '');
+  const startAt = Math.max(0, parseInt(rawAt, 10) || 0);   // #id/3 opens at stage 3 (index from 0); used by tests
   const load = MISSIONS[id];
   if (!load) {
     const t = STRINGS[lang];
@@ -33,7 +35,7 @@ async function boot() {
   }
   const mission = (await load()).default;
   document.title = `${mission.title} · משימת חקר | SPIN-OFF`;
-  runMission(mission, { root, lang });
+  runMission(mission, { root, lang, startAt });
 }
 
 window.addEventListener('hashchange', () => location.reload());
