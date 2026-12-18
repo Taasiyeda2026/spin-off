@@ -143,3 +143,25 @@ jobs:
           name: explore-shots-${{ strategy.job-index }}
           path: shots
           retention-days: 7
+  # Interactive illustrations (explainer/explainer.js): every point, closeup and the way back, on both screen sizes
+  explainers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm i --no-save --no-package-lock playwright@1
+          for a in 1 2 3; do npx playwright install --with-deps chromium && break; [ $a = 3 ] && exit 1; echo "install failed, retry $a"; sleep 20; done
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8123/challenge/explore.html >/dev/null && break; sleep 0.5; done
+      - name: Illustrations on a laptop and a desktop
+        timeout-minutes: 5
+        run: |
+          node tests/explore-explainers.browser.js 1366 657
+          node tests/explore-explainers.browser.js 1920 969

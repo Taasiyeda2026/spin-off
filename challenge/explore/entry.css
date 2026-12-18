@@ -8,3 +8,7 @@
 .explore-entry-text strong{font-size:1.15rem;font-weight:900}
 .explore-entry-text small{font-size:.85rem;font-weight:600;opacity:.8}
 @media (prefers-reduced-motion:reduce){.explore-entry{transition:none}}
+/* המחשה אינטראקטיבית: אותה צורה, צבע אחר, כדי שיהיה ברור שזו לא משחק חקר. */
+.explore-entry--explainer{background:linear-gradient(135deg,#ffe08a,#ffb547 60%,#ff8f3a);box-shadow:0 10px 30px rgba(255,165,60,.32),0 0 0 1px rgba(255,255,255,.25) inset}
+.explore-entry--explainer:hover{box-shadow:0 14px 38px rgba(255,165,60,.48),0 0 0 1px rgba(255,255,255,.35) inset}
+.explore-entry--explainer .explore-entry-ico{color:#ffc65c}

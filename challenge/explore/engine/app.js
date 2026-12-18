@@ -17,7 +17,14 @@ const MISSIONS = {
   'leak-light': () => import('../missions/he/leak-light.js'),
   'message-broadcast': () => import('../missions/he/message-broadcast.js'),
   'message-calls': () => import('../missions/he/message-calls.js'),
-  'message-field': () => import('../missions/he/message-field.js')
+  'message-field': () => import('../missions/he/message-field.js'),
+  'plants-greenhouse': () => import('../missions/he/plants-greenhouse.js')
+};
+
+// interactive illustrations: one picture with discovery points, not a game (explainer/explainer.js)
+const EXPLAINERS = {
+  'plants-roof': () => import('../explainers/he/plants-roof.js'),
+  'plants-vacation': () => import('../explainers/he/plants-vacation.js')
 };
 
 const root = document.getElementById('app');
@@ -27,6 +34,12 @@ async function boot() {
   const [rawId, rawAt] = decodeURIComponent(location.hash.slice(1)).split('/');
   const id = rawId.replace(/[^a-z0-9-]/g, '');
   const startAt = Math.max(0, parseInt(rawAt, 10) || 0);   // #id/3 opens at stage 3 (index from 0); used by tests
+  if (EXPLAINERS[id] && lang === 'he') {
+    const [{ runExplainer }, cfg] = await Promise.all([import('../explainer/explainer.js'), EXPLAINERS[id]()]);
+    document.title = `${cfg.default.title} · המחשה אינטראקטיבית | SPIN-OFF`;
+    runExplainer(cfg.default, { root });
+    return;
+  }
   const load = MISSIONS[id];
   if (!load) {
     const t = STRINGS[lang];
