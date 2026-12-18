@@ -6,6 +6,7 @@ import { stationScene } from '../../space/art.js';
 
 export default {
   id: 'leak-water',
+  layout: 'ref',
   domain: 'leak',
   domainName: 'זיהוי תקלות',
   title: 'מוצאים נזילה',

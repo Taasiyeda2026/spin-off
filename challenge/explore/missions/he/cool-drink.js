@@ -8,6 +8,7 @@ const HOT = { level: .95, text: 'יותר מ־100°' }, COLD = { level: .04, tex
 
 export default {
   id: 'cool-drink',
+  layout: 'ref',
   domain: 'cool',
   domainName: 'חימום וקירור',
   title: 'שתייה בטיול',
@@ -76,6 +77,10 @@ export default {
         miss: 'ניחשתם אחרת. בשביל זה בודקים!'
       },
       walkLabel: 'הולכים שעה',
+      paths: [
+        { name: 'walk again with nothing changed', demo: [{ tap: '.ft-walk' }, { wait: 2600 }, { tap: '.ft-walk' }, { toast: /עדיין 3 דברים/ }] },
+        { name: 'walk with two things still different', demo: [{ tap: '.ft-walk' }, { wait: 2600 }, { tap: '.ft-chip' }, { tap: '.ft-walk' }, { toast: /עדיין 2 דברים/ }] }
+      ],
       prompt1: 'לחצו כדי ללכת שעה.',
       firstMsg: 'א׳ התחמם יותר. אבל שלושה דברים שונים!',
       prompt2: 'שנו את א׳ עד שרק דבר אחד שונה.',

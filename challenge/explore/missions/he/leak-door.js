@@ -31,6 +31,7 @@ const S3 = {
 
 export default {
   id: 'leak-door',
+  layout: 'ref',
   domain: 'leak',
   domainName: 'זיהוי תקלות',
   title: 'הדלת שלא נסגרת',

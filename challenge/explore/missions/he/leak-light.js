@@ -33,6 +33,7 @@ const S3 = {
 
 export default {
   id: 'leak-light',
+  layout: 'ref',
   domain: 'leak',
   domainName: 'זיהוי תקלות',
   title: 'האור בכיתה',
@@ -77,6 +78,7 @@ export default {
       conclusion: 'התקלה לא מחכה לבודק.',
       rememberKey: 'when',
       discovery: { id: 'when', icon: 'clock', text: 'תקלה שבאה והולכת נראית רק בתיעוד לאורך זמן.' },
+      paths: [{ name: 'same visit twice', demo: [{ c: 'visit', v: 0 }, { wait: 300 }, { c: 'visit', v: 0 }, { toast: /כבר ביקר/ }] }],
       demo: [{ c: 'visit', v: 1 }, { toast: /אומנות, ובדיוק/, what: 'fine even in the art lesson' }, { c: 'visit', v: 2 }, { toast: /שוב תקין/, what: 'fine at every visit' }, { shot: '02a-visits' }, { c: 'log' }, { toast: /5 פעמים/, what: 'the light flickered when nobody looked' }]
     } }] },
 
@@ -167,6 +169,7 @@ export default {
         },
         hints: { span: 'בחרו זמן ארוך יותר, ובדקו את הגרף.', ans: 'ענו: מה קורה לג׳ירוסקופ?', thinkSpan: 'קפיצה אחת ביום. איך אפשר לדעת אם היא תחזור?', thinkAns: 'כמה קפיצות ראיתם בשבוע? מה זה אומר?' },
         hint(s) { return s.seen.includes('week') ? [this.hints.ans, 'c:ans', this.hints.thinkAns] : [this.hints.span, 'c:span', this.hints.thinkSpan]; },
+        paths: [{ name: 'a week, then once', demo: [{ c: 'span', v: 'week' }, { c: 'ans', v: 'once' }, { toast: /כמה קפיצות/ }] }],
         demo: [{ c: 'span', v: 'day' }, { toast: /קפיצה אחת/, what: 'one jump in a day' }, { c: 'ans', v: 'once' }, { toast: /זמן ארוך/, what: 'how would you know?' }, { c: 'span', v: 'week' }, { c: 'ans', v: 'again' }, { toast: /חוזרות/, what: 'only a long record shows the pattern' }] },
       where: 'בשעה אחת הכול תקין. רק בשבוע רואים.',
       trueTag: 'זה קרה באמת',

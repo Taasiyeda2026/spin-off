@@ -276,8 +276,9 @@ const THEME_CSS = `
     align-items: center;
   }
   .app.mission-inspect-pipe .stage-briefing .brief-screen {
-    max-width: 100%;
-    max-height: calc(100dvh - 205px);
+    max-width: min(100%, calc((100dvh - 255px) * 16 / 9));
+    max-height: calc(100dvh - 255px);
+    justify-self: center;
   }
   .app.mission-inspect-pipe .stage-briefing .brief-card {
     padding: 18px 20px;
