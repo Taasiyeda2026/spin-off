@@ -376,8 +376,8 @@ const THEME_CSS = `
     margin: 3px 0 5px;
   }
   .app.mission-inspect-pipe .rep-qs {
-    grid-template-columns: 1fr;
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
     margin-top: 5px;
   }
   .app.mission-inspect-pipe .rep-q {
