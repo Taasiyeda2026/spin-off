@@ -22,7 +22,7 @@ const S2 = {
 };
 const S3 = {
   prompt: 'המצלמה בודקת לוח בצד של התחנה. געו בלוח.',
-  black: 'כהה מאוד! בחלל אין אוויר שמפזר אור לתוך הצל.',
+  black: 'כהה מאוד! בחלל כמעט אין אוויר שמפזר אור לתוך הצל.',
   lamp: 'עם פנס רואים רק מה שהאור מגיע אליו. יש כאן סדק קטן!',
   miss: { first: 'קודם הסתכלו על הלוח.' }
 };
@@ -35,7 +35,7 @@ export default {
   title: 'צילום בתוך צינור',
   article: 'inspect-pipe.html',
   domainHub: 'challenge-inspect.html',
-  sourceUrl: 'https://science.nasa.gov/apod/?date=030517',
+  sourceUrl: 'https://apod.nasa.gov/apod/ap030517.html',
   stages: [
     { steps: [{ mechanic: 'briefing', config: {
       image: 'assets/inspect-pipe/scene.webp', imageSmall: 'assets/inspect-pipe/scene-640.webp',
@@ -132,11 +132,11 @@ export default {
       need:{q:'מה חסר לאיש התחזוקה?',think:'העלים בחוץ אינם מספרים מה קורה בפנים.',hint:'בחרו מידע על המקום והגודל.',options:[
         {label:'לדעת כמה עלים יש בחצר',why:'זה לא מגלה מה יש עמוק בצינור.'},
         {label:'לדעת מתי ירד הגשם',why:'זה לא מגלה היכן החסימה.'},
-        {label:'לדעת איפה החסימה ומה גודלה',ok:true,why:'כך יודעים מה לבדוק בלי להייכנס.'}
+        {label:'לדעת איפה החסימה ומה גודלה',ok:true,why:'כך יודעים מה לבדוק בלי להיכנס.'}
       ]},
       conclusion: 'צריך לאתר את מקום הבעיה.',
       rememberKey: 'why',
-      discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד יכנס לצינור.' }
+      discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד ייכנס לצינור.' }
     } }] },
 
     { steps: [{ mechanic: 'transmission', config: {
@@ -183,7 +183,7 @@ export default {
       title: 'האתגר נחשף',
       done: 'סגרתם את התיק!',
       problemLabel: 'הבעיה במשפט אחד',
-      problem: 'איש התחזוקה צריך לדעת מה קורה בתוך צינור חשוך עם פנייה, בלי שאף אחד יכנס אליו.',
+      problem: 'איש התחזוקה צריך לדעת מה קורה בתוך צינור חשוך עם פנייה, בלי שאף אחד ייכנס אליו.',
       facts: [
         { icon: 'person', label: 'למי עוזרים?', text: 'לאיש התחזוקה, לסער ולתלמידים.' },
         { icon: 'search', label: 'מה מקשה?', text: 'חושך, פנייה, ומרחק שלא יודעים.' },

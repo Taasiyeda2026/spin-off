@@ -32,7 +32,7 @@ const S3 = {
   bright: 'הפתעה! עכשיו האגם בוהק כמו מראה!',
   why: 'למה האגם בהק דווקא מכאן?',
   right: 'נכון. האור חזר מהמים אל הלוויין.',
-  miss: { same: 'צלמו מזווית אחרת.', water: 'זה אותו אגם, באותו רגע.', near: 'הלוויין לא התקרב. רק הזווית השתנתה.' }
+  miss: { same: 'צלמו מזווית אחרת.', first: 'צלמו קודם מזווית אחרת, כדי שיהיה למה להשוות.', water: 'זה אותו אגם, באותו רגע.', near: 'הלוויין לא התקרב. רק הזווית השתנתה.' }
 };
 
 export default {
@@ -202,6 +202,7 @@ export default {
           if (a.c === 'pos') { s.pos = a.v; return {}; }
           if (a.c === 'snap') {
             if (s.seen.includes(s.pos)) return { toast: ['info', t.miss.same] };
+            if (s.pos === 2 && !s.seen.length) return { toast: ['info', t.miss.first, 3400], prompt: 'צלמו קודם מהצד או מלמעלה.' };
             s.seen.push(s.pos);
             if (s.pos === 2) return { toast: ['hint', t.bright, 3800], prompt: t.why, play: 'find' };
             return { toast: ['info', t.dark] };
@@ -214,12 +215,14 @@ export default {
         hints: { snap: 'צלמו, הזיזו את הלוויין וצלמו שוב.', right: 'בחרו ״ימין״ וצלמו.', why: 'בחרו ״האור חזר אליו״.' },
         hint(s) {
           if (s.seen.includes(2)) return [this.hints.why, 'c:why', 'עקבו אחרי הקו הצהוב מהשמש. לאן הוא ממשיך אחרי המים?'];
+          if (!s.seen.length && s.pos === 2) return ['בחרו קודם זווית אחרת כדי להשוות.', 'c:pos', 'איך נראה האגם מצד שמאל או מלמעלה?'];
           return s.seen.length ? [this.hints.right, 'c:pos', 'קרן השמש פוגעת באגם וממשיכה, כמו במראה. לאן היא ממשיכה?'] : [this.hints.snap, 'c:snap', 'איך נראה האגם מכאן? ואיך ייראה ממקום אחר?'];
         },
         demo: [{ c: 'snap' }, { c: 'pos', v: 2 }, { c: 'snap' }, { toast: /בוהק/, what: 'the same lake shines from another angle' }, { c: 'why', v: 'mirror' }, { toast: /חזר מהמים/, what: 'the child explains the glint' }],
         paths: [
           { name: 'same angle twice', demo: [{ c: 'snap' }, { c: 'snap' }, { toast: /מזווית אחרת/ }] },
-          { name: 'wrong reasons', demo: [{ c: 'pos', v: 2 }, { c: 'snap' }, { c: 'why', v: 'water' }, { toast: /אותו אגם/ }, { c: 'why', v: 'near' }, { toast: /הזווית השתנתה/ }] }
+          { name: 'bright image needs a comparison', demo: [{ c: 'pos', v: 2 }, { c: 'snap' }, { toast: /קודם מזווית אחרת/ }] },
+          { name: 'wrong reasons', demo: [{ c: 'snap' }, { c: 'pos', v: 2 }, { c: 'snap' }, { c: 'why', v: 'water' }, { toast: /אותו אגם/ }, { c: 'why', v: 'near' }, { toast: /הזווית השתנתה/ }] }
         ] },
       where: 'אותו אגם: כהה או בוהק, לפי הזווית.',
       trueTag: 'זה קורה באמת',
