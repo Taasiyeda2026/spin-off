@@ -12,19 +12,19 @@ const S1 = {
   mid: 'נמוך יותר. עלים ירוקים, גבעול עבה.',
   low: 'נמוך, והעלים שמוטים.',
   again: 'כבר בדקתם אותו. נסו שתיל אחר.',
-  sorted: 'הגבוה ביותר הוא לא הרענן ביותר!'
+  sorted: 'הגבוה לא בהכרח הרענן ביותר!'
 };
 const S2 = {
   top: 'מלמעלה האדמה נראית לחה.',
   dry: 'בעומק: יבש!',
   moist: 'בעומק: לח.',
-  cut: 'בחתך: רק פני האדמה של א׳ רטובים.',
-  first: 'קודם בדקו בחיישן את שני העציצים.'
+  cut: 'בחתך: בא׳ לח רק למעלה; בב׳ גם העומק לח.',
+  again: 'בדקו את פני האדמה בעציץ השני.',
 };
 const S3 = {
-  shade: 'שבוע בצל: ב׳ התארך, אבל הגבעול דק.',
+  shade: 'בצל: ב׳ התארך, אך הגבעול דק.',
   normal: 'אותו אור, אותה תוצאה.',
-  extra: 'עם תאורה נוספת: ב׳ ירוק וחזק.',
+  extra: 'בתאורה נוספת: ב׳ ירוק וחזק.',
   pick: 'בחרו קודם כמה אור יקבל ב׳.',
   more: 'ועכשיו נסו צל.'
 };
@@ -37,10 +37,10 @@ const S4 = {
   more: 'ומה יקרה עם מים רגילים?'
 };
 const S5 = {
-  led: 'אין שמש בתוך התחנה. מנורות LED נותנות אור.',
+  led: 'בתחנה אין שמש. מנורות LED מאירות.',
   water: 'בלי ״למטה״ המים מתקבצים לטיפה. משקים ישר לשורשים.',
-  cam: 'מצלמות וחיישנים: חוקרים בכדור הארץ עוקבים.',
-  again: 'את זה כבר בדקתם. מה עוד יש בתא?'
+  cam: 'מצלמות וחיישנים עוזרים לחוקרים לעקוב.',
+  again: 'כבר בדקתם. מה עוד יש בתא?'
 };
 
 export default {
@@ -84,7 +84,7 @@ export default {
       hint(s) { return s.seen.length === 3 ? [this.hints.sort, 'c:sort', this.hints.thinkSort] : [this.hints.seed, `k:${SEEDS.find(x => !s.seen.includes(x.k)).k}`, this.hints.thinkSeed]; },
       conclusion: 'גובה הוא רק סימן אחד.',
       rememberKey: 'height',
-      demo: [{ k: 'tall' }, { toast: /הגבעול דק/, what: 'the tall one is thin' }, { k: 'mid' }, { k: 'low' }, { shot: '02a-cards' }, { c: 'sort' }, { toast: /לא הרענן/, what: 'tallest is not freshest' }]
+      demo: [{ k: 'tall' }, { toast: /הגבעול דק/, what: 'the tall one is thin' }, { k: 'mid' }, { k: 'low' }, { shot: '02a-cards' }, { c: 'sort' }, { toast: /לא בהכרח/, what: 'tallest is not freshest' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -95,26 +95,27 @@ export default {
       init: { top: [], probed: [], cut: false },
       hits: SOIL_HITS,
       controls: [
-        { c: 'probe', type: 'seg', label: 'חיישן לחות לעומק', icon: 'drop', options: [{ v: 'a', label: 'עציץ א׳' }, { v: 'b', label: 'עציץ ב׳' }] },
+        { c: 'probe', type: 'seg', label: 'חיישן לחות לעומק', icon: 'drop', show: s => s.top.length === 2, options: [{ v: 'a', label: 'עציץ א׳' }, { v: 'b', label: 'עציץ ב׳' }] },
         { c: 'cut', label: 'חושפים חתך', icon: 'search', primary: true, show: s => s.probed.length === 2 && !s.cut }
       ],
       readout: s => ({ icon: 'drop', label: 'בדיקות בעומק', value: `${s.probed.length} מתוך 2` }),
       prompt: 'געו באדמה, ואז בדקו בחיישן.',
       say: S2,
       act(s, a, t) {
-        if (a.k) { const key = a.k.slice(4); if (!s.top.includes(key)) s.top.push(key); return { toast: ['info', t.top, 2400] }; }
+        if (a.k) { const key = a.k.slice(4); if (s.top.includes(key)) return { toast: ['info', t.again] }; s.top.push(key); return { toast: ['info', t.top, 2400], prompt: s.top.length === 2 ? 'עכשיו בדקו בחיישן את הלחות בעומק.' : null }; }
         if (a.c === 'probe') {
           if (!s.probed.includes(a.v)) s.probed.push(a.v);
           return { toast: ['info', t[POTS[a.v].deep], 2600], prompt: s.probed.length === 2 ? 'מה קורה שם בפנים?' : null };
         }
         if (a.c === 'cut') { s.cut = true; return { toast: ['hint', t.cut, 4400], play: 'find', done: true }; }
       },
-      hints: { probe: 'בחרו עציץ לחיישן הלחות.', cut: 'לחצו ״חושפים חתך״.', thinkProbe: 'מלמעלה הם נראים לחים. ומה בעומק, ליד השורשים?', thinkCut: 'החיישן אמר משהו אחר בכל עציץ. איך אפשר לראות את זה?' },
-      hint(s) { return s.probed.length === 2 ? [this.hints.cut, 'c:cut', this.hints.thinkCut] : [this.hints.probe, 'c:probe', this.hints.thinkProbe]; },
+      hints: { top: 'געו בפני האדמה בשני העציצים.', probe: 'בחרו עציץ לחיישן הלחות.', cut: 'לחצו ״חושפים חתך״.', thinkTop: 'האם פני האדמה מספרים מה קורה ליד השורשים?', thinkProbe: 'מלמעלה הם נראים לחים. ומה בעומק?', thinkCut: 'החיישן אמר משהו אחר בכל עציץ. איך אפשר לראות את זה?' },
+      hint(s) { if (s.top.length < 2) { const next = ['a', 'b'].find(k => !s.top.includes(k)); return [this.hints.top, `k:top-${next}`, this.hints.thinkTop]; } return s.probed.length === 2 ? [this.hints.cut, 'c:cut', this.hints.thinkCut] : [this.hints.probe, 'c:probe', this.hints.thinkProbe]; },
       conclusion: 'רק בעומק רואים מה מקבלים השורשים.',
       rememberKey: 'soil',
       discovery: { id: 'soil', icon: 'drop', text: 'מבחוץ לא תמיד רואים מה הצמח צריך.' },
-      demo: [{ c: 'probe', v: 'a' }, { toast: /יבש/, what: 'dry at depth' }, { c: 'probe', v: 'b' }, { shot: '03a-probe' }, { c: 'cut' }, { toast: /בחתך/, what: 'the cutaway shows it' }]
+      paths: [{ name: 'surface can look wet while depth differs', demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/ }, { c: 'probe', v: 'b' }, { toast: /לח/ }, { c: 'cut' }, { toast: /רק למעלה/ }] }],
+      demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/, what: 'dry at depth' }, { c: 'probe', v: 'b' }, { shot: '03a-probe' }, { c: 'cut' }, { toast: /רק למעלה/, what: 'the cutaway shows it' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -151,11 +152,11 @@ export default {
         }
       },
       hints: { light: 'בחרו מצב אור אחר לב׳.', week: 'לחצו ״עוברים 7 ימים״.', thinkLight: 'ניסיתם רק מצב אחד. מה יקרה באור אחר?', thinkWeek: 'שתיל לא גדל ברגע. מה צריך לחכות?' },
-      hint(s) { return s.light ? [this.hints.week, 'c:week', this.hints.thinkWeek] : [this.hints.light, 'c:light', this.hints.thinkLight]; },
+      hint(s) { return s.day === 7 && s.light !== 'shade' ? [this.hints.light, 'c:light', this.hints.thinkLight] : s.light ? [this.hints.week, 'c:week', this.hints.thinkWeek] : [this.hints.light, 'c:light', this.hints.thinkLight]; },
       conclusion: 'בצל השתיל התארך אל האור. גבוה, אבל חלש.',
       rememberKey: 'light',
       discovery: { id: 'light', icon: 'sun', text: 'שתיל שהתארך בצל אינו בריא יותר.' },
-      paths: [{ name: 'normal light: no difference yet', demo: [{ c: 'light', v: 'normal' }, { c: 'week' }, { wait: 2900 }, { toast: /אותו אור/ }] }],
+      paths: [{ name: 'normal light, then compare shade', demo: [{ c: 'light', v: 'normal' }, { c: 'week' }, { toast: /אותו אור/ }, { c: 'light', v: 'shade' }, { c: 'week' }, { toast: /התארך/ }] }],
       demo: [{ c: 'predict', v: 'short' }, { c: 'light', v: 'shade' }, { c: 'week' }, { wait: 3600 }, { toast: /התארך/, what: 'a week in the shade: tall and thin' }]
     } }] },
 
@@ -226,10 +227,10 @@ export default {
         hints: { look: 'געו בחלק של התא שעוד לא בדקתם.', thinkLook: 'מה שתיל צריך? מה מהם יש בתא?' },
         hint(s) { const next = ['led', 'water', 'cam'].find(x => !s.seen.includes(x)); return [this.hints.look, `k:${next}`, this.hints.thinkLook]; },
         paths: [{ name: 'the same part twice', demo: [{ k: 'led' }, { wait: 300 }, { k: 'led' }, { toast: /כבר בדקתם/ }] }],
-        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /עוקבים/, what: 'followed from Earth' }] },
+        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /לעקוב/, what: 'followed from Earth' }] },
       where: 'בתא מודדים אור, מים ומצב הצמח.',
       trueTag: 'זה קורה באמת',
-      trueStory: 'בתחנת החלל מגדלים צמחים בתא Veggie, באור LED. ב־2015 אסטרונאוטים אכלו שם חסה שגידלו. חוקרים בכדור הארץ עוקבים בצילומים ובמדידות.',
+      trueStory: 'בתחנת החלל מגדלים צמחים בתא Veggie באור LED. ב־2015 אכלו אסטרונאוטים חסה שגידלו שם. חוקרים עוקבים בצילומים ובמדידות.',
       source: 'מקור: NASA, גידול צמחים בחלל',
       promptBridge: 'מצאו לכל דבר מהחממה תאום בתחנה.',
       bridgeQ: 'החממה ותחנת החלל: אותה חידה',
