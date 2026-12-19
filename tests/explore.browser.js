@@ -229,7 +229,7 @@ async function matchTwins({ p, tap, wait }, cfg) {
 function autoPlay(mission, only) {
   // every step of every stage (a stage may hold more than one, e.g. the briefing and a first experiment)
   const steps = mission.stages.flatMap((st, si) => st.steps.map((step, k) => ({ ...step, si, k })));
-  return async ({ p, tap, expectToast, next, shot, wait, fail }, label) => {
+  return async ({ p, tap, expectToast, next, shot, wait, ok, fail }, label) => {
     // a coach hand may scroll the page smoothly: tap only once the page stands still
     const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
     async function demo(list, scope, tagName, stepContext) {
