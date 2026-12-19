@@ -123,7 +123,8 @@ export function photoUpdate(svg, s) {
 }
 
 /* ---------- Act 2: safe viewpoints on the banks, and what each one shows ---------- */
-export const POINT_AT = { p1: [105, 365], p2: [70, 475], p3: [930, 475], p4: [895, 365] };
+// All four camera icons sit on dry ground: two higher and two lower along the banks.
+export const POINT_AT = { p1: [105, 365], p2: [60, 420], p3: [940, 420], p4: [895, 365] };
 // tap targets about 44 px wide even on a phone; kept inside the scene
 export const POINTS = Object.fromEntries(Object.entries(POINT_AT).map(([p, [x, y]]) => { const x0 = Math.max(0, Math.min(880, x - 60)), y0 = y - 60; return [p, [x0, y0, 120, Math.min(120, 540 - y0)]]; }));
 export const SHOWS = { p1: ['top', 'l'], p2: ['l', 'm'], p3: ['m', 'r'], p4: ['top', 'r'] };

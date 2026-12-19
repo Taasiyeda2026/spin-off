@@ -29,6 +29,16 @@ async function runMission(b, id) {
   const play = fs.existsSync(custom) ? require(custom) : autoPlay(mission);
   const fail = msg => { problems.push(`${id}: ${msg}`); console.log('  ✗ ' + msg); };
   const ok = msg => console.log('  ✓ ' + msg);
+  if (id === 'inspect-bridge') {
+    const art = await import(pathToFileURL(path.join(__dirname, '..', 'challenge', 'explore', 'art', 'inspect-bridge.js')));
+    const { p1, p2, p3, p4 } = art.POINT_AT;
+    const onBanks = p1[0] <= 120 && p1[1] <= 380 &&
+      p2[0] <= 80 && p2[1] >= 390 && p2[1] <= 440 &&
+      p3[0] >= 920 && p3[1] >= 390 && p3[1] <= 440 &&
+      p4[0] >= 880 && p4[1] <= 380;
+    if (!onBanks) fail('bridge camera locations must stay on dry ground along both banks');
+    else ok('all four bridge cameras are positioned on the river banks');
+  }
   const ctx = await b.newContext(device ? { ...devices[device] } : { viewport: { width: +W, height: +H } });
   await ctx.addInitScript(() => {
     window.__writes = [];
@@ -152,6 +162,20 @@ async function runMission(b, id) {
   await shot('06-summary'); await audit('summary');
   const [dir, overflow] = await p.evaluate(() => [document.documentElement.dir, document.documentElement.scrollWidth - window.innerWidth]);
   if (dir !== 'rtl') fail('page is not RTL'); if (overflow > 0) fail(`horizontal overflow ${overflow}px`);
+  if (!device && +W >= 961) {
+    const fit = await p.evaluate(() => ({
+      bottom: document.querySelector('.rep-actions').getBoundingClientRect().bottom,
+      viewport: innerHeight,
+      overflow: document.documentElement.scrollHeight - innerHeight
+    }));
+    if (fit.bottom > fit.viewport + 2 || fit.overflow > 2) fail('summary actions are below the desktop viewport: ' + JSON.stringify(fit));
+    else ok('complete summary and its actions fit the viewport');
+  } else {
+    await p.locator('.rep-actions').scrollIntoViewIfNeeded();
+    const actionSizes = await p.locator('.rep-actions button, .rep-actions a').evaluateAll(es => es.map(e => e.getBoundingClientRect().height));
+    if (actionSizes.some(h => h < 44)) fail('summary action target is shorter than 44px: ' + actionSizes.join(', '));
+    else ok('summary actions remain reachable with accessible target sizes');
+  }
   await tap(p.locator('.hud-hint'));
   await tap(p.locator('.rep-actions .btn-primary'));
   await p.waitForSelector('.brief', { timeout: 5000 });

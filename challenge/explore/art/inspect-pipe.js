@@ -348,6 +348,115 @@ const THEME_CSS = `
     padding: 16px;
   }
 }
+
+
+/* Short laptop screens: keep the complete investigation summary and its actions in view.
+   The evidence remains readable; the three team questions sit side by side instead of stacking. */
+@media (min-width: 961px) and (max-height: 700px) {
+  .app.mission-inspect-pipe .report {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 6px 10px;
+    align-items: start;
+  }
+  .app.mission-inspect-pipe .rep-title {
+    grid-column: 1 / -1;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin: 0;
+  }
+  .app.mission-inspect-pipe .rep-problem {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    padding: 8px 10px;
+  }
+  .app.mission-inspect-pipe .rep-problem > p {
+    font-size: 1rem;
+    line-height: 1.25;
+    margin: 3px 0 5px;
+  }
+  .app.mission-inspect-pipe .rep-qs {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .app.mission-inspect-pipe .rep-q {
+    padding: 4px 7px;
+  }
+  .app.mission-inspect-pipe .rep-q dt {
+    font-size: .82rem;
+  }
+  .app.mission-inspect-pipe .rep-q dd {
+    font-size: .84rem;
+    line-height: 1.25;
+    margin-top: 1px;
+  }
+  .app.mission-inspect-pipe .rep-sub {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: .95rem;
+    margin: 0 0 3px;
+  }
+  .app.mission-inspect-pipe .rep-grid {
+    grid-column: 2;
+    grid-row: 3;
+    gap: 4px;
+  }
+  .app.mission-inspect-pipe .rep-card {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .app.mission-inspect-pipe .rep-card p {
+    font-size: .86rem;
+    line-height: 1.25;
+  }
+  .app.mission-inspect-pipe .rep-open {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 2.2fr);
+    align-items: center;
+    gap: 5px 8px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: .9rem;
+  }
+  .app.mission-inspect-pipe .rep-open > p {
+    grid-column: 1;
+    font-size: .9rem;
+    line-height: 1.2;
+  }
+  .app.mission-inspect-pipe .rep-ask {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0;
+  }
+  .app.mission-inspect-pipe .rep-ask-opt {
+    min-height: 40px;
+    padding: 5px 7px;
+    font-size: .82rem;
+    line-height: 1.2;
+  }
+  .app.mission-inspect-pipe .rep-mine {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: .82rem;
+  }
+  .app.mission-inspect-pipe .rep-actions {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin: 0;
+    gap: 6px;
+  }
+  .app.mission-inspect-pipe .rep-actions .btn {
+    min-height: 42px;
+    padding: 6px 12px;
+  }
+}
 `;
 
 export function initTheme() {
