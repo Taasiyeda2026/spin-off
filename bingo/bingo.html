@@ -105,55 +105,54 @@ body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-4;
   .back-to-top{display:none!important}
 }
 </style>
+<style>
+/* Language controls and text fit remain scoped to the bingo activity. */
+.languageBar{position:relative;z-index:10000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:8px 12px;color:#b8ffff;background:#03102b;font-weight:700}
+.languageBar select{font:inherit;color:white;background:#07162d;border:1px solid #00eaff;border-radius:8px;padding:5px 10px;direction:rtl}
+html[lang="ar"] body{font-family:Tahoma,Arial,"Noto Sans Arabic",sans-serif}
+html[lang="ar"] .header h1,html[lang="ar"] .centerCore .mainText,html[lang="ar"] .centerCore .subText,html[lang="ar"] .spaceBingoSub{direction:rtl;letter-spacing:0;line-height:1.3}
+html[lang="ar"] .header h1{font-size:clamp(30px,5vw,64px)}
+html[lang="ar"] .spaceBingoTitle{line-height:1.3;font-size:clamp(38px,7vw,100px);white-space:normal}
+.button,.drawRow span,#popupTitle,.hintText{overflow-wrap:anywhere}
+#popup{max-height:calc(100dvh - 110px);overflow-y:auto}
+html[lang="ar"] #popupTitle{font-size:clamp(24px,5vw,34px);line-height:1.4}
+@media(max-width:760px){html[lang="ar"] .imageWrap{width:min(240px,65vw);height:min(240px,65vw)}}
+</style>
 </head>
 <body>
 <div class="spaceFog"></div>
-<header class="header"><h1>BINGO SPIN-OFF</h1><div class="subtitle">מסובבים • מקבלים 2 רמזים • בוחרים • חושפים</div></header>
+<div class="languageBar"><span data-i18n="activity">גלגל הבינגו</span><label for="bingoLanguage" data-i18n="language">שפה</label><select id="bingoLanguage"><option value="he" lang="he">עברית</option><option value="ar" lang="ar">العربية</option></select></div>
+<header class="header"><h1 data-i18n="title">BINGO SPIN-OFF</h1><div class="subtitle" data-i18n="subtitle">מסובבים • מקבלים 2 רמזים • בוחרים • חושפים</div></header>
 <div class="app">
 <main class="wheelArea">
 <div class="bigGlow"></div>
-<div class="wheelShell"><div class="pointer"></div><div class="outerRing"></div><div id="wheel"></div><div class="centerCore"><div class="mainText">BINGO</div><div class="subText">SPIN-OFF</div><div id="roundText" class="roundText">מוכנים?</div></div></div>
-<div class="controls"><button id="spinButton" class="button">🎲 הגרל מוצר סודי</button><button id="newGame" class="button">↻ משחק חדש</button></div>
+<div class="wheelShell"><div class="pointer"></div><div class="outerRing"></div><div id="wheel"></div><div class="centerCore"><div class="mainText" data-i18n="core">BINGO</div><div class="subText" data-i18n="spinoff">SPIN-OFF</div><div id="roundText" class="roundText">מוכנים?</div></div></div>
+<div class="controls"><button id="spinButton" class="button">🎲 הגרל מוצר סודי</button><button data-i18n="newGame" id="newGame" class="button">↻ משחק חדש</button></div>
 </main>
-<aside class="drawPanel"><h2>המוצרים שנחשפו</h2><div id="counter" class="counter">0 מתוך 16 נחשפו</div><div class="ruleBox"><strong>מהלך סיבוב:</strong><br>הגרלה ← רמז 1 ← רמז 2 ← 10 שניות ← חשיפה אוטומטית</div><div id="drawList"></div></aside>
+<aside class="drawPanel"><h2 data-i18n="history">המוצרים שנחשפו</h2><div id="counter" class="counter">0 מתוך 16 נחשפו</div><div class="ruleBox"><strong data-i18n="ruleTitle">מהלך סיבוב:</strong><br><span data-i18n="rule">הגרלה ← רמז 1 ← רמז 2 ← 10 שניות ← חשיפה אוטומטית</span></div><div id="drawList"></div></aside>
 </div>
 <div id="popupOverlay"></div>
 <div id="popup">
-<button id="popupClose">×</button>
+<button id="popupClose" data-i18n-aria="close">×</button>
 <div id="popupTopText" class="popupTopText">המוצר הסודי</div>
 <h2 id="popupTitle">רמז 1</h2>
 <div id="hintWrap" class="hintWrap"><div id="hintBadge" class="hintBadge">רמז 1 מתוך 2</div><div id="hintText" class="hintText"></div></div>
-<div id="countdownWrap" class="countdownWrap"><div class="countdownLabel">בחרו עכשיו מוצר אחד בלוח</div><div id="countdownNumber" class="countdownCircle">10</div><div>התייעצו וסמנו את המוצר שאתם חושבים שהוא התשובה.</div></div>
-<div id="answerWrap" class="answerWrap"><div class="imageWrap"><img id="popupImage" alt=""></div><div id="answerExplanation" class="answerExplanation"></div><p class="popupInstruction">צדקתם? <strong>השאירו את הסימון.</strong><br>טעיתם? בטלו את הסימון.</p></div>
+<div id="countdownWrap" class="countdownWrap"><div class="countdownLabel" data-i18n="chooseBoard">בחרו עכשיו מוצר אחד בלוח</div><div id="countdownNumber" class="countdownCircle">10</div><div data-i18n="discuss">התייעצו וסמנו את המוצר שאתם חושבים שהוא התשובה.</div></div>
+<div id="answerWrap" class="answerWrap"><div class="imageWrap"><img id="popupImage" alt=""></div><div id="answerExplanation" class="answerExplanation"></div><p class="popupInstruction"><span data-i18n="correct">צדקתם? </span><strong data-i18n="keep">השאירו את הסימון.</strong><br><span data-i18n="wrong">טעיתם? בטלו את הסימון.</span></p></div>
 <button id="popupAction" class="button popupAction">חשוף רמז 2</button>
 </div>
 <div id="flash" class="flash"></div>
+<script src="bingo-i18n.js?v=20261129-1"></script>
 <script>
-const items=[
-{name:"קנקן סינון מים",hints:["אני עוזר להפוך מים לנקיים ובטוחים יותר לשימוש.","בחלל אי אפשר פשוט לפתוח ברז ולכן פותחו שיטות מיוחדות לטיפול במים."],explanation:"טכנולוגיות לטיפול ולטיהור מים שפותחו עבור משימות חלל הגיעו גם למערכות סינון בכדור הארץ."},
-{name:"מקדחה אלחוטית",hints:["אני כלי עבודה שיכול להסתובב במהירות בלי להיות מחובר לשקע.","במשימות הירח היה צורך בכלי קל ובעל מקור כוח עצמאי לאיסוף דגימות."],explanation:"העבודה על כלי קידוח עצמאיים למשימות אפולו תרמה לפיתוח כלים אלחוטיים."},
-{name:"שמיכת חירום תרמית",hints:["אני דקה מאוד, אבל יודעת להחזיר חלק מהחום לכיוון הגוף.","חומרים מחזירי חום שימשו להגנה ולבידוד בעולם החלל."],explanation:"חומרים מחזירי חום מעולם החלל הגיעו גם לשמיכות חירום תרמיות."},
-{name:"גלגל אופניים",hints:["הצורה שלי משפיעה על האופן שבו האוויר זורם סביבי.","אני מסתובב בכל פעם שרוכבים ובתכנון שלי השתמשו בידע אווירודינמי."],explanation:"ב־NASA חקרו איך האוויר זורם סביב דברים שנעים מהר.\nהידע הזה עזר לתכנן גלגל אופניים שפחות “נלחם” באוויר — וכך אפשר לרכוב מהר יותר."},
-{name:"כרית ויסקו",hints:["אני משנה מעט את הצורה שלי כשמפעילים עליי לחץ וחוזרת אחר כך לצורה המקורית.","החומר שלי פותח כדי לספוג עומסים וזעזועים והיום מניחים עליי את הראש בזמן השינה."],explanation:"NASA חיפשה חומר שיספוג מכות וזעזועים ויעזור להגן על מי שיושב בכלי טיס בזמן נחיתה קשה.\nהחומר הזה הגיע אחר כך גם לכריות ולמזרנים שאנחנו מכירים היום."},
-{name:"מדחום אוזן",hints:["אני קולט אנרגיית אינפרא־אדום בלי שצריך לחכות הרבה זמן.","משתמשים בי ליד האוזן כדי לבדוק חום והעיקרון שלי קשור לטכנולוגיה מאסטרונומיה."],explanation:"כוכבים וכוכבי לכת רחוקים מאוד ואי אפשר להתקרב אליהם עם מדחום.\nלכן השתמשו באינפרא־אדום כדי למדוד את החום שלהם מרחוק — ואותו רעיון משמש היום במדחום אוזן."},
-{name:"פאנל סולארי",hints:["אני הופך אור לחשמל בלי מנוע ובלי דלק.","אפשר לראות אותי על גגות בתים ובחלל חשוב מאוד להפיק הרבה חשמל ממשטח קטן וקל."],explanation:"NASA לא המציאה את הפאנל הסולארי, אבל מחקרי חלל תרמו לשיפור תאים סולאריים יעילים וקלים."},
-{name:"מערכת נשימה לצלילה",hints:["אני מאפשר לשאת גז לנשימה גם במקום שבו אי אפשר לנשום מהסביבה.","אפשר לראות אותי על גבם של צוללים; בעולם החלל היה צורך במכלים חזקים וקלים בלחץ גבוה."],explanation:"טכנולוגיות למכלי לחץ קלים וחזקים מעולם החלל הועברו גם למערכות נשימה בכדור הארץ."},
-{name:"תרכובת מזון לתינוקות",hints:["חלק מהמרכיבים שלי קשורים למיקרו־אצות זעירות.","מחקר על אצות למשימות חלל תרם למרכיבים שנמצאים היום במזון שמכינים לתינוק בבקבוק."],explanation:"מחקר בחסות NASA על אצות הוביל לפיתוח מרכיבים תזונתיים ששולבו בתרכובות מזון לתינוקות."},
-{name:"משקפי ראייה",hints:["יש עליי שכבה דקה מאוד שמגינה על המשטח שלי.","מרכיבים אותי מול העיניים וטכנולוגיות ציפוי עמידות שימשו גם בעולם החלל."],explanation:"טכנולוגיות ציפוי עמידות לשחיקה הגיעו גם לעדשות עמידות יותר לשריטות."},
-{name:"נעלי ספורט",hints:["אני צריכה לספוג מכות שוב ושוב בזמן תנועה.","נועלים אותי לריצה ולמשחק וידע מתכנון חליפות חלל שימש גם בפיתוח מבני ריפוד."],explanation:"ידע וטכניקות מעולם חליפות החלל שימשו לפיתוח ריפוד וסוליות בנעלי ספורט."},
-{name:"מנה חמה",hints:["אפשר לשמור מזון מהסוג שלי לאורך זמן לאחר שהוציאו ממנו הרבה מים.","מוסיפים לי מים ומחכים; גם במשימות חלל השתמשו במזון קל שניתן להכין מחדש במים."],explanation:"בחלל רצו אוכל שקל לשמור, שקל לקחת ושאפשר להכין מהר בלי הרבה התעסקות.\nלכן שיפרו מזון מיובש שאפשר להכין תוך כמה דקות בעזרת מים."},
-{name:"ג׳ויסטיק",hints:["תנועה קטנה של היד שלי יכולה להפוך לפקודה מדויקת במחשב.","היום משתמשים בי במשחקים ובסימולטורים ובקר דומה שימש באימוני אסטרונאוטים."],explanation:"בקר מסחרי למשחקים פותח על בסיס בקר ששימש בסימולטורים לאימון אסטרונאוטים."},
-{name:"חולצת ספורט",hints:["אני עוזרת לגוף להתמודד טוב יותר עם חום בזמן פעילות.","לובשים אותי באימון והרעיון שלי קשור למערכות שנועדו לשלוט בטמפרטורת הגוף בחליפות חלל."],explanation:"ידע ממערכות בקרת חום וקירור מעולם החלל הגיע גם לפתרונות לבוש וספורט."},
-{name:"קסדת אופניים",hints:["הצורה שלי עוזרת לאוויר לעבור סביבי בצורה יעילה יותר.","שמים אותי על הראש לפני רכיבה ובתכנון שלי נעשה שימוש בידע על זרימת אוויר ואווירודינמיקה."],explanation:"קסדות אופניים ישנות היו חמות וכבדות.\nבעזרת ידע של NASA תכננו קסדה עם פתחים שמכניסים אוויר, מקררים את הראש וגם עוזרים לאוויר לעבור בצורה חלקה יותר בזמן רכיבה."},
-{name:"שואב אבק אלחוטי",hints:["אני קטן, נייד ופועל באמצעות סוללה.","משתמשים בי כדי לשאוב פירורים בלי כבל וטכנולוגיית כלים אלחוטיים התפתחה גם מתוכנית אפולו."],explanation:"טכנולוגיית הכלים האלחוטיים מתוכנית אפולו תרמה לפיתוח שואב אבק ידני אלחוטי."}
-];
+const items=BingoI18n.items;
+const t=BingoI18n.t;
 const ITEM_COUNT=items.length,anglePerItem=360/ITEM_COUNT,SPIN_DURATION=8800;
 const wheel=document.getElementById("wheel"),wheelArea=document.querySelector(".wheelArea"),wheelShell=document.querySelector(".wheelShell"),bigGlow=document.querySelector(".bigGlow"),centerCore=document.querySelector(".centerCore"),controls=document.querySelector(".controls"),spinButton=document.getElementById("spinButton"),newGame=document.getElementById("newGame"),popup=document.getElementById("popup"),popupOverlay=document.getElementById("popupOverlay"),popupImage=document.getElementById("popupImage"),popupTitle=document.getElementById("popupTitle"),popupTopText=document.getElementById("popupTopText"),popupClose=document.getElementById("popupClose"),popupAction=document.getElementById("popupAction"),hintWrap=document.getElementById("hintWrap"),hintBadge=document.getElementById("hintBadge"),hintText=document.getElementById("hintText"),countdownWrap=document.getElementById("countdownWrap"),countdownNumber=document.getElementById("countdownNumber"),answerWrap=document.getElementById("answerWrap"),answerExplanation=document.getElementById("answerExplanation"),drawList=document.getElementById("drawList"),counter=document.getElementById("counter"),flash=document.getElementById("flash"),roundText=document.getElementById("roundText");
 const BASE_SHELL_SIZE=700,BASE_GLOW_SIZE=760;
 let resizeFrame=0,audioCtx=null,tickTimer=null,countdownTimer=null,bingoCelebrating=false,remaining=[...Array(ITEM_COUNT).keys()].map(i=>i+1),spinning=false,currentRotation=0,drawCount=0,currentPick=null,popupPhase="idle",roundNumber=0,answerCommitted=false;
 function fitWheelToViewport(){const viewportHeight=window.innerHeight||document.documentElement.clientHeight;const areaWidth=Math.max(280,wheelArea.clientWidth||window.innerWidth);const controlsHeight=Math.max(34,controls.getBoundingClientRect().height||34);const availableWidth=Math.max(280,areaWidth-20);const targetSize=Math.min(BASE_SHELL_SIZE,availableWidth*.94,(window.innerWidth<=760?viewportHeight*.68:viewportHeight*.78));const scale=Math.max(.48,Math.min(1,targetSize/BASE_SHELL_SIZE));const visualSize=BASE_SHELL_SIZE*scale;wheelShell.style.transform=`translateY(-${Math.min(14,controlsHeight*.24)}px) scale(${scale})`;wheelArea.style.height=`${Math.ceil(visualSize+controlsHeight+20)}px`;const glowSize=Math.min(BASE_GLOW_SIZE*scale,availableWidth);bigGlow.style.width=`${Math.max(300,glowSize)}px`;bigGlow.style.height=`${Math.max(300,glowSize)}px`}
 function scheduleWheelFit(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(fitWheelToViewport)}window.addEventListener("resize",scheduleWheelFit,{passive:true});window.addEventListener("orientationchange",scheduleWheelFit,{passive:true});
-const centerX=325,centerY=325,markRadius=260;for(let i=0;i<ITEM_COUNT;i++){const line=document.createElement("div");line.className="segmentLine";line.style.transform=`rotate(${i*anglePerItem}deg)`;wheel.appendChild(line);const a=i*anglePerItem*Math.PI/180;const mark=document.createElement("div");mark.className="mysteryMark";mark.style.left=(centerX+Math.sin(a)*markRadius)+"px";mark.style.top=(centerY-Math.cos(a)*markRadius)+"px";mark.textContent="?";wheel.appendChild(mark)}scheduleWheelFit();
+const centerX=325,centerY=325,markRadius=260;for(let i=0;i<ITEM_COUNT;i++){const line=document.createElement("div");line.className="segmentLine";line.style.transform=`rotate(${i*anglePerItem}deg)`;wheel.appendChild(line);const a=i*anglePerItem*Math.PI/180;const mark=document.createElement("div");mark.className="mysteryMark";mark.style.left=(centerX+Math.sin(a)*markRadius)+"px";mark.style.top=(centerY-Math.cos(a)*markRadius)+"px";mark.textContent=t("mystery");wheel.appendChild(mark)}scheduleWheelFit();
 function getAudio(){try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC()}if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}catch(e){return null}}
 function playTone(freq,duration=.06,volume=.045,type="sine",delay=0){const ctx=getAudio();if(!ctx)return;const start=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.03)}
 function playSpinStart(){const ctx=getAudio();if(!ctx)return;const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;osc.type="sawtooth";osc.frequency.setValueAtTime(110,now);osc.frequency.exponentialRampToValueAtTime(520,now+.32);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+.34);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.36)}
@@ -164,25 +163,64 @@ function playRevealSound(){playTone(523.25,.18,.055,"sine",0);playTone(659.25,.2
 function playBingoFanfare(){playTone(392,.16,.05,"triangle",0);playTone(523.25,.18,.06,"sine",.08);playTone(659.25,.22,.065,"sine",.17);playTone(783.99,.30,.07,"sine",.28);playTone(1046.5,.44,.075,"triangle",.42)}
 function createFlash(){flash.classList.remove("active");void flash.offsetWidth;flash.classList.add("active")}
 function createEnergyBurst(){for(let i=0;i<20;i++){const p=document.createElement("span");p.className="energyParticle";const a=(Math.PI*2*i/20)+(Math.random()*.22-.11),d=130+Math.random()*145;p.style.setProperty("--dx",`${Math.cos(a)*d}px`);p.style.setProperty("--dy",`${Math.sin(a)*d}px`);wheelArea.appendChild(p);setTimeout(()=>p.remove(),1200)}}
-function triggerSpaceBingo(){if(bingoCelebrating)return;bingoCelebrating=true;playBingoFanfare();createFlash();const celebration=document.createElement("div");celebration.className="spaceBingoCelebration";celebration.innerHTML='<div class="spaceBingoMessage"><div class="spaceBingoTitle">בינגו בחלל!</div><div class="spaceBingoSub">SPACE BINGO</div></div>';const colors=["#fff","#00eaff","#37a8ff","#8a5cff","#d073ff","#5effd0","#ffd85c"];for(let i=0;i<100;i++){const c=document.createElement("span");c.className="spaceConfetti"+(i%11===0?" star":i%5===0?" round":"");const a=Math.random()*Math.PI*2,d=140+Math.random()*Math.max(window.innerWidth,window.innerHeight)*.58,dx=Math.cos(a)*d,dy=Math.sin(a)*d*.62-80;c.style.setProperty("--dx",`${dx}px`);c.style.setProperty("--dy",`${dy}px`);c.style.setProperty("--dx2",`${dx+(Math.random()-.5)*180}px`);c.style.setProperty("--fall",`${Math.max(window.innerHeight*.58,dy+window.innerHeight*.72)}px`);c.style.setProperty("--r1",`${(Math.random()-.5)*900}deg`);c.style.setProperty("--r2",`${(Math.random()-.5)*1800}deg`);c.style.setProperty("--delay",`${Math.random()*.32}s`);c.style.setProperty("--dur",`${2+Math.random()*1.25}s`);c.style.setProperty("--w",`${5+Math.random()*9}px`);c.style.setProperty("--h",`${8+Math.random()*16}px`);const color=colors[Math.floor(Math.random()*colors.length)];c.style.background=color;c.style.color=color;celebration.appendChild(c)}document.body.appendChild(celebration);setTimeout(()=>{celebration.remove();bingoCelebrating=false},3600)}
-centerCore.tabIndex=0;centerCore.setAttribute("role","button");centerCore.setAttribute("aria-label","הפעל חגיגת בינגו בחלל");centerCore.addEventListener("click",triggerSpaceBingo);centerCore.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSpaceBingo()}});
+function triggerSpaceBingo(){if(bingoCelebrating)return;bingoCelebrating=true;playBingoFanfare();createFlash();const celebration=document.createElement("div");celebration.className="spaceBingoCelebration";celebration.innerHTML='<div class="spaceBingoMessage"><div class="spaceBingoTitle" data-i18n="celebrate">'+t("celebrate")+'</div><div class="spaceBingoSub" data-i18n="spaceBingo">'+t("spaceBingo")+'</div></div>';const colors=["#fff","#00eaff","#37a8ff","#8a5cff","#d073ff","#5effd0","#ffd85c"];for(let i=0;i<100;i++){const c=document.createElement("span");c.className="spaceConfetti"+(i%11===0?" star":i%5===0?" round":"");const a=Math.random()*Math.PI*2,d=140+Math.random()*Math.max(window.innerWidth,window.innerHeight)*.58,dx=Math.cos(a)*d,dy=Math.sin(a)*d*.62-80;c.style.setProperty("--dx",`${dx}px`);c.style.setProperty("--dy",`${dy}px`);c.style.setProperty("--dx2",`${dx+(Math.random()-.5)*180}px`);c.style.setProperty("--fall",`${Math.max(window.innerHeight*.58,dy+window.innerHeight*.72)}px`);c.style.setProperty("--r1",`${(Math.random()-.5)*900}deg`);c.style.setProperty("--r2",`${(Math.random()-.5)*1800}deg`);c.style.setProperty("--delay",`${Math.random()*.32}s`);c.style.setProperty("--dur",`${2+Math.random()*1.25}s`);c.style.setProperty("--w",`${5+Math.random()*9}px`);c.style.setProperty("--h",`${8+Math.random()*16}px`);const color=colors[Math.floor(Math.random()*colors.length)];c.style.background=color;c.style.color=color;celebration.appendChild(c)}document.body.appendChild(celebration);setTimeout(()=>{celebration.remove();bingoCelebrating=false},3600)}
+centerCore.tabIndex=0;centerCore.setAttribute("role","button");centerCore.setAttribute("aria-label",t("celebrateLabel"));centerCore.addEventListener("click",triggerSpaceBingo);centerCore.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();triggerSpaceBingo()}});
 function showPopup(){popup.style.display="block";popupOverlay.style.display="block";requestAnimationFrame(()=>popup.classList.add("popupShow"))}
-function hidePopup(force=false){if(!force&&["hint1","hint2","countdown"].includes(popupPhase))return;popup.classList.remove("popupShow");popupOverlay.style.display="none";setTimeout(()=>popup.style.display="none",320);if(popupPhase==="answer"){popupPhase="idle";spinButton.disabled=false;spinButton.textContent=remaining.length?"🎲 הגרל מוצר סודי":"כל 16 המוצרים נחשפו"}}
+function hidePopup(force=false){if(!force&&["hint1","hint2","countdown"].includes(popupPhase))return;popup.classList.remove("popupShow");popupOverlay.style.display="none";setTimeout(()=>popup.style.display="none",320);if(popupPhase==="answer"){popupPhase="idle";spinButton.disabled=false;spinButton.textContent=remaining.length?t("spin"):t("allRevealed")}}
 popupClose.addEventListener("click",()=>hidePopup());popupOverlay.addEventListener("click",()=>hidePopup());
 function setPopupMode(mode){hintWrap.style.display=mode==="hint"?"block":"none";countdownWrap.style.display=mode==="countdown"?"block":"none";answerWrap.style.display=mode==="answer"?"block":"none";popupClose.style.display=mode==="answer"?"block":"none"}
-function beginHints(pick){currentPick=pick;answerCommitted=false;popupPhase="hint1";setPopupMode("hint");popupTopText.textContent="המוצר הסודי";popupTitle.textContent="איזה מוצר מסתתר כאן?";hintBadge.textContent="רמז 1 מתוך 2";hintText.textContent=items[pick-1].hints[0];popupAction.style.display="inline-block";popupAction.classList.remove("reveal");popupAction.textContent="חשוף רמז 2";showPopup()}
-function showSecondHint(){popupPhase="hint2";hintBadge.textContent="רמז 2 מתוך 2";hintText.textContent=items[currentPick-1].hints[1];popupAction.textContent="התחל 10 שניות"}
-function startCountdown(){popupPhase="countdown";setPopupMode("countdown");popupTitle.textContent="בחרו עכשיו";popupTopText.textContent="זמן להחלטה";popupAction.style.display="none";let seconds=10;countdownNumber.textContent=seconds;countdownNumber.className="countdownCircle";playCountdownTick(seconds);clearInterval(countdownTimer);countdownTimer=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(countdownTimer);countdownNumber.textContent="0";countdownNumber.classList.add("urgent","tick");playTone(350,.16,.08,"square");setTimeout(()=>{countdownNumber.textContent="הזמן נגמר!";countdownNumber.style.fontSize="24px";setTimeout(revealAnswer,500)},250);return}countdownNumber.textContent=seconds;countdownNumber.classList.toggle("urgent",seconds<=3);countdownNumber.classList.add("tick");playCountdownTick(seconds);setTimeout(()=>countdownNumber.classList.remove("tick"),180)},1000)}
-function revealAnswer(){if(answerCommitted)return;answerCommitted=true;popupPhase="answer";setPopupMode("answer");countdownNumber.style.fontSize="64px";const item=items[currentPick-1];popupTopText.textContent="התשובה היא";popupTitle.textContent=item.name;popupImage.src=`images/${currentPick}.png`;popupImage.alt=item.name;answerExplanation.textContent=item.explanation;popupAction.style.display="inline-block";popupAction.classList.add("reveal");popupAction.textContent="סגור והמשך";playRevealSound();createEnergyBurst();createFlash();remaining=remaining.filter(v=>v!==currentPick);drawCount++;addToHistory(currentPick);updateCounter();roundText.textContent=`${drawCount} מתוך ${ITEM_COUNT}`;spinning=false}
+function beginHints(pick){currentPick=pick;answerCommitted=false;popupPhase="hint1";setPopupMode("hint");popupTopText.textContent=t("secret");popupTitle.textContent=t("question");hintBadge.textContent=t("hint1");hintText.textContent=BingoI18n.item(pick).hints[0];popupAction.style.display="inline-block";popupAction.classList.remove("reveal");popupAction.textContent=t("secondHint");showPopup()}
+function showSecondHint(){popupPhase="hint2";hintBadge.textContent=t("hint2");hintText.textContent=BingoI18n.item(currentPick).hints[1];popupAction.textContent=t("startCountdown")}
+function startCountdown(){popupPhase="countdown";setPopupMode("countdown");popupTitle.textContent=t("choose");popupTopText.textContent=t("decision");popupAction.style.display="none";delete countdownNumber.dataset.expired;let seconds=10;countdownNumber.textContent=seconds;countdownNumber.className="countdownCircle";playCountdownTick(seconds);clearInterval(countdownTimer);countdownTimer=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(countdownTimer);countdownNumber.textContent="0";countdownNumber.classList.add("urgent","tick");playTone(350,.16,.08,"square");setTimeout(()=>{countdownNumber.dataset.expired="true";countdownNumber.textContent=t("timeUp");countdownNumber.style.fontSize="24px";setTimeout(revealAnswer,500)},250);return}countdownNumber.textContent=seconds;countdownNumber.classList.toggle("urgent",seconds<=3);countdownNumber.classList.add("tick");playCountdownTick(seconds);setTimeout(()=>countdownNumber.classList.remove("tick"),180)},1000)}
+function revealAnswer(){if(answerCommitted)return;answerCommitted=true;popupPhase="answer";setPopupMode("answer");countdownNumber.style.fontSize="64px";const item=BingoI18n.item(currentPick);popupTopText.textContent=t("answer");popupTitle.textContent=item.name;popupImage.src=`images/${currentPick}.png`;popupImage.alt=item.name;answerExplanation.textContent=item.explanation;popupAction.style.display="inline-block";popupAction.classList.add("reveal");popupAction.textContent=t("closeContinue");playRevealSound();createEnergyBurst();createFlash();remaining=remaining.filter(v=>v!==currentPick);drawCount++;addToHistory(currentPick);updateCounter();roundText.textContent=t("progress",{count:drawCount,total:ITEM_COUNT});spinning=false}
 popupAction.addEventListener("click",()=>{getAudio();if(popupPhase==="hint1")showSecondHint();else if(popupPhase==="hint2")startCountdown();else if(popupPhase==="answer")hidePopup()});
-function updateCounter(){counter.textContent=`${drawCount} מתוך ${ITEM_COUNT} נחשפו`}
-function addToHistory(pick){const row=document.createElement("div");row.className="drawRow";const n=document.createElement("div");n.className="drawNumber";n.textContent=drawCount;const img=document.createElement("img");img.src=`images/${pick}.png`;img.alt=items[pick-1].name;const text=document.createElement("span");text.textContent=items[pick-1].name;row.append(n,img,text);drawList.prepend(row)}
-spinButton.addEventListener("click",()=>{if(spinning||popupPhase!=="idle")return;if(remaining.length===0){alert("כל 16 המוצרים כבר נחשפו!");return}getAudio();spinning=true;spinButton.disabled=true;spinButton.textContent="הגלגל מסתובב...";roundNumber++;roundText.textContent=`סיבוב ${roundNumber}`;playSpinStart();startSpinTicks(SPIN_DURATION);wheelArea.classList.add("spin-active");const randomIndex=Math.floor(Math.random()*remaining.length),pick=remaining[randomIndex],selectedAngle=(pick-1)*anglePerItem,currentMod=((currentRotation%360)+360)%360,targetMod=(360-selectedAngle)%360;let delta=targetMod-currentMod;if(delta<0)delta+=360;delta+=360*8;currentRotation+=delta;wheel.style.transform=`rotate(${currentRotation}deg)`;setTimeout(()=>{clearTimeout(tickTimer);wheelArea.classList.remove("spin-active");createFlash();beginHints(pick)},SPIN_DURATION+140)});
-newGame.addEventListener("click",()=>{if(confirm("להתחיל משחק חדש? כל ההגרלות יתאפסו.")){clearInterval(countdownTimer);location.reload()}});
+function updateCounter(){counter.textContent=t("counter",{count:drawCount,total:ITEM_COUNT})}
+function addToHistory(pick){const row=document.createElement("div");row.className="drawRow";row.dataset.itemId=pick;const n=document.createElement("div");n.className="drawNumber";n.textContent=drawCount;const img=document.createElement("img");img.src=`images/${pick}.png`;img.alt=BingoI18n.item(pick).name;const text=document.createElement("span");text.textContent=BingoI18n.item(pick).name;row.append(n,img,text);drawList.prepend(row)}
+spinButton.addEventListener("click",()=>{if(spinning||popupPhase!=="idle")return;if(remaining.length===0){alert(t("allAlert"));return}getAudio();spinning=true;spinButton.disabled=true;spinButton.textContent=t("spinning");roundNumber++;roundText.textContent=t("round",{round:roundNumber});playSpinStart();startSpinTicks(SPIN_DURATION);wheelArea.classList.add("spin-active");const randomIndex=Math.floor(Math.random()*remaining.length),pick=remaining[randomIndex],selectedAngle=(pick-1)*anglePerItem,currentMod=((currentRotation%360)+360)%360,targetMod=(360-selectedAngle)%360;let delta=targetMod-currentMod;if(delta<0)delta+=360;delta+=360*8;currentRotation+=delta;wheel.style.transform=`rotate(${currentRotation}deg)`;setTimeout(()=>{clearTimeout(tickTimer);wheelArea.classList.remove("spin-active");createFlash();beginHints(pick)},SPIN_DURATION+140)});
+newGame.addEventListener("click",()=>{if(confirm(t("reset"))){clearInterval(countdownTimer);location.reload()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&popupPhase==="answer")hidePopup()});
+
+function renderLanguage() {
+  BingoI18n.renderStatic();
+  centerCore.setAttribute('aria-label', t('celebrateLabel'));
+  document.querySelectorAll('.mysteryMark').forEach(mark => {mark.textContent=t('mystery');});
+  updateCounter();
+  spinButton.textContent = spinning && popupPhase === 'idle' ? t('spinning') : remaining.length ? t('spin') : t('allRevealed');
+  roundText.textContent = spinning ? t('round',{round:roundNumber}) : drawCount ? t('progress',{count:drawCount,total:ITEM_COUNT}) : t('ready');
+  drawList.querySelectorAll('[data-item-id]').forEach(row => {
+    const item = BingoI18n.item(Number(row.dataset.itemId));
+    row.querySelector('span').textContent = item.name;
+    row.querySelector('img').alt = item.name;
+  });
+  hintBadge.textContent = t('hint1');
+  if (currentPick !== null) {
+    const item = BingoI18n.item(currentPick);
+    popupImage.alt = item.name;
+    answerExplanation.textContent = item.explanation;
+    hintBadge.textContent = t(popupPhase === 'hint2' ? 'hint2' : 'hint1');
+    hintText.textContent = item.hints[popupPhase === 'hint2' ? 1 : 0];
+  }
+  if (popupPhase === 'hint1' || popupPhase === 'hint2') {
+    popupTopText.textContent = t('secret'); popupTitle.textContent = t('question');
+    popupAction.textContent = t(popupPhase === 'hint1' ? 'secondHint' : 'startCountdown');
+  } else if (popupPhase === 'countdown') {
+    popupTopText.textContent = t('decision'); popupTitle.textContent = t('choose');
+  } else if (popupPhase === 'answer') {
+    popupTopText.textContent = t('answer'); popupTitle.textContent = BingoI18n.item(currentPick).name;
+    popupAction.textContent = t('closeContinue');
+  } else {
+    popupTopText.textContent=t('secret');popupTitle.textContent=t('hintTitle');popupAction.textContent=t('secondHint');
+  }
+  if (countdownNumber.dataset.expired === 'true') countdownNumber.textContent=t('timeUp');
+  scheduleWheelFit();
+}
+document.getElementById('bingoLanguage').addEventListener('change', event => {
+  BingoI18n.setLanguage(event.target.value);
+  renderLanguage();
+});
 </script>
 
-<button class="back-to-top" id="backToTop" type="button" aria-label="חזרה לראש העמוד" title="חזרה לראש העמוד">
+<button class="back-to-top" id="backToTop" type="button" data-i18n-aria="top" data-i18n-title="top" aria-label="חזרה לראש העמוד" title="חזרה לראש העמוד">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12l5-5 5 5M12 7v10"/></svg>
 </button>
 <script id="back-to-top-script">
@@ -206,6 +244,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&popupPhase==="answe
   placeAboveBottomBar();
   update();
 })();
+</script>
+<script>
+renderLanguage();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js?v=20261129-1', {scope:'./', updateViaCache:'none'}).catch(() => {});
+}
 </script>
 </body>
 </html>

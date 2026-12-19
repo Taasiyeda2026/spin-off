@@ -76,7 +76,8 @@ a {
   grid-template-columns: repeat(3, 23%);
   grid-template-rows: repeat(2, auto);
   justify-content: space-between;
-  align-content: space-between;
+  align-content: center;
+  row-gap: clamp(12px, 1.2vw, 18px);
   direction: ltr;
 }
 
