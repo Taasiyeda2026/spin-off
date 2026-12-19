@@ -66,21 +66,28 @@ ${b('east', 235)}${b('wall', 545)}${b('tree', 860)}
 export function shadows(t) {
   const len = [260, 30, 260][t], dir = [1, 0, -1][t];
   // the wall's shadow lies on the ground strip where the benches stand, on the side away from the sun
-  const wall = dir > 0 ? `M460 404 L${460 + len} 404 L${490 + len} 478 L460 478Z`
-    : dir < 0 ? `M380 404 L${380 - len} 404 L${350 - len} 478 L380 478Z`
-      : `M372 440 H468 V458 H372Z`;
+  const wall = dir > 0 ? `M460 390 L${460 + len + 25} 390 L${490 + len + 35} 478 L460 478Z`
+    : dir < 0 ? `M380 390 L${380 - len - 25} 390 L${350 - len - 35} 478 L380 478Z`
+      : `M372 430 H468 V470 H372Z`;
   const tx = 900 + dir * 200;
-  const tree = `M${tx - 95} 475 Q${tx} 405 ${tx + 95} 475 Q${tx} 520 ${tx - 95} 475Z`;
+  const tree = `M${tx - 145} 470 Q${tx} 360 ${tx + 145} 470 Q${tx + 95} 515 ${tx} 510 Q${tx - 95} 515 ${tx - 145} 470Z`;
   return { wall, tree };
 }
 
-/** "What matters": the instructor and the group by the stations: the same three kids as in the yard. */
+/** "What matters": the group starts in direct sun; a real canopy and its cast shadow are visible at the alternative station. */
 export function groupScene(uid) {
   const id = s => `${uid}-${s}`;
-  return k.svg('0 0 1000 460', 'המדריכה והקבוצה בחצר', `${k.defs(id)}
+  return k.svg('0 0 1000 460', 'המדריכה והקבוצה בחצר: שמש ישירה בצד אחד וסוכך שמטיל צל על הספסל בצד השני', `${k.defs(id)}
 ${k.img(k.asset('cool-comfort', 'schoolyard-background'), 0, 0, 1000, 460, { fit: 'slice', align: 'xMidYMax' })}
-<g class="sun-big tr" opacity="0">${k.sun(id, 520, 60, 70)}</g>
-<g class="shade-r tr" opacity="0"><ellipse cx="830" cy="404" rx="170" ry="30" fill="#26323a" opacity=".38"/></g>
+<g class="sun-base">${k.sun(id, 220, 66, 54)}</g>
+<g class="sun-big tr" opacity="0">${k.sun(id, 220, 66, 76)}</g>
+<g class="shade-r tr">
+  <path d="M650 382 Q820 348 990 382 L980 448 Q820 426 660 448Z" fill="#152b43" opacity=".68"/>
+  <ellipse cx="820" cy="420" rx="174" ry="24" fill="#274b61" opacity=".48"/>
+</g>
+<g class="group-canopy">${k.img(k.asset('cool-comfort', 'shade-canopy'), 650, 75, 340, 330, { fit: 'meet', align: 'xMidYMax' })}</g>
+<g class="shade-label">${k.tag(820, 242, 'צל מהסוכך', { bg: '#145263', w: 154 })}</g>
+<g class="sun-label">${k.tag(220, 242, 'שמש ישירה', { bg: '#a8462c', w: 142 })}</g>
 ${[220, 520, 820].map(x => `<ellipse cx="${x + 10}" cy="402" rx="110" ry="11" fill="#26323a" opacity=".28"/>${benchAt(x, 400, 200)}`).join('')}
 <g class="hot-tag tr" opacity="0">${k.tag(220, 196, 'חם מאוד', { bg: '#c2512e', w: 130 })}</g>
 <g class="route tr" opacity="0" stroke="#4beeff" stroke-width="6" stroke-dasharray="14 10" fill="none" stroke-linecap="round"><path d="M260 330 Q370 270 480 330"/><path d="M560 330 Q670 270 780 330"/></g>
@@ -125,7 +132,7 @@ export function yardUpdate(svg, s) {
 const GOOD = ['wall', 'tree', 'east'], CLOCK = ['9:00', '12:00', '15:00'];
 export function shadowUpdate(svg, s) {
   const { wall, tree } = shadows(s.t);
-  const op = s.shown === false ? 0 : s.t === 2 ? .66 : .52;
+  const op = s.shown === false ? 0 : .74;
   for (const [c, d] of [['.sh-wall', wall], ['.sh-tree', tree]]) { const e = svg.querySelector(c); e.setAttribute('d', d); e.style.opacity = op; }
   const p = SUN[s.t];
   svg.querySelector('.sun-g').style.transform = `translate(${p.x}px, ${p.y}px)`;
@@ -145,7 +152,7 @@ export function groupUpdate(svg, effect) {
   svg.querySelector('.sun-big').style.opacity = effect === 'stay' ? 1 : 0;
   svg.querySelector('.hot-tag').style.opacity = effect === 'stay' ? 1 : 0;
   svg.querySelectorAll('.route').forEach(r => { r.style.opacity = effect === 'move' ? 1 : 0; });
-  svg.querySelector('.shade-r').style.opacity = effect === 'move' ? 1 : 0;
+  svg.querySelector('.shade-r').style.opacity = 1;
   svg.querySelector('.group').style.transform = effect === 'move' ? 'translateX(600px)' : '';
 }
 
