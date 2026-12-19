@@ -28,7 +28,6 @@ const S2 = {
   far: 'רחוק מדי! הילדים לא בטווח ראייה.',
   climb: 'בחרו נקודה עם קליטה, אך שמרו על קשר עין.',
   sentNext: 'לחצו ״מחכים לתשובה״: האם ההודעה הגיעה?',
-  sentNext: 'ההודעה נשלחה. לחצו ״מחכים לתשובה״ כדי לבדוק אם הגיעה.',
   little: 'עדיין אין קליטה.',
   delivered: 'נמסרה. אבל האם קראה?',
   ack: 'הפתעה! רק תשובה מראה שהבינו.',
@@ -156,7 +155,8 @@ export default {
       paths: [
         { name: 'summit: children out of sight', demo: [{ c: 'send' }, { c: 'h', v: 3 }, { toast: /רחוק מדי/ }] },
         { name: 'a little: still no signal', demo: [{ c: 'send' }, { c: 'h', v: 1 }, { toast: /עדיין אין קליטה/ }] },
-        { name: 'wait for the reply in the shade', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 0 }, { c: 'ack' }, { toast: /אין קליטה/ }] }
+        { name: 'wait for the reply in the shade', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 0 }, { c: 'ack' }, { toast: /אין קליטה/ }] },
+        { name: 'change signal then retry delivery', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 1 }, { c: 'h', v: 2 }, { c: 'ack' }, { toast: /רק תשובה/ }] }
       ]
     } }] },
 
