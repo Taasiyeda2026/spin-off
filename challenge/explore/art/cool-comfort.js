@@ -30,7 +30,7 @@ export function yardScene(uid) {
 ${k.img(k.asset('cool-comfort', 'schoolyard-background'), 0, 0, 1000, 560, { fit: 'slice' })}
 ${k.sun(id, 92, 64, 34)}
 <g class="sunrays-a tr" opacity="0"><path d="M92 64 L${200 - 150} ${G + 8} L${200 + 150} ${G + 8}Z" fill="url(#${id('beam')})"/><g class="heat" stroke="#ff9a5a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M92 ${G - 30} q8 -12 0 -24 t0 -24"/><path d="M118 ${G - 52} q8 -12 0 -24 t0 -24"/><path d="M262 ${G - 52} q8 -12 0 -24 t0 -24"/></g></g>
-<g class="flagpole"><ellipse cx="934" cy="${G}" rx="16" ry="5" fill="#26323a" opacity=".35"/><path d="M930 ${G} V250" stroke="#8a949c" stroke-width="7"/><circle cx="930" cy="248" r="6" fill="#c9d1d7"/><path class="flag tr" d="M930 254 Q890 262 850 252 Q870 272 850 292 Q890 300 930 292Z" fill="#2f83ff" style="transform-origin:930px 270px"/></g>
+<g class="flagpole"><ellipse cx="934" cy="${G}" rx="16" ry="5" fill="#26323a" opacity=".35"/><path d="M930 ${G} V250" stroke="#8a949c" stroke-width="7"/><circle cx="930" cy="248" r="6" fill="#c9d1d7"/><path class="flag tr" d="M930 254 Q890 262 850 252 Q870 272 850 292 Q890 300 930 292Z" fill="#2f83ff"/></g>
 <g class="wind-c tr" opacity="0" stroke="#e8f4ff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M990 330 H760 q-30 0 -30 -24"/><path d="M990 380 H720"/><path d="M990 420 H780 q-26 0 -26 22"/><g fill="#7aa85a" stroke="none"><ellipse cx="740" cy="352" rx="10" ry="5" transform="rotate(-30 740 352)"/><ellipse cx="700" cy="398" rx="9" ry="4" transform="rotate(20 700 398)"/></g></g>
 ${station('a', 200, seated('shared/boy-sitting', 170, G, BENCH_W))}
 ${station('b', 500, seated('shared/girl-sitting', 470, G, BENCH_W), { shade: true })}
@@ -119,8 +119,7 @@ export function yardUpdate(svg, s) {
     th.querySelector('.th-text').textContent = s.measured ? `${TEMP[key]}°` : '—';
   }
   svg.querySelector('.sunrays-a').style.opacity = s.look.includes('a') ? 1 : 0;
-  svg.querySelector('.wind-c').style.opacity = s.look.includes('c') ? 1 : 0;
-  svg.querySelector('.flag').style.transform = s.measured ? 'scaleX(1.25) skewY(-4deg)' : '';
+  svg.querySelector('.wind-c').style.opacity = s.sel === 'c' || s.look.includes('c') ? 1 : 0;
 }
 
 const GOOD = ['wall', 'tree', 'east'], CLOCK = ['9:00', '12:00', '15:00'];
