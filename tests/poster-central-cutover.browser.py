@@ -105,6 +105,43 @@ def main() -> int:
             title = page.title()
             assert "SpaceTech" in title or page.locator("#poster-access-title").count() >= 0
 
+            # Verify the live cloud-entry redirect, including query preservation and token removal.
+            production_url = os.environ.get(
+                "PRODUCTION_POSTER_URL",
+                "https://taasiyeda2026.github.io/spin-off/poster.html?release=acceptance",
+            )
+            separator = "&" if "?" in production_url else "?"
+            page.goto(
+                production_url + separator + "lang=he&mode=cloud&token=drop-me",
+                wait_until="domcontentloaded",
+            )
+            page.wait_for_url(
+                "https://taasiyeda2026.github.io/poster-prompt-pitch/app/spacetech/**",
+                timeout=30000,
+            )
+            first_hop = urlparse(page.url)
+            assert first_hop.hostname == "taasiyeda2026.github.io", page.url
+            assert first_hop.path.startswith("/poster-prompt-pitch/app/spacetech/"), page.url
+            first_params = parse_qs(first_hop.query)
+            assert first_params.get("lang") == ["he"], page.url
+            assert first_params.get("mode") == ["cloud"], page.url
+            assert "token" not in first_params and "release" not in first_params, page.url
+
+            page.wait_for_url(
+                "https://taasiyeda2026.github.io/poster-prompt-pitch/app/spacetech/hub/**",
+                timeout=30000,
+            )
+            final_hop = urlparse(page.url)
+            final_params = parse_qs(final_hop.query)
+            assert final_hop.path.rstrip("/") == "/poster-prompt-pitch/app/spacetech/hub", page.url
+            assert final_params.get("open") == ["poster"], page.url
+            assert final_params.get("mode") == ["cloud"], page.url
+            assert final_params.get("lang") == ["he"], page.url
+            assert "token" not in final_params and "release" not in final_params, page.url
+            page.locator("#module-shell #group-code").wait_for(state="visible", timeout=30000)
+            assert page.locator("#module-shell form button[type=submit]").is_visible()
+            assert page.locator("#group-code").get_attribute("required") is not None
+
             browser.close()
     finally:
         server.shutdown()

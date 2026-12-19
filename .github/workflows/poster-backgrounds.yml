@@ -64,37 +64,7 @@ jobs:
       - run: python -m pip install playwright==1.56.0
       - name: Verify central poster cutover and deployed redirect
         env:
-          POSTER_TEST_URL: https://taasiyeda2026.github.io/spin-off/poster.html?release=${{ github.sha }}
+          PRODUCTION_POSTER_URL: https://taasiyeda2026.github.io/spin-off/poster.html?release=${{ github.sha }}
         run: |
           export CHROMIUM_PATH="$(command -v google-chrome)"
           python tests/poster-central-cutover.browser.py
-          python - <<'PY'
-          import os
-          from urllib.parse import urlparse, parse_qs
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as p:
-              browser = p.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'])
-              page = browser.new_page()
-              page.goto(os.environ['POSTER_TEST_URL'] + '&lang=he&mode=cloud&token=drop-me', wait_until='domcontentloaded')
-              page.wait_for_url('https://taasiyeda2026.github.io/poster-prompt-pitch/app/spacetech/**', timeout=30000)
-              url = urlparse(page.url)
-              assert url.hostname == 'taasiyeda2026.github.io'
-              assert url.path.startswith('/poster-prompt-pitch/app/spacetech/')
-              query = parse_qs(url.query)
-              assert query.get('lang') == ['he'], page.url
-              assert query.get('mode') == ['cloud'], page.url
-              assert 'token' not in query and 'release' not in query, page.url
-              # Cloud entry intentionally continues to the shared group login.
-              page.wait_for_url('https://taasiyeda2026.github.io/poster-prompt-pitch/app/spacetech/hub/**', timeout=30000)
-              final = urlparse(page.url)
-              params = parse_qs(final.query)
-              assert final.path.rstrip('/') == '/poster-prompt-pitch/app/spacetech/hub', page.url
-              assert params.get('open') == ['poster'], page.url
-              assert params.get('mode') == ['cloud'], page.url
-              assert params.get('lang') == ['he'], page.url
-              assert 'token' not in params and 'release' not in params, page.url
-              page.locator('#module-shell #group-code').wait_for(state='visible', timeout=30000)
-              assert page.locator('#module-shell form button[type=submit]').is_visible()
-              assert page.locator('#group-code').get_attribute('required') is not None
-              browser.close()
-          PY
