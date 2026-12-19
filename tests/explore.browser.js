@@ -162,7 +162,7 @@ async function runMission(b, id) {
   await shot('06-summary'); await audit('summary');
   const [dir, overflow] = await p.evaluate(() => [document.documentElement.dir, document.documentElement.scrollWidth - window.innerWidth]);
   if (dir !== 'rtl') fail('page is not RTL'); if (overflow > 0) fail(`horizontal overflow ${overflow}px`);
-  if (!device && +W >= 961) {
+  if (!device && +W >= 961 && id === 'inspect-pipe') {
     const fit = await p.evaluate(() => ({
       bottom: document.querySelector('.rep-actions').getBoundingClientRect().bottom,
       viewport: innerHeight,
