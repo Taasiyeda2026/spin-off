@@ -97,6 +97,10 @@ export default {
       conclusion: 'אותו אוויר, תחושה שונה: שמש ישירה ורוח משנות.',
       rememberKey: 'stations',
       discovery: { id: 'stations', icon: 'thermo', text: 'מדחום אחד לא מספר הכול.' },
+      paths: [
+        { name: 'reject wind as the cause at the sunny station', demo: [{ k: 'a' }, { k: 'b' }, { k: 'c' }, { c: 'measure' }, { k: 'a' }, { c: 'cause', v: 'wind' }, { toast: /מה מגיע ישר/ }, { c: 'cause', v: 'sun' }, { toast: /השמש מחממת/ }] },
+        { name: 'recognize the shaded station', demo: [{ k: 'a' }, { k: 'b' }, { k: 'c' }, { c: 'measure' }, { k: 'b' }, { c: 'cause', v: 'shade' }, { toast: /הסוכך עוצר/ }] }
+      ],
       demo: [{ k: 'a' }, { k: 'b' }, { k: 'c' }, { shot: '02a-felt' }, { c: 'measure' }, { toast: /אותו חום/, what: 'the air is almost the same' }, { k: 'a' }, { c: 'cause', v: 'sun' }, { k: 'c' }, { c: 'cause', v: 'wind' }]
     } }] },
 
