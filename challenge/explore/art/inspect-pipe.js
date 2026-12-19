@@ -436,7 +436,7 @@ const THEME_CSS = `
     margin: 0;
   }
   .app.mission-inspect-pipe .rep-ask-opt {
-    min-height: 40px;
+    min-height: 44px;
     padding: 5px 7px;
     font-size: .82rem;
     line-height: 1.2;
@@ -453,7 +453,7 @@ const THEME_CSS = `
     gap: 6px;
   }
   .app.mission-inspect-pipe .rep-actions .btn {
-    min-height: 42px;
+    min-height: 44px;
     padding: 6px 12px;
   }
 }
