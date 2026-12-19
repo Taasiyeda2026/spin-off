@@ -97,13 +97,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Desktop and laptop only (phones are not a project target). Sizes are the browser's
-        # visible area on a 1366x768 and a 1920x1080 screen at 100% zoom.
-        view: [laptop, desktop]
+        # Laptop, desktop and tablet in both orientations; sizes are the browser's visible area at 100% zoom.
+        view: [laptop, desktop, tablet-landscape, tablet-portrait]
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
         include:
           - { view: laptop, size: '1366 657', device: '' }
           - { view: desktop, size: '1920 969', device: '' }
+          - { view: tablet-landscape, size: '1024 768', device: '' }
+          - { view: tablet-portrait, size: '768 1024', device: '' }
     name: Playthrough (${{ matrix.view }}, ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v4
