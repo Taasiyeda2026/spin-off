@@ -84,7 +84,7 @@ export default {
       hint(s) { return s.seen.length === 3 ? [this.hints.sort, 'c:sort', this.hints.thinkSort] : [this.hints.seed, `k:${SEEDS.find(x => !s.seen.includes(x.k)).k}`, this.hints.thinkSeed]; },
       conclusion: 'גובה הוא רק סימן אחד.',
       rememberKey: 'height',
-      demo: [{ k: 'tall' }, { toast: /הגבעול דק/, what: 'the tall one is thin' }, { k: 'mid' }, { k: 'low' }, { shot: '02a-cards' }, { c: 'sort' }, { toast: /לא הרענן/, what: 'tallest is not freshest' }]
+      demo: [{ k: 'tall' }, { toast: /הגבעול דק/, what: 'the tall one is thin' }, { k: 'mid' }, { k: 'low' }, { shot: '02a-cards' }, { c: 'sort' }, { toast: /לא בהכרח/, what: 'tallest is not freshest' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
@@ -227,7 +227,7 @@ export default {
         hints: { look: 'געו בחלק של התא שעוד לא בדקתם.', thinkLook: 'מה שתיל צריך? מה מהם יש בתא?' },
         hint(s) { const next = ['led', 'water', 'cam'].find(x => !s.seen.includes(x)); return [this.hints.look, `k:${next}`, this.hints.thinkLook]; },
         paths: [{ name: 'the same part twice', demo: [{ k: 'led' }, { wait: 300 }, { k: 'led' }, { toast: /כבר בדקתם/ }] }],
-        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /עוקבים/, what: 'followed from Earth' }] },
+        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /לעקוב/, what: 'followed from Earth' }] },
       where: 'בתא מודדים אור, מים ומצב הצמח.',
       trueTag: 'זה קורה באמת',
       trueStory: 'בתחנת החלל מגדלים צמחים בתא Veggie באור LED. ב־2015 אכלו אסטרונאוטים חסה שגידלו שם. חוקרים עוקבים בצילומים ובמדידות.',
