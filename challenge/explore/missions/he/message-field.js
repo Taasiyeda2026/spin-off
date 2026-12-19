@@ -26,11 +26,9 @@ const S2 = {
   wait: 'אין קליטה. ההודעה מחכה בתור.',
   sent: 'קליטה לרגע! נשלחה. אבל הגיעה?',
   far: 'רחוק מדי! הילדים לא בטווח ראייה.',
-  climb: 'בחרו נקודה בשביל שבה יש קליטה, אך הילדים עדיין בטווח ראייה.',
-  tryAgain: 'נסו נקודה אחרת: צריך קליטה, אבל גם לשמור על קשר עין עם הילדים.',
+  climb: 'בחרו נקודה עם קליטה, אך שמרו על קשר עין.',
+  sentNext: 'לחצו ״מחכים לתשובה״: האם ההודעה הגיעה?',
   sentNext: 'ההודעה נשלחה. לחצו ״מחכים לתשובה״ כדי לבדוק אם הגיעה.',
-  sentAgain: 'יש שוב קליטה. אפשר לבדוק אם ההודעה הגיעה.',
-  deliveredNext: 'ההודעה נמסרה. עכשיו ממתינים לתשובה שתאשר שקראו אותה.',
   little: 'עדיין אין קליטה.',
   delivered: 'נמסרה. אבל האם קראה?',
   ack: 'הפתעה! רק תשובה מראה שהבינו.',
@@ -135,14 +133,14 @@ export default {
         if (a.c === 'send') { s.queued = true; return { toast: ['info', t.wait, 3000], prompt: t.climb }; }
         if (a.c === 'h') {
           s.h = a.v;
-          if (a.v === 3) return { toast: ['info', t.far, 3200], prompt: t.tryAgain };
-          if (a.v === 1) return { toast: ['info', t.little, 2400], prompt: t.tryAgain };
-          if (a.v === 2) { const first = !s.sent; s.sent = true; return { toast: ['info', first ? t.sent : t.sentAgain, first ? 3400 : 2600], prompt: t.sentNext, coach: 'c:ack' }; }
+          if (a.v === 3) return { toast: ['info', t.far, 3200], prompt: t.climb };
+          if (a.v === 1) return { toast: ['info', t.little, 2400], prompt: t.climb };
+          if (a.v === 2) { s.sent = true; return { toast: ['info', t.sent, 3400], prompt: t.sentNext, coach: 'c:ack' }; }
           return {};
         }
         if (a.c === 'ack') {
           if (s.h !== 2) return { toast: ['info', s.h === 3 ? t.far : t.miss.nosig] };
-          s.delivered = true; return { toast: ['info', t.delivered, 2400], prompt: t.deliveredNext, lock: true, after: [1800, { c: '_reply' }] };
+          s.delivered = true; return { toast: ['info', t.delivered, 2400], prompt: t.delivered, lock: true, after: [1800, { c: '_reply' }] };
         }
         if (a.c === '_reply') { s.acked = true; return { toast: ['hint', t.ack, 4400], play: 'find', done: true }; }
       },
