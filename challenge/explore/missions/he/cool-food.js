@@ -19,7 +19,7 @@ const S2 = {
   open: 'נכנס אוויר חם.',
   where: 'לאן מחזירים את א׳?',
   shade: 'עכשיו רק הפתיחה שונה. מודדים!',
-  reveal: 'ארגז א׳: 9°. ארגז ב׳: 5°. מבחוץ הם נראים אותו דבר.',
+  reveal: 'ארגז א׳: 9°. ארגז ב׳: 5°, והוא נשאר סגור.',
   miss: { b: 'ארגז ב׳ נשאר סגור. משווים אליו.', sun: 'רגע! עכשיו שני דברים שונים: פתיחה ושמש. אם א׳ יתחמם, לא נדע למה.' }
 };
 const P3 = 'ביומן רק הנחיתה. מה היה לפני? געו בכל שלב.';
@@ -106,6 +106,7 @@ export default {
       conclusion: 'בדיקה אחת בסוף לא מספרת מה קרה בדרך.',
       rememberKey: 'trip',
       discovery: { id: 'trip', icon: 'clock', text: 'מה שקרה בדרך חשוב כמו הסוף.' },
+      paths: [{ name: 'end reading hides the warm traffic jam', demo: [{ k: 'cabin' }, { k: 'hold' }, { c: 'go' }, { toast: /הגענו/ }, { c: 'how', v: 'end' }, { toast: /שוב 5°/ }, { c: 'how', v: 'hour' }, { toast: /הפתעה/ }] }],
       demo: [{ c: 'predict', v: 'warm' }, { k: 'cabin' }, { k: 'hold' }, { c: 'go' }, { wait: 300 }, { toast: /הגענו/, what: 'the end looks fine' }, { shot: '02a-end' }, { c: 'how', v: 'hour' }, { wait: 300 }, { toast: /הפתעה/, what: 'hourly checks show the warm jam' }]
     } }] },
 
@@ -152,7 +153,8 @@ export default {
       discovery: { id: 'boxes', icon: 'search', text: 'משנים רק דבר אחד בכל פעם.' },
       paths: [
         { name: 'open the closed box', demo: [{ k: 'b' }, { toast: /נשאר סגור/ }] },
-        { name: 'move it into the sun too', demo: [{ k: 'a', pause: 1300 }, { k: 'a', pause: 1300 }, { c: 'place', v: 'sun' }, { toast: /שני דברים שונים/ }] }
+        { name: 'move it into the sun too', demo: [{ k: 'a', pause: 1300 }, { k: 'a', pause: 1300 }, { c: 'place', v: 'sun' }, { toast: /שני דברים שונים/ }] },
+        { name: 'box B stays closed during measurement', demo: [{ k: 'a', pause: 1300 }, { k: 'a', pause: 1300 }, { c: 'place', v: 'shade' }, { c: 'check' }, { toast: /9°/ }, { see: '.bx-b[data-closed="true"]' }, { gone: '.bx-b[data-closed="false"]' }] }
       ],
       demo: [{ k: 'a', pause: 1300 }, { k: 'a', pause: 1300 }, { shot: '03a-door' }, { c: 'place', v: 'shade' }, { c: 'check' }, { toast: /9°/, what: 'the opened box is warmer inside' }]
     } }] },

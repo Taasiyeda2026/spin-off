@@ -157,5 +157,6 @@ export function suitUpdate(svg, s) {
   svg.querySelector('.in-t').textContent = s.work ? 'מתחמם!' : 'נוח';
   svg.querySelector('.in-t').style.fill = s.work ? '#ff8a7a' : '#5ee3a1';
   svg.querySelector('.body-heat').style.opacity = s.work ? 1 : 0;
+  svg.querySelector('.tubes').style.opacity = s.work ? 1 : 0;
   svg.querySelector('.tool').style.opacity = s.work ? 1 : 0;
 }

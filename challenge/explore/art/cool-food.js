@@ -95,9 +95,10 @@ export function boxUpdate(svg, s) {
   const a = svg.querySelector('.bx-a'), b = svg.querySelector('.bx-b');
   lid(a, s.lidOpen || s.reveal);
   a.querySelector('.inside').style.opacity = s.lidOpen || s.reveal ? 1 : 0;
-  lid(b, s.reveal);
+  lid(b, false);
   a.querySelector('.gust').style.opacity = s.lidOpen ? 1 : 0;
-  b.querySelector('.inside').style.opacity = s.reveal ? 1 : 0;
+  b.querySelector('.inside').style.opacity = 0;
+  b.dataset.closed = String(b.querySelector('.lid').style.opacity !== '0');
   svg.querySelector('.sunny').style.opacity = s.door ? 1 : 0;
   a.setAttribute('transform', `translate(${s.door ? 210 : 280} 400)`);
   for (const [g, t] of [[a, s.ta], [b, 5]]) {
