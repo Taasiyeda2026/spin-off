@@ -38,6 +38,9 @@ module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait, s
   await shot('05a-console');
   await tap(p.locator('.gauge[data-id=air]'));
   await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 12000 });
+  const spaceStory = await p.locator('.tx-true p').innerText();
+  if (!(/ב־2019/.test(spaceStory) && /באוקטובר 2020/.test(spaceStory) && /טמפרטורה/.test(spaceStory) && /קצב הדליפה/.test(spaceStory))) throw new Error('space story: factual explanation is incomplete');
+  console.log('  ✓ space story: dates, leak location and temperature explanation');
   await shot('05b-story');
   await bridge(4);
   await next('05-space');

@@ -13,9 +13,9 @@ const S1 = {
   miss: { same: 'כבר צפיתם במבקר הזה. בחרו מישהו אחר.' }
 };
 const S2 = {
-  people: 'בפעמים הארוכות לא עבר אף אחד!',
-  wind: 'בפעמים הארוכות נשבה רוח.',
-  stand: 'הפתעה! גם התצוגה עמדה ליד הדלת באותן פעמים.',
+  people: 'בפתיחות של יותר מ־30 שניות לא עבר איש.',
+  wind: 'בכל פתיחה של יותר מ־30 שניות נשבה רוח.',
+  stand: 'בכל פתיחה של יותר מ־30 שניות התצוגה עמדה ליד הדלת.',
   more: 'רשמו עוד פרט.',
   miss: { faces: 'לא צריך. לא שומרים פרטים מזהים.' }
 };
@@ -117,7 +117,8 @@ export default {
       conclusion: 'רוח ותצוגה הופיעו תמיד יחד. אז מי מהן מפעילה את החיישן? עוד אי אפשר לדעת.',
       rememberKey: 'pattern',
       discovery: { id: 'pattern', icon: 'search', text: 'שני תנאים שמופיעים יחד מראים דפוס, לא סיבה.' },
-      demo: [{ c: 'faces' }, { toast: /לא שומרים/, what: 'faces are not needed' }, { c: 'people' }, { c: 'wind' }, { shot: '03a-wind' }, { c: 'stand' }, { toast: /באותן פעמים/, what: 'two conditions together' }]
+      paths: [{ name: 'privacy and exact long-opening pattern', demo: [{ c: 'faces' }, { toast: /לא שומרים/ }, { c: 'people' }, { toast: /יותר מ־30 שניות/ }, { c: 'wind' }, { toast: /יותר מ־30 שניות/ }, { c: 'stand' }, { toast: /יותר מ־30 שניות/ }] }],
+      demo: [{ c: 'faces' }, { toast: /לא שומרים/, what: 'faces are not needed' }, { c: 'people' }, { c: 'wind' }, { shot: '03a-wind' }, { c: 'stand' }, { toast: /יותר מ־30 שניות/, what: 'same pattern in openings longer than 30 seconds' }]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
