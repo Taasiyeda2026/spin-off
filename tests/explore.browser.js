@@ -152,6 +152,20 @@ async function runMission(b, id) {
     else ok('briefing fits desktop viewport without scrolling');
   }
   await shot('01-brief'); await audit('briefing');
+  if (id === 'cool-comfort') {
+    const quoteLayout = await p.evaluate(() => {
+      const speech = document.querySelector('.brief-screen .brief-speech');
+      return {
+        attachedToScene: !!speech,
+        speaker: speech?.querySelector('.brief-quote-speaker')?.textContent || '',
+        quote: speech?.querySelector('.brief-quote')?.textContent || '',
+        detachedQuote: !!document.querySelector('.brief-card .brief-quote')
+      };
+    });
+    if (!quoteLayout.attachedToScene || quoteLayout.speaker !== 'לין' || quoteLayout.quote !== '״איי, זה חם!״' || quoteLayout.detachedQuote)
+      fail('briefing: the child quote must appear as a speech bubble on the scene, not detached in the side card');
+    else ok('briefing: the child quote is visually attached to the child in the scene');
+  }
   await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
   tStep = Date.now();
 
@@ -219,9 +233,16 @@ function autoPlay(mission, only) {
     // a coach hand may scroll the page smoothly: tap only once the page stands still
     const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
     async function demo(list, scope, tagName) {
+      const isComfortStations = mission.id === 'cool-comfort' && step.si === 1;
+      let comfortMeasured = false;
       for (const d of list || []) { if (process.env.DBG) console.log('   ·', JSON.stringify(d));
         const sc = p.locator(scope);
         await sc.locator('.sim-view:not([data-busy])').first().waitFor({ timeout: 15000 });
+        if (isComfortStations && d === list[0]) {
+          const flagAnimation = await sc.locator('.flag').evaluate(el => getComputedStyle(el).animationName);
+          if (flagAnimation !== 'flagBreeze') fail('wind clue: the flag must flutter continuously before the answer is chosen');
+          else ok('wind clue: the flag visibly flutters from the start');
+        }
         if (d.wait) await wait(d.wait);
         else if (d.shot) await shot(d.shot);
         else if (d.toast) await expectToast(d.toast, `${tagName}: ${d.what || d.toast}`);
@@ -232,6 +253,16 @@ function autoPlay(mission, only) {
         else if (d.c && d.v !== undefined) await tap(sc.locator(`.sim-opt[data-c="${d.c}"][data-v="${d.v}"]`));
         else if (d.c) await tap(sc.locator(`button[data-c="${d.c}"]`));
         if (d.k || d.c) await wait(d.pause ?? 350);
+        if (isComfortStations && d.c === 'measure') comfortMeasured = true;
+        if (isComfortStations && comfortMeasured && d.k === 'c') {
+          const windCue = await sc.locator('.wind-c').evaluate(el => ({
+            opacity: Number(getComputedStyle(el).opacity),
+            animation: getComputedStyle(el.querySelector('path')).animationName
+          }));
+          if (windCue.opacity < .95 || windCue.animation !== 'windFlow')
+            fail('wind clue: moving air lines should appear and animate when station C is selected');
+          else ok('wind clue: animated air lines appear when station C is selected');
+        }
       }
     }
     for (const step of steps) {
