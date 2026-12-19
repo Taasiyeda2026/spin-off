@@ -96,7 +96,7 @@ def main() -> int:
             )
 
             page.goto(f"{base}/index.html", wait_until="domcontentloaded")
-            href = page.locator('a.nav-card[aria-label="פוסטר חקר"]').get_attribute("href")
+            href = page.locator('a.nav-card[aria-label="מרחב חקר"]').get_attribute("href")
             assert href == CENTRAL
 
             # Live central poster surface still serves the secured access shell.
