@@ -44,7 +44,7 @@ export default {
     // 1. המשימה
     { steps: [{ mechanic: 'briefing', config: {
       image: 'assets/cool-comfort/scene.webp', imageSmall: 'assets/cool-comfort/scene-640.webp',
-      from: 'יום ספורט בבית הספר',
+      hideFrom: true,
       quoteSpeaker: 'לין',
       quoteOverlay: true,
       quote: '״איי, זה חם!״',
