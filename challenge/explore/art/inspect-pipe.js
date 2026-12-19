@@ -861,7 +861,7 @@ export function darkScene(uid) {
   const id = s => `${uid}-${s}`;
   const solW = 370;
   const solH = solW / R('station-solar-array-edge');
-  return k.svg('0 0 1000 480', 'מודול של תחנת החלל בחלל: פאנל סולרי מטיל צל שחור חד על לוח השירות, וזרוע מצלמה מאירה אותו', `${k.spaceDefs(id)}
+  return k.svg('0 0 1000 480', 'מודול של תחנת החלל: זרוע מצלמת בדיקה מכוונת אל לוח שירות באזור מוסתר', `${k.spaceDefs(id)}
 <defs>
   <radialGradient id="${id('sun-core')}" cx=".5" cy=".5" r=".5">
     <stop offset="0" stop-color="#ffffff"/>
@@ -959,7 +959,7 @@ ${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD_H)}
 <!-- Clean minimal status indicator in bottom-right corner -->
 <g transform="translate(886 446)">
   <rect x="-92" y="-16" width="184" height="32" rx="16" fill="#040c18" fill-opacity=".82" stroke="#4beeff" stroke-opacity=".35"/>
-  <text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#d9efff" font-family="${FONT}" class="space-status">אזור בצל מלא</text>
+  <text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#d9efff" font-family="${FONT}" class="space-status">לוח השירות מוסתר</text>
 </g>`, 'dark');
 }
 
@@ -970,5 +970,5 @@ export function darkUpdate(svg, s) {
   svg.querySelector('.arm-led').style.opacity = s.lamp ? .95 : 0;
   svg.querySelector('.arm-led-core').style.opacity = s.lamp ? 1 : 0;
   const st = svg.querySelector('.space-status');
-  if (st) st.textContent = s.lamp ? 'הלוח מואר — נמצא סדק' : 'אזור בצל מלא';
+  if (st) st.textContent = s.lamp ? 'הלוח מואר — נמצא סדק' : 'לוח השירות מוסתר';
 }

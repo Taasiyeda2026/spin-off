@@ -21,10 +21,10 @@ const S2 = {
   count: 'בין החיבורים בצינור יש תמיד אותו מרחק. סופרים אותם, ויודעים כמה רחוק.'
 };
 const S3 = {
-  prompt: 'המצלמה בודקת לוח בצד של התחנה. געו בלוח.',
-  black: 'כהה מאוד! בחלל כמעט אין אוויר שמפזר אור לתוך הצל.',
-  lamp: 'עם פנס רואים רק מה שהאור מגיע אליו. יש כאן סדק קטן!',
-  miss: { first: 'קודם הסתכלו על הלוח.' }
+  prompt: 'געו בלוח השירות שהמצלמה צריכה לבדוק.',
+  black: 'בלי תאורה קשה להבחין בפרטים באזור המוסתר.',
+  lamp: 'התאורה שבקצה המצלמה מאירה את הלוח וחושפת סדק קטן.',
+  miss: { first: 'קודם הסתכלו על לוח השירות.' }
 };
 
 export default {
@@ -35,7 +35,7 @@ export default {
   title: 'צילום בתוך צינור',
   article: 'inspect-pipe.html',
   domainHub: 'challenge-inspect.html',
-  sourceUrl: 'https://apod.nasa.gov/apod/ap030517.html',
+  sourceUrl: 'https://technology.nasa.gov/patent/GSC-TOPS-360',
   stages: [
     { steps: [{ mechanic: 'briefing', config: {
       image: 'assets/inspect-pipe/scene.webp', imageSmall: 'assets/inspect-pipe/scene-640.webp',
@@ -129,24 +129,24 @@ export default {
         { id: 'check', label: 'קודם מבררים איפה הבעיה', result: 'מטפלים במקום הנכון. אבל צריך זמן וציוד.', effect: 'check', icon: 'clock' }
       ],
       think:'מה יודעים בכל אפשרות, ומה עדיין חסר?',
-      need:{q:'מה חסר לאיש התחזוקה?',think:'העלים בחוץ אינם מספרים מה קורה בפנים.',hint:'בחרו מידע על המקום והגודל.',options:[
-        {label:'לדעת כמה עלים יש בחצר',why:'זה לא מגלה מה יש עמוק בצינור.'},
-        {label:'לדעת מתי ירד הגשם',why:'זה לא מגלה היכן החסימה.'},
-        {label:'לדעת איפה החסימה ומה גודלה',ok:true,why:'כך יודעים מה לבדוק בלי להיכנס.'}
+      need:{q:'מה כדאי לעשות קודם?',think:'מה כל אפשרות מגלה, ומה עדיין חסר?',hint:'בררו היכן החסימה לפני שבוחרים טיפול.',options:[
+        {label:'לנקות רק את העלים בפתח',why:'לא בדקנו אם יש חסימה עמוקה יותר.'},
+        {label:'להחליף את כל הצינור',why:'אין ראיה שהצינור פגום.'},
+        {label:'להכניס מצלמה ולאתר את החסימה',ok:true,why:'כך בוחרים טיפול לפי מיקום החסימה.'}
       ]},
-      conclusion: 'צריך לאתר את מקום הבעיה.',
+      conclusion: 'קודם מאתרים את החסימה, ואז בוחרים טיפול.',
       rememberKey: 'why',
-      discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד ייכנס לצינור.' }
+      discovery: { id: 'need', icon: 'scale', text: 'צריך לדעת היכן החסימה לפני שמחליטים מה לתקן.' }
     } }] },
 
     { steps: [{ mechanic: 'transmission', config: {
       title: 'שדר מהחלל',
-      goal: 'גם בחלל יש פינות חשוכות.',
+      goal: 'איך בודקים אזור מוסתר בחללית?',
       scene: stationScene,
       incoming: 'שדר נכנס מהחלל',
-      promptIncoming: 'מתחברים למצלמה של התחנה…',
-      story: 'השמש בחלל חזקה מאוד. אבל מה קורה בצל?',
-      console: { kind: 'sim', play: 'pipe-dark', title: 'מצלמת הבדיקה',
+      promptIncoming: 'מתחברים למצלמת VIPIR של NASA…',
+      story: 'בחללית יש אזורים צרים שאי אפשר לראות מבחוץ. איך בודקים אותם?',
+      console: { kind: 'sim', play: 'pipe-dark', title: 'בודקים אזור מוסתר',
         scene: darkScene, update: darkUpdate,
         init: { looked: false, lamp: false },
         hits: [{ k: 'panel', area: [190, 175, 245, 165], label: 'הלוח בצל', show: s => !s.lamp }],
@@ -154,45 +154,46 @@ export default {
         prompt: S3.prompt,
         say: S3,
         act(s, a, t) {
-          if (a.k === 'panel') { s.looked = true; return { toast: ['hint', t.black, 3800], prompt: 'איך בכל זאת רואים?', play: 'oops' }; }
+          if (a.k === 'panel') { s.looked = true; return { toast: ['hint', t.black, 3800], prompt: 'איך המצלמה יכולה לראות פרטים באזור הזה?', play: 'oops' }; }
           if (a.c === 'lamp') { s.lamp = true; return { toast: ['good', t.lamp, 3600], done: true, play: 'find' }; }
         },
-        hints: { look: 'געו בלוח שבצל.', lamp: 'לחצו ״מדליקים פנס״.' },
-        hint(s) { return !s.looked ? [this.hints.look, 'k:panel','מה קשה לראות באזור המוצל?'] : [this.hints.lamp, 'c:lamp','מה יכול לשנות את כמות האור?']; },
-        demo: [{ k: 'panel' }, { toast: /כהה מאוד/, what: 'shade is very dark in space' }, { shot: '05a-console' }, { c: 'lamp' }] },
-      where: 'בצל בחלל רואים רק מה שהאור מגיע אליו.',
-      trueTag: 'זה קורה באמת',
-      trueStory: 'בחלל כמעט אין אוויר שמפזר אור. הצל כהה מאוד. אסטרונאוטים משתמשים בפנסי קסדה.',
-      source: 'מקור: NASA, תמונה אסטרונומית יומית (APOD)',
-      promptBridge: 'בחרו דבר מהחצר ואז את התאום שלו בחלל.',
-      bridgeQ: 'הצינור והחלל: אותה חידה',
+        hints: { look: 'געו בלוח השירות.', lamp: 'הפעילו את תאורת המצלמה.' },
+        hint(s) { return !s.looked ? [this.hints.look, 'k:panel','אילו פרטים קשה לראות?'] : [this.hints.lamp, 'c:lamp','מה יכול לעזור למצלמה לראות באזור חשוך?']; },
+        demo: [{ k: 'panel' }, { toast: /בלי תאורה/, what: 'the hidden area needs camera lighting' }, { shot: '05a-console' }, { c: 'lamp' }] },
+      where: 'גם בחללית יש אזורים מוסתרים. NASA פיתחה את VIPIR, מצלמה גמישה לבדיקה מרחוק.',
+      trueTag: 'טכנולוגיה אמיתית של NASA',
+      trueStory: 'בקצה צינור גמיש של VIPIR נמצאת מצלמה זעירה עם תאורה. אפשר לכוון אותה סביב פינות ולעקוב אחרי אורך הצינור שהוכנס.',
+      source: 'מקור: NASA — VIPIR',
+      promptBridge: 'חברו בין קושי בצינור ליכולת מתאימה של VIPIR.',
+      bridgeQ: 'מה אפשר ללמוד מ־VIPIR?',
       earthHead: 'בצינור', earthHeadIcon: 'pipe',
-      spaceHead: 'בחלל',
+      spaceHead: 'VIPIR של NASA',
       pairs: [
-        { id: 'dark', earth: 'החושך אחרי הפנייה', earthIcon: 'question', space: 'הצל הכהה ליד התחנה', spaceIcon: 'satellite', why: 'רואים רק מה שהאור מגיע אליו.' },
-        { id: 'where', earth: 'תמונה מתוך הצינור', earthIcon: 'search', space: 'מצלמה על זרוע', spaceIcon: 'search', why: 'צריך לדעת מאיפה וכמה רחוק צילמו.' }
+        { id: 'bend', earth: 'צינור צר ומתעקל', earthIcon: 'search', space: 'מצלמה גמישה שפונה סביב פינה', spaceIcon: 'search', why: 'כך רואים מעבר לפנייה.' },
+        { id: 'light', earth: 'חשוך בתוך הצינור', earthIcon: 'spark', space: 'תאורה בקצה המצלמה', spaceIcon: 'spark', why: 'האור חושף את הפרטים.' },
+        { id: 'distance', earth: 'צריך לדעת את מיקום הממצא', earthIcon: 'scale', space: 'סימון אורך הצינור שהוכנס', spaceIcon: 'scale', why: 'כך עוקבים אחר מיקום המצלמה.' }
       ],
-      decoys:[{space:'השמש חזקה מאוד',spaceIcon:'spark',why:'אור חזק אינו עוזר אם הוא לא מגיע למקום.'}],
-      sparkTitle: 'ומה עם סער?',
-      spark: 'מה עוד תרצו לברר על הצינור?',
+      decoys:[{space:'מצלמה קבועה מבחוץ',spaceIcon:'satellite',why:'היא אינה יכולה להיכנס לפתח או לפנות.'}],
+      sparkTitle: 'ומה נתאים לצינור?',
+      spark: 'מה צריך לשנות כדי שהמצלמה תעבוד במים?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל, הצל מגביל את מה שהמצלמה רואה.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'מצלמה גמישה, תאורה וסימון מיקום מסייעים לבדוק אזור מוסתר.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
       title: 'האתגר נחשף',
       done: 'סגרתם את התיק!',
       problemLabel: 'הבעיה במשפט אחד',
-      problem: 'איש התחזוקה צריך לדעת מה קורה בתוך צינור חשוך עם פנייה, בלי שאף אחד ייכנס אליו.',
+      problem: 'לבדוק צינור ניקוז צר ומתעקל, לאתר חסימה ולדעת את מיקומה וגודלה — בלי להכניס אדם.',
       facts: [
-        { icon: 'person', label: 'למי עוזרים?', text: 'לאיש התחזוקה, לסער ולתלמידים.' },
-        { icon: 'search', label: 'מה מקשה?', text: 'חושך, פנייה, ומרחק שלא יודעים.' },
-        { icon: 'scale', label: 'מה הוא צריך?', text: 'לדעת איפה הבעיה ומה גודלה.' }
+        { icon: 'person', label: 'למי עוזרים?', text: 'לאיש התחזוקה, האחראי על הניקוז ובטיחות החצר.' },
+        { icon: 'search', label: 'מה מקשה?', text: 'הצינור צר, חשוך ומתעקל; מבחוץ לא רואים מעבר לפנייה.' },
+        { icon: 'scale', label: 'איזה מידע חסר?', text: 'תמונה פנימית, מיקום החסימה והמרחק מהפתח.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'בחרו שאלת חקר. בהמשך גבשו רעיון משלכם בכיתה.',
-      ask:['איך מודדים מרחק בתמונה?','מה יש אחרי הפנייה?','מה גורם לצינורות להיסתם?'],
-      hint: 'הסבירו לחבר: למה קשה לראות אחרי הפנייה?',
+      open: 'בחרו שאלה ותכננו דרך בדיקה בטוחה.',
+      ask:['איך מצלמה תעבור בפנייה?','איך נדע כמה רחוק הממצא?','איך נגן על המצלמה ממים ולכלוך?'],
+      hint: 'למה שלולית לבדה לא מגלה היכן הבעיה?',
       replay: 'משחקים שוב',
       back: 'חזרה לכתבה',
       more: 'נושאים נוספים בתחום'
