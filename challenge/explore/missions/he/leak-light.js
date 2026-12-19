@@ -117,6 +117,7 @@ export default {
       conclusion: 'אותם הבהובים, ספירה אחרת.',
       rememberKey: 'define',
       discovery: { id: 'define', icon: 'bolt', text: 'כדי לספור אירועים, צריך הגדרה שכולם מסכימים עליה.' },
+      paths: [{ name: 'choose thresholds in reverse order', demo: [{ c: 'min', v: 5 }, { toast: /החברה סופרת רק חושך ארוך/ }, { c: 'min', v: 1 }, { toast: /כך סופרת הילה/ }, { c: 'agree' }, { toast: /עכשיו שתיהן/ }] }],
       demo: [{ c: 'min', v: 1 }, { toast: /כך סופרת הילה/, what: 'counting every flicker' }, { c: 'min', v: 3 }, { toast: /נספרו 2/, what: 'a middle definition' }, { c: 'min', v: 5 }, { toast: /אותם הבהובים/, what: 'the same flickers, another count' }, { shot: '03a-count' }, { c: 'agree' }]
     } }] },
 
@@ -170,11 +171,14 @@ export default {
         },
         hints: { span: 'בחרו זמן ארוך יותר, ובדקו את הגרף.', ans: 'ענו: מה קורה לג׳ירוסקופ?', thinkSpan: 'קפיצה אחת ביום. איך אפשר לדעת אם היא תחזור?', thinkAns: 'כמה קפיצות ראיתם בשבוע? מה זה אומר?' },
         hint(s) { return s.seen.includes('week') ? [this.hints.ans, 'c:ans', this.hints.thinkAns] : [this.hints.span, 'c:span', this.hints.thinkSpan]; },
-        paths: [{ name: 'a week, then once', demo: [{ c: 'span', v: 'week' }, { c: 'ans', v: 'once' }, { toast: /כמה קפיצות/ }] }],
+        paths: [
+          { name: 'a week, then once', demo: [{ c: 'span', v: 'week' }, { c: 'ans', v: 'once' }, { toast: /כמה קפיצות/ }] },
+          { name: 'answer too early, then observe a week', demo: [{ c: 'span', v: 'day' }, { c: 'ans', v: 'once' }, { toast: /זמן ארוך יותר/ }, { c: 'span', v: 'week' }, { c: 'ans', v: 'again' }, { toast: /הקפיצות חוזרות/ }] }
+        ],
         demo: [{ c: 'span', v: 'day' }, { toast: /קפיצה אחת/, what: 'one jump in a day' }, { c: 'ans', v: 'once' }, { toast: /זמן ארוך/, what: 'how would you know?' }, { c: 'span', v: 'week' }, { c: 'ans', v: 'again' }, { toast: /חוזרות/, what: 'only a long record shows the pattern' }] },
       where: 'בשעה אחת הכול תקין. רק בשבוע רואים.',
       trueTag: 'זה קרה באמת',
-      trueStory: 'ב־2024 ג׳ירוסקופ של האבל נתן לפעמים קריאות שגויות, והטלסקופ עצר לבטיחות. המהנדסים עקבו אחרי הנתונים זמן רב. מאז האבל עובד עם ג׳ירוסקופ אחד, וממשיך לצלם.',
+      trueStory: 'ב־2024 ג׳ירוסקופ בהאבל נתן קריאות שגויות והטלסקופ עבר למצב בטוח. ב־29 באפריל הוא חזר לפעול עם שלושת הג׳ירוסקופים. הוא יכול לעבוד גם עם אחד, אם יהיה צורך.',
       source: 'מקור: NASA, האבל עוצר בגלל ג׳ירוסקופ',
       promptBridge: 'מצאו לכל דבר מהכיתה תאום בהאבל.',
       bridgeQ: 'הכיתה והטלסקופ: אותה חידה',
