@@ -152,6 +152,20 @@ async function runMission(b, id) {
     else ok('briefing fits desktop viewport without scrolling');
   }
   await shot('01-brief'); await audit('briefing');
+  if (id === 'cool-comfort') {
+    const quoteLayout = await p.evaluate(() => {
+      const speech = document.querySelector('.brief-screen .brief-speech');
+      return {
+        attachedToScene: !!speech,
+        speaker: speech?.querySelector('.brief-quote-speaker')?.textContent || '',
+        quote: speech?.querySelector('.brief-quote')?.textContent || '',
+        detachedQuote: !!document.querySelector('.brief-card .brief-quote')
+      };
+    });
+    if (!quoteLayout.attachedToScene || quoteLayout.speaker !== 'לין' || quoteLayout.quote !== '״איי, זה חם!״' || quoteLayout.detachedQuote)
+      fail('briefing: the child quote must appear as a speech bubble on the scene, not detached in the side card');
+    else ok('briefing: the child quote is visually attached to the child in the scene');
+  }
   await tap(p.locator('.brief-go')); await p.waitForTimeout(1500);
   tStep = Date.now();
 
@@ -215,13 +229,20 @@ async function matchTwins({ p, tap, wait }, cfg) {
 function autoPlay(mission, only) {
   // every step of every stage (a stage may hold more than one, e.g. the briefing and a first experiment)
   const steps = mission.stages.flatMap((st, si) => st.steps.map((step, k) => ({ ...step, si, k })));
-  return async ({ p, tap, expectToast, next, shot, wait, fail }, label) => {
+  return async ({ p, tap, expectToast, next, shot, wait, ok, fail }, label) => {
     // a coach hand may scroll the page smoothly: tap only once the page stands still
     const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
-    async function demo(list, scope, tagName) {
+    async function demo(list, scope, tagName, stepContext) {
+      const isComfortStations = mission.id === 'cool-comfort' && stepContext?.si === 1;
+      let comfortMeasured = false;
       for (const d of list || []) { if (process.env.DBG) console.log('   ·', JSON.stringify(d));
         const sc = p.locator(scope);
         await sc.locator('.sim-view:not([data-busy])').first().waitFor({ timeout: 15000 });
+        if (isComfortStations && d === list[0]) {
+          const flagAnimation = await sc.locator('.flag').evaluate(el => getComputedStyle(el).animationName);
+          if (flagAnimation !== 'flagBreeze') fail('wind clue: the flag must flutter continuously before the answer is chosen');
+          else ok('wind clue: the flag visibly flutters from the start');
+        }
         if (d.wait) await wait(d.wait);
         else if (d.shot) await shot(d.shot);
         else if (d.toast) await expectToast(d.toast, `${tagName}: ${d.what || d.toast}`);
@@ -232,6 +253,21 @@ function autoPlay(mission, only) {
         else if (d.c && d.v !== undefined) await tap(sc.locator(`.sim-opt[data-c="${d.c}"][data-v="${d.v}"]`));
         else if (d.c) await tap(sc.locator(`button[data-c="${d.c}"]`));
         if (d.k || d.c) await wait(d.pause ?? 350);
+        if (isComfortStations && d.c === 'measure') comfortMeasured = true;
+        if (isComfortStations && comfortMeasured && d.k === 'c') {
+          // The wind group fades in over 500ms; wait for the visual transition, not just the click.
+          await p.waitForFunction(() => {
+            const el = document.querySelector('.wind-c');
+            return el && Number(getComputedStyle(el).opacity) >= .95;
+          }, null, { timeout: 1500 });
+          const windCue = await sc.locator('.wind-c').evaluate(el => ({
+            opacity: Number(getComputedStyle(el).opacity),
+            animation: getComputedStyle(el.querySelector('path')).animationName
+          }));
+          if (windCue.opacity < .95 || windCue.animation !== 'windFlow')
+            fail('wind clue: moving air lines should appear and animate when station C is selected');
+          else ok('wind clue: animated air lines appear when station C is selected');
+        }
       }
     }
     for (const step of steps) {
@@ -243,12 +279,57 @@ function autoPlay(mission, only) {
       const guess = async pr => { if (!pr) return; const o = p.locator('.predict-opt'); await o.first().waitFor({ state: 'visible', timeout: 9000 }); await settle(); await tap(o.first()); await wait(500); };
       if (step.mechanic === 'sim') {
         if (cfg.predict && !(cfg.demo || []).some(d => d.c === 'predict')) await guess(cfg.predict);
-        await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`);
+        if (cfg.play === 'comfort-shadow') {
+          const shadow = await p.evaluate(() => {
+            const svg = document.querySelector('.sim-view svg');
+            const wall = svg?.querySelector('.sh-wall');
+            return {
+              wallShadowVisible: Number(wall?.style.opacity || 0) >= .7,
+              wallShadowHasArea: !!wall?.getAttribute('d') && wall.getAttribute('d').length > 20
+            };
+          });
+          if (!shadow.wallShadowVisible || !shadow.wallShadowHasArea)
+            fail('comfort shadow: the cast shadow from the wall must be clearly visible on the ground');
+          else ok('comfort shadow: the wall casts a visible, high-contrast shadow on the ground');
+        }
+        await demo(cfg.demo, '.stage', cfg.play, step); await next(`${n}-${cfg.play}`);
       }
       else if (step.mechanic === 'tradeoff') {
         await guess(cfg.predict);
+        const isComfortGroup = cfg.title === 'איפה לחכות עם הקבוצה?';
+        if (isComfortGroup) {
+          const initial = await p.evaluate(() => {
+            const svg = document.querySelector('.trade-view svg');
+            return {
+              canopy: !!svg?.querySelector('.group-canopy image'),
+              shadeVisible: Number(getComputedStyle(svg?.querySelector('.shade-r')).opacity) > .9,
+              shadeLabel: svg?.querySelector('.shade-label text')?.textContent || '',
+              sunVisible: Number(getComputedStyle(svg?.querySelector('.sun-base')).opacity) > .9
+            };
+          });
+          if (!initial.canopy || !initial.shadeVisible || !initial.sunVisible || !initial.shadeLabel.includes('צל מהסוכך'))
+            fail('comfort group: the starting scene must visibly show the sun and the canopy casting shade');
+          else ok('comfort group: sun, canopy and its cast shadow are visible before choosing');
+        }
         const opts = p.locator('.trade-btn');
-        for (let k = 0; k < await opts.count(); k++) { await tap(opts.nth(k)); await wait(2200); if (!k) await shot(`${n}a-option`); }
+        for (let k = 0; k < await opts.count(); k++) {
+          await tap(opts.nth(k)); await wait(2200);
+          if (!k) await shot(`${n}a-option`);
+          if (isComfortGroup && k === 1) {
+            const moved = await p.evaluate(() => {
+              const svg = document.querySelector('.trade-view svg');
+              return {
+                groupMoved: svg?.querySelector('.group')?.style.transform.includes('600px') || false,
+                canopy: !!svg?.querySelector('.group-canopy image'),
+                shadeVisible: Number(getComputedStyle(svg?.querySelector('.shade-r')).opacity) > .9
+              };
+            });
+            if (!moved.groupMoved || !moved.canopy || !moved.shadeVisible)
+              fail('comfort group: choosing to move must place the group under the visible canopy and its shadow');
+            else ok('comfort group: the group moves under the visible canopy and shadow');
+            await shot(`${n}b-move-to-shade`);
+          }
+        }
         if (cfg.need) {   // what matters most: one wrong pick first (it must say why), then the right one
           const ok = cfg.need.options.findIndex(o => o.ok), bad = cfg.need.options.findIndex(o => !o.ok);
           await p.locator('.need-opt').first().waitFor({ state: 'visible', timeout: 9000 });
@@ -258,7 +339,7 @@ function autoPlay(mission, only) {
         await next(`${n}-decision`);
       } else if (step.mechanic === 'transmission') {
         await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
-        await demo(cfg.console.demo, '.tx-console', cfg.console.play);
+        await demo(cfg.console.demo, '.tx-console', cfg.console.play, step);
         await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 15000 });
         await shot(`${n}b-story`);
         await matchTwins({ p, tap, wait }, cfg);
