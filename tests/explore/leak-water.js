@@ -39,7 +39,7 @@ module.exports = async ({ p, tap, tapXY, tapAt, expectToast, next, shot, wait, s
   await tap(p.locator('.gauge[data-id=air]'));
   await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 12000 });
   const spaceStory = await p.locator('.tx-true p').innerText();
-  if (/ב־2019/.test(spaceStory) && /באוקטובר 2020/.test(spaceStory) && /טמפרטורה/.test(spaceStory)) ok('space story: dates, leak location and temperature explanation');
+  if (/ב־2019/.test(spaceStory) && /באוקטובר 2020/.test(spaceStory) && /טמפרטורה/.test(spaceStory) && /קצב הדליפה/.test(spaceStory)) ok('space story: dates, leak location and temperature explanation');
   else fail('space story: factual explanation is incomplete');
   await shot('05b-story');
   await bridge(4);
