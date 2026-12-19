@@ -35,7 +35,7 @@ export default {
   title: 'צילום בתוך צינור',
   article: 'inspect-pipe.html',
   domainHub: 'challenge-inspect.html',
-  sourceUrl: 'https://science.nasa.gov/image-article/apod-2003-may-17-dark-sky-bright-sun/',
+  sourceUrl: 'https://apod.nasa.gov/apod/ap030517.html',
   stages: [
     { steps: [{ mechanic: 'briefing', config: {
       image: 'assets/inspect-pipe/scene.webp', imageSmall: 'assets/inspect-pipe/scene-640.webp',
@@ -136,7 +136,7 @@ export default {
       ]},
       conclusion: 'צריך לאתר את מקום הבעיה.',
       rememberKey: 'why',
-      discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד יכנס לצינור.' }
+      discovery: { id: 'need', icon: 'scale', text: 'צריך מידע על מיקום וגודל, בלי שאף אחד ייכנס לצינור.' }
     } }] },
 
     { steps: [{ mechanic: 'transmission', config: {
