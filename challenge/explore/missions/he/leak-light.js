@@ -173,7 +173,7 @@ export default {
         hint(s) { return s.seen.includes('week') ? [this.hints.ans, 'c:ans', this.hints.thinkAns] : [this.hints.span, 'c:span', this.hints.thinkSpan]; },
         paths: [
           { name: 'a week, then once', demo: [{ c: 'span', v: 'week' }, { c: 'ans', v: 'once' }, { toast: /כמה קפיצות/ }] },
-          { name: 'answer too early, then observe a week', demo: [{ c: 'span', v: 'day' }, { c: 'ans', v: 'once' }, { toast: /זמן ארוך יותר/ }, { c: 'span', v: 'week' }, { c: 'ans', v: 'again' }, { toast: /הקפיצות חוזרות/ }] }
+          { name: 'answer too early, then observe a week', demo: [{ c: 'span', v: 'day' }, { c: 'ans', v: 'once' }, { toast: /זמן ארוך יותר/ }, { c: 'span', v: 'week' }, { c: 'ans', v: 'again' }, { toast: /הקפיצות חוזרות/ }, { see: '.tx-true' }] }
         ],
         demo: [{ c: 'span', v: 'day' }, { toast: /קפיצה אחת/, what: 'one jump in a day' }, { c: 'ans', v: 'once' }, { toast: /זמן ארוך/, what: 'how would you know?' }, { c: 'span', v: 'week' }, { c: 'ans', v: 'again' }, { toast: /חוזרות/, what: 'only a long record shows the pattern' }] },
       where: 'בשעה אחת הכול תקין. רק בשבוע רואים.',
