@@ -15,7 +15,7 @@
 .topic-article {
   --teal: #086562;
   --ink: #102d49;
-  --radius: 18px;
+  --radius: 14px;
   background: #faf9f5;
   color: var(--ink);
   font-family: Assistant, Arial, sans-serif;
@@ -24,34 +24,35 @@
   font-family: "Noto Sans Arabic", Arial, sans-serif;
   letter-spacing: normal;
 }
-.topic-article .article-wrap { max-width: 1000px }
-.topic-article .kicker { margin-block: 1.7rem .6rem; font-size: 1.1rem }
-.topic-article h1 { font-size: clamp(2rem,4.3vw,3.25rem); margin: 0 0 .32em; line-height: 1.32 }
-.topic-article h2 { font-size: clamp(1.45rem,3vw,1.85rem); line-height: 1.45 }
-.topic-article .lead { font-size: clamp(1.25rem,2.4vw,1.56rem); font-weight: 600; max-width: 42em }
-.topic-article .article-figure { margin: 1.25rem 0 2rem }
+.topic-article .article-wrap { max-width: 840px }
+.topic-article .kicker { margin-block: 1.2rem .4rem; font-size: 1rem }
+.topic-article h1 { font-size: clamp(1.65rem,3.6vw,2.6rem); margin: 0 0 .32em; line-height: 1.32 }
+.topic-article h2 { font-size: clamp(1.25rem,2.5vw,1.5rem); line-height: 1.45 }
+.topic-article .lead { font-size: clamp(1.08rem,2vw,1.3rem); font-weight: 600; max-width: 42em }
+.topic-article .article-figure { margin: 1rem 0 1.35rem }
 .topic-article .article-figure img { aspect-ratio: 16/9; border-radius: var(--radius) }
-.topic-article .prose { max-width: 690px; font-size: clamp(1.2rem,2vw,1.4rem); line-height: 1.7 }
-.topic-article .prose:lang(ar) { font-size: clamp(1.08rem,1.7vw,1.24rem); line-height: 1.95 }
+.topic-article .prose { max-width: 580px; font-size: clamp(1.0625rem,1.7vw,1.1875rem); line-height: 1.6 }
+.topic-article .prose:lang(ar) { font-size: clamp(1rem,1.5vw,1.08rem); line-height: 1.8 }
 .topic-article .prose > p:first-child { font-size: inherit }
 .topic-article .prose > h2 { color: var(--teal) }
-.topic-article .detail { max-width: 550px; margin: 1.4em auto }
+.topic-article .detail { max-width: 450px; margin: 1.1em auto }
 .topic-article .findings, .topic-article .pair {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 14px;
-  margin: 1.4em 0;
+  gap: 12px;
+  margin: 1.1em 0;
 }
 .topic-article .findings { padding: 0; border: 0; font-weight: 400 }
-.findings section { padding: 1em; background: #e1f2ec; border-radius: var(--radius) }
+.findings section { padding: .85em; background: #e1f2ec; border-radius: var(--radius) }
 .findings section + section { background: #fbedda }
 .topic-article .findings h2 { margin: 0 0 .45em; font-size: 1.14em }
+.topic-article .space, .topic-article .question { padding: clamp(16px,3vw,26px); margin-block: 1.1em }
 .topic-article .space { background: #102d49; border-radius: var(--radius); margin-bottom: 0 }
 .topic-article .pair img { aspect-ratio: 1.6; object-fit: cover; width: 100%; height: auto }
 .topic-article .pair { margin: .85em 0 }
 .topic-article figcaption { font-weight: 600; font-size: .86em; margin-top: .3em }
-.topic-article .credit { font-size: .78em; color: #c8dbea; margin: .65em 0 }
-.topic-article .comparison { border-top: 1px solid #537185; margin-top: 1em; padding-top: 1em }
+.topic-article .credit { font-size: max(.8125rem,.78em); color: #c8dbea; margin: .65em 0 }
+.topic-article .comparison { border-top: 1px solid #537185; margin-top: .8em; padding-top: .8em }
 .topic-article .comparison h2 { font-size: 1.15em }
 .topic-article .question { background: #e1f2ec; border-inline-start: 5px solid var(--teal) }
 .topic-article .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8em; font-size: .92em; border-top: 1px solid #ccd5d5; padding-top: 1em }
