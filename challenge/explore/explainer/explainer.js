@@ -1,7 +1,7 @@
 // המחשה אינטראקטיבית: תמונה גדולה אחת, נקודות גילוי אינטראקטיביות על התמונה, שכבות תגובה חזותית
 // בסצנה, פעולות השוואה/תקריב קצרות בצד וכרטיס סיום בולט לשאלה הפתוחה.
 // לא משחק חקר: אין שלבים, אין ניקוד, אין שאלון ואין יד מכוונת. רכיב משותף לכל ההמחשות.
-import { h } from '../engine/dom.js';
+import { h, svgFrom } from '../engine/dom.js';
 
 const base = new URL('../', import.meta.url);
 const BACK = () => { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return t.content.firstChild; };
@@ -73,7 +73,10 @@ export function runExplainer(cfg, { root }) {
   const marks = cfg.points.map((p, i) => h('button', {
     type: 'button', class: `xp-mark xp-arrow-${p.arrow || 'down'}`, 'data-k': p.id, 'aria-pressed': 'false',
     style: { left: `${p.at[0]}%`, top: `${p.at[1]}%` }, onclick: () => pick(p.id)
-  }, h('span', { class: 'xp-mark-n', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'xp-mark-label' }, p.label)));
+  }, h('span', { class: 'xp-mark-n', 'aria-hidden': 'true' }, String(i + 1)),
+  p.icon === 'wind' ? h('span', { class: 'xp-mark-glyph xp-mark-wind', 'aria-hidden': 'true' },
+    svgFrom('<svg viewBox="0 0 28 24" focusable="false" aria-hidden="true"><path class="xp-wind-line" d="M2 7h13c5 0 5-6 1-6M2 13h21m-5-4 5 4-5 4M2 19h12c4 0 4 5 0 5"/></svg>')) : null,
+  h('span', { class: 'xp-mark-label' }, p.label)));
   const figure = h('figure', { class: 'xp-figure' },
     h('img', { class: 'xp-img', src: src(cfg.image.src), alt: cfg.image.alt, width: 1600, height: 900 }),
     fxLayer, area, ...marks);

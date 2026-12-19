@@ -26,6 +26,11 @@ const problems = [];
     await p.waitForFunction(() => [...document.images].every(i => i.complete && i.naturalWidth));
     const n = await p.locator('.xp-mark').count();
     if (n < 3) fail(`only ${n} discovery points`);
+    if (id === 'plants-roof') {
+      const img = await p.locator('.xp-img').getAttribute('src');
+      if (!img.includes('rooftop-aerial-map.svg')) fail('the rooftop overview must be an overhead illustration, not an angled photo');
+      if (await p.locator('.xp-mark[data-k="wind"] .xp-mark-glyph').count() !== 1) fail('the wind marker needs a visible animated wind symbol');
+    }
     if (await p.locator('.coach, .coach-hand, .predict-opt').count()) fail('an illustration has no guide hand and no quiz');
     const geo = () => p.evaluate(() => {
       const fig = document.querySelector('.xp-figure').getBoundingClientRect();
@@ -52,6 +57,9 @@ const problems = [];
       if (await p.locator('.xp-area[hidden]').count()) fail(`point ${i + 1}: its area is not highlighted`);
       if ((await p.locator('.xp-text').innerText()).length < 20) fail(`point ${i + 1}: no explanation`);
       if (await m.getAttribute('aria-pressed') !== 'true') fail(`point ${i + 1}: not marked as chosen`);
+      if (id === 'plants-roof' && (await m.getAttribute('data-k')) === 'wind') {
+        if (await p.locator('.xp-figure').getAttribute('data-fx') !== 'wind') fail('the wind point should activate the wind-flow illustration');
+      }
       if (await p.locator('.xp-sw').count()) { const was = await p.locator('.xp-shot img').getAttribute('src');
         await p.locator('.xp-sw[data-v="after"]').click(); await p.waitForTimeout(300);
         if (await p.locator('.xp-shot img').getAttribute('src') === was) fail(`point ${i + 1}: the switch does not change the picture`); }

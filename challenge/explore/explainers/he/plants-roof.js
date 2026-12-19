@@ -3,14 +3,14 @@ const A = n => `assets/plants-roof/game/${n}.webp`;
 export default {
   id: 'plants-roof',
   domainName: 'צמחים וחקלאות',
-  title: 'אותו גג, אבל כאילו שתי עונות שונות',
+  title: 'אותו גג, תנאים שונים',
   instruction: 'געו בכל סימן בתמונה וגלו מה שונה בין שני צדי הגג.',
   article: 'plants-roof.html',
   domainHub: 'challenge-plants.html',
-  image: { src: A('rooftop-garden-overview'), alt: 'גינת גג: ערוגות בצד פתוח לשמש, ופינה מוצלת מתחת לרשת' },
-  start: 'געו בסימנים שעל התמונה כדי להשוות אור, רוח, מים ומבט מהחלל.',
+  image: { src: 'assets/plants-roof/game/rooftop-aerial-map.svg', alt: 'הדמיה עילית של גינת גג: ערוגות חשופות לשמש ולרוח בצד אחד, ערוגות מוגנות ברשת הצללה בצד השני ושביל ביניהן' },
+  start: 'געו בסימנים והשוו בין האזור החשוף לאזור המוגן: אור, רוח ומצב האדמה. בסוף תראו מה אפשר ללמוד מתצפית מלמעלה.',
   points: [
-    { id: 'sun', label: 'שמש', at: [24, 38], arrow: 'down', area: [4, 42, 56, 52], fx: 'sun',
+    { id: 'sun', label: 'שמש', at: [18, 24], arrow: 'down', area: [5, 8, 46, 78], fx: 'sun',
       tabsLabel: 'השוו בין שני צדי הגג',
       tabs: [
         { label: 'צד פתוח לשמש', badge: 'קרינה ישירה וחזקה',
@@ -20,7 +20,7 @@ export default {
           shot: { src: A('rooftop-garden-overview'), alt: 'הפינה המוצלת מתחת לרשת הצללה', cap: 'פינה מוצלת מתחת לרשת', lens: { pos: '84% 66%', zoom: 1.9 } },
           text: 'רשת ההצללה מפחיתה את הקרינה הישירה, ולכן הצמחים מתחתיה חווים תנאים שונים לגמרי — במרחק כמה צעדים בלבד.' }
       ] },
-    { id: 'wind', label: 'רוח', at: [48, 36], arrow: 'down', area: [18, 38, 46, 46], fx: 'wind',
+    { id: 'wind', label: 'רוח', icon: 'wind', at: [25, 66], arrow: 'down', area: [5, 30, 48, 58], fx: 'wind',
       tabsLabel: 'השוו חשיפה לרוח',
       tabs: [
         { label: 'קצה חשוף', badge: 'רוח חזקה ומייבשת',
@@ -30,7 +30,7 @@ export default {
           shot: { src: A('rooftop-sheltered-planter'), alt: 'ערוגה מוגנת ליד קיר ומתחת לרשת', cap: 'עלים מוגנים מרוח', lens: { pos: '50% 24%', zoom: 1.55 } },
           text: 'ליד הקיר ומתחת לרשת הרוח נחלשת מאוד. אותם צמחים, על אותו גג — בתנאי רוח שונים לגמרי.' }
       ] },
-    { id: 'water', label: 'מים', at: [46, 88], arrow: 'up', area: [6, 54, 54, 38], fx: 'water',
+    { id: 'water', label: 'מים', at: [77, 72], arrow: 'up', area: [53, 42, 42, 47], fx: 'water',
       tabsLabel: 'בדקו את האדמה',
       tabs: [
         { label: 'פני האדמה (חשוף)', badge: 'סדוקה ויבשה מלמעלה',
@@ -40,9 +40,9 @@ export default {
           shot: { src: A('rooftop-sheltered-planter'), alt: 'תקריב לאדמה כהה בערוגה המוגנת', cap: 'פני האדמה בערוגה המוגנת', lens: { pos: '52% 58%', zoom: 2.35 } },
           text: 'בפינה המוצלת האדמה נראית כהה יותר. ועלה שמוט יכול לנבוע גם מחום או מרוח, לא רק ממחסור במים.' }
       ] },
-    { id: 'space', label: 'מבט מהחלל', at: [80, 16], arrow: 'down', area: [4, 4, 92, 92], fx: 'space',
-      shots: [{ src: 'assets/shared/game/satellite.webp', alt: 'לוויין צילום במסלול מעל כדור הארץ', cap: 'סריקה מלוויין צילום' }],
-      text: 'לוויינים מצלמים את כדור הארץ מגבוה. לפי שינויי הצבעים בתמונה חוקרים מזהים איפה הצמחייה רעננה ואיפה יבשה יותר, בלי לעמוד ליד כל ערוגה.' }
+    { id: 'space', label: 'תצפית מלמעלה', at: [83, 18], arrow: 'down', area: [3, 3, 94, 94], fx: 'space',
+      shots: [{ src: 'assets/shared/game/satellite.webp', alt: 'לוויין תצפית במסלול מעל כדור הארץ', cap: 'לוויין שמצלם שטחים מגבוה' }],
+      text: 'לוויינים ותצלומי אוויר נותנים מבט רחב על שטחים גדולים ועוזרים לזהות הבדלים בין אזורים. הם לא מודדים לבדם את הלחות או את עוצמת הרוח ליד כל צמח. התמונה כאן היא הדמיה במבט עילי, לא צילום לוויין אמיתי.' }
   ],
   found: (n, all) => `גיליתם ${n} מתוך ${all}`,
   done: 'גיליתם את כל הנקודות!',

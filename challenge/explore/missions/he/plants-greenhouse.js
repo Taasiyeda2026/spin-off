@@ -37,9 +37,9 @@ const S4 = {
   more: 'ומה יקרה עם מים רגילים?'
 };
 const S5 = {
-  led: 'בתחנה אין שמש. מנורות LED מאירות.',
-  water: 'בלי ״למטה״ המים מתקבצים לטיפה. משקים ישר לשורשים.',
-  cam: 'מצלמות וחיישנים עוזרים לחוקרים לעקוב.',
+  led: 'LED מספקות אור לצמחים.',
+  water: 'פתילים ב־Veggie מובילים מים לשורשים.',
+  cam: 'ב־APH חיישנים ומצלמות עוקבים אחרי תנאי הגידול.',
   again: 'כבר בדקתם. מה עוד יש בתא?'
 };
 
@@ -52,7 +52,7 @@ export default {
   title: 'החממה',
   article: 'plants-greenhouse.html',
   domainHub: 'challenge-plants.html',
-  sourceUrl: 'https://www.nasa.gov/missions/station/growing-plants-in-space/',
+  sourceUrl: 'https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/',
   stages: [
     { steps: [{ mechanic: 'briefing', config: {
       image: '../../images/challenges/plants/greenhouse.png',
@@ -90,7 +90,7 @@ export default {
     { steps: [{ mechanic: 'sim', config: {
       play: 'gh-soil',
       title: 'מה מתחת לאדמה?',
-      goal: 'שני עציצים נראים אותו דבר. גם בעומק?',
+      goal: 'שני עציצים נראים דומים. גם בעומק?',
       scene: soilScene, update: soilUpdate,
       init: { top: [], probed: [], cut: false },
       hits: SOIL_HITS,
@@ -99,7 +99,7 @@ export default {
         { c: 'cut', label: 'חושפים חתך', icon: 'search', primary: true, show: s => s.probed.length === 2 && !s.cut }
       ],
       readout: s => ({ icon: 'drop', label: 'בדיקות בעומק', value: `${s.probed.length} מתוך 2` }),
-      prompt: 'געו באדמה, ואז בדקו בחיישן.',
+      prompt: 'בדקו את פני האדמה ואז את העומק.',
       say: S2,
       act(s, a, t) {
         if (a.k) { const key = a.k.slice(4); if (s.top.includes(key)) return { toast: ['info', t.again] }; s.top.push(key); return { toast: ['info', t.top, 2400], prompt: s.top.length === 2 ? 'עכשיו בדקו בחיישן את הלחות בעומק.' : null }; }
@@ -111,9 +111,9 @@ export default {
       },
       hints: { top: 'געו בפני האדמה בשני העציצים.', probe: 'בחרו עציץ לחיישן הלחות.', cut: 'לחצו ״חושפים חתך״.', thinkTop: 'האם פני האדמה מספרים מה קורה ליד השורשים?', thinkProbe: 'מלמעלה הם נראים לחים. ומה בעומק?', thinkCut: 'החיישן אמר משהו אחר בכל עציץ. איך אפשר לראות את זה?' },
       hint(s) { if (s.top.length < 2) { const next = ['a', 'b'].find(k => !s.top.includes(k)); return [this.hints.top, `k:top-${next}`, this.hints.thinkTop]; } return s.probed.length === 2 ? [this.hints.cut, 'c:cut', this.hints.thinkCut] : [this.hints.probe, 'c:probe', this.hints.thinkProbe]; },
-      conclusion: 'רק בעומק רואים מה מקבלים השורשים.',
+      conclusion: 'בעומק מגלים מה מקבלים השורשים.',
       rememberKey: 'soil',
-      discovery: { id: 'soil', icon: 'drop', text: 'מבחוץ לא תמיד רואים מה הצמח צריך.' },
+      discovery: { id: 'soil', icon: 'drop', text: 'מבחוץ לא רואים מה קורה בעומק.' },
       paths: [{ name: 'surface can look wet while depth differs', demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/ }, { c: 'probe', v: 'b' }, { toast: /לח/ }, { c: 'cut' }, { toast: /רק למעלה/ }] }],
       demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/, what: 'dry at depth' }, { c: 'probe', v: 'b' }, { shot: '03a-probe' }, { c: 'cut' }, { toast: /רק למעלה/, what: 'the cutaway shows it' }]
     } }] },
@@ -121,7 +121,7 @@ export default {
     { steps: [{ mechanic: 'sim', config: {
       play: 'gh-light',
       title: 'שבוע של אור',
-      goal: 'מה קורה לשתיל כשאור משתנה?',
+      goal: 'איך אור משנה את השתיל?',
       scene: lightScene, update: lightUpdate,
       init: { light: '', day: 0, tried: [], busy: false },
       predict: {
@@ -135,7 +135,7 @@ export default {
         { c: 'week', label: 'עוברים 7 ימים', icon: 'clock', primary: true, show: s => !!s.light }
       ],
       readout: s => ({ icon: 'clock', label: 'יום', value: `${s.day} מתוך 7` }),
-      prompt: 'בחרו אור לב׳, ותנו לשבוע לעבור.',
+      prompt: 'בחרו אור לב׳ והעבירו שבוע.',
       say: S3,
       act(s, a, t) {
         if (a.c === 'light') { s.light = a.v; s.day = 0; return { silent: true, prompt: 'עכשיו תנו לשבוע לעבור.' }; }
@@ -153,9 +153,9 @@ export default {
       },
       hints: { light: 'בחרו מצב אור אחר לב׳.', week: 'לחצו ״עוברים 7 ימים״.', thinkLight: 'ניסיתם רק מצב אחד. מה יקרה באור אחר?', thinkWeek: 'שתיל לא גדל ברגע. מה צריך לחכות?' },
       hint(s) { return s.day === 7 && s.light !== 'shade' ? [this.hints.light, 'c:light', this.hints.thinkLight] : s.light ? [this.hints.week, 'c:week', this.hints.thinkWeek] : [this.hints.light, 'c:light', this.hints.thinkLight]; },
-      conclusion: 'בצל השתיל התארך אל האור. גבוה, אבל חלש.',
+      conclusion: 'בצל השתיל התארך, אך נחלש.',
       rememberKey: 'light',
-      discovery: { id: 'light', icon: 'sun', text: 'שתיל שהתארך בצל אינו בריא יותר.' },
+      discovery: { id: 'light', icon: 'sun', text: 'גובה בצל אינו סימן לבריאות.' },
       paths: [{ name: 'normal light, then compare shade', demo: [{ c: 'light', v: 'normal' }, { c: 'week' }, { toast: /אותו אור/ }, { c: 'light', v: 'shade' }, { c: 'week' }, { toast: /התארך/ }] }],
       demo: [{ c: 'predict', v: 'short' }, { c: 'light', v: 'shade' }, { c: 'week' }, { wait: 3600 }, { toast: /התארך/, what: 'a week in the shade: tall and thin' }]
     } }] },
@@ -163,7 +163,7 @@ export default {
     { steps: [{ mechanic: 'sim', config: {
       play: 'gh-fair',
       title: 'השוואה הוגנת',
-      goal: 'מה גורם לשינוי: אור או מים?',
+      goal: 'מה משפיע: אור או מים?',
       scene: fairScene, update: fairUpdate,
       init: { light: 'sun', water: 'normal', day: 0, result: null, tested: [], rest: false },
       controls: [
@@ -173,7 +173,7 @@ export default {
         { c: 'rest', label: 'מחזירים מים רגילים', icon: 'drop', show: s => s.tested.includes('water') && !s.rest }
       ],
       readout: s => { const n = (s.light === 'shade') + (s.water === 'little'); return { icon: 'scale', label: 'שונה בין העציצים', value: `${n}`, tone: n === 1 ? 'good' : n ? 'warn' : '' }; },
-      prompt: 'שנו דבר אחד בב׳, ובדקו שבוע.',
+      prompt: 'שנו דבר אחד ובדקו שבוע.',
       say: S4,
       act(s, a, t) {
         if (a.c === 'light' || a.c === 'water') { s[a.c] = a.v; s.result = null; s.day = 0; return { silent: true }; }
@@ -193,9 +193,9 @@ export default {
       },
       hints: { one: 'שנו רק דבר אחד בב׳, ולחצו ״בודקים שבוע״.', rest: 'לחצו ״מחזירים מים רגילים״.', thinkOne: 'כמה דברים שונים עכשיו בין העציצים? כמה צריכים להיות שונים?', thinkRest: 'ב׳ נבל בלי מים. מה יקרה כשיקבל שוב?' },
       hint(s) { return s.tested.includes('water') && !s.rest ? [this.hints.rest, 'c:rest', this.hints.thinkRest] : [this.hints.one, 'c:run', this.hints.thinkOne]; },
-      conclusion: 'דבר אחד בכל פעם, וכך יודעים מה השפיע.',
+      conclusion: 'משנים דבר אחד כדי לזהות השפעה.',
       rememberKey: 'fair',
-      discovery: { id: 'fair', icon: 'scale', text: 'משנים רק דבר אחד, כדי לדעת מה גרם לשינוי.' },
+      discovery: { id: 'fair', icon: 'scale', text: 'משנים גורם אחד בכל בדיקה.' },
       paths: [
         { name: 'nothing different', demo: [{ c: 'run' }, { toast: /הכול זהה/ }] },
         { name: 'two things at once', demo: [{ c: 'light', v: 'shade' }, { c: 'water', v: 'little' }, { c: 'run' }, { toast: /שני דברים שונים/ }] },
@@ -206,11 +206,11 @@ export default {
 
     { steps: [{ mechanic: 'transmission', config: {
       title: 'שדר מהחלל',
-      goal: 'גם בתחנת החלל מגדלים צמחים.',
+      goal: 'איך מגדלים צמחים בלי שמש ישירה?',
       scene: uid => craftScene(uid, 'shared/space-station', { label: 'תחנת החלל מעל כדור הארץ', w: 330, y: 140 }),
       incoming: 'שדר נכנס מהחלל',
-      promptIncoming: 'מתחברים לתא הגידול בתחנה…',
-      story: 'בתחנה אין שמש בפנים, ואין ״למטה״. איך שתיל יגדל?',
+      promptIncoming: 'מתחברים למתקני הגידול של NASA…',
+      story: 'בתחנה אין שמש ישירה, והמים לא זורמים למטה. איך מגדלים שם צמחים?',
       console: { kind: 'sim', play: 'gh-space', title: 'תא הגידול',
         scene: chamberScene, update: chamberUpdate,
         init: { seen: [] },
@@ -227,24 +227,25 @@ export default {
         hints: { look: 'געו בחלק של התא שעוד לא בדקתם.', thinkLook: 'מה שתיל צריך? מה מהם יש בתא?' },
         hint(s) { const next = ['led', 'water', 'cam'].find(x => !s.seen.includes(x)); return [this.hints.look, `k:${next}`, this.hints.thinkLook]; },
         paths: [{ name: 'the same part twice', demo: [{ k: 'led' }, { wait: 300 }, { k: 'led' }, { toast: /כבר בדקתם/ }] }],
-        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /לעקוב/, what: 'followed from Earth' }] },
-      where: 'בתא מודדים אור, מים ומצב הצמח.',
-      trueTag: 'זה קורה באמת',
-      trueStory: 'בתחנת החלל מגדלים צמחים בתא Veggie באור LED. ב־2015 אכלו אסטרונאוטים חסה שגידלו שם. חוקרים עוקבים בצילומים ובמדידות.',
-      source: 'מקור: NASA, גידול צמחים בחלל',
-      promptBridge: 'מצאו לכל דבר מהחממה תאום בתחנה.',
-      bridgeQ: 'החממה ותחנת החלל: אותה חידה',
+        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /פתילים/, what: 'water is delivered to roots through wicks' }, { k: 'cam' }, { toast: /עוקבים/, what: 'sensors and cameras track growing conditions' }] },
+      where: 'ב־Veggie: LED ופתילי מים. ב־APH: חיישנים ומצלמות.',
+      trueTag: 'טכנולוגיה אמיתית של NASA',
+      trueStory: 'ב־Veggie מנורות LED מאירות את הצמחים ופתילים מובילים מים לשורשים. ב־APH חיישנים ומצלמות עוקבים אחרי תנאי הגידול.',
+      source: 'מקור: NASA — מתקני גידול צמחים בחלל.',
+      promptBridge: 'התאימו צורך לפתרון בתחנה.',
+      bridgeQ: 'מה הצמחים צריכים גם בתחנה?',
       earthHead: 'בחממה', earthHeadIcon: 'search',
       spaceHead: 'בתחנה',
       pairs: [
-        { id: 'lamp', earth: 'השתיל שהתארך בצל', earthIcon: 'sun', space: 'מנורות LED בתא', spaceIcon: 'gauge', why: 'בשני המקומות, האור קובע איך השתיל גדל.' },
-        { id: 'probe', earth: 'חיישן לחות בעומק', earthIcon: 'drop', space: 'מצלמות וחיישנים בתא', spaceIcon: 'satellite', why: 'בודקים מה הצמח מקבל, לא רק איך הוא נראה.' }
+        { id: 'lamp', earth: 'בדיקת אור וצל', earthIcon: 'sun', space: 'מנורות LED מעל הצמחים', spaceIcon: 'gauge', why: 'LED מספקות אור בלי שמש ישירה.' },
+        { id: 'water', earth: 'בדיקת לחות ליד השורשים', earthIcon: 'drop', space: 'כריות שתילה ופתילים למים', spaceIcon: 'drop', why: 'פתילים מובילים מים לשורשים.' },
+        { id: 'monitor', earth: 'מעקב אחרי תנאי הגידול', earthIcon: 'search', space: 'חיישנים ותצלומים במתקן APH', spaceIcon: 'satellite', why: 'כך עוקבים אחרי תנאי הגידול.' }
       ],
-      decoys: [{ space: 'השקיה מלמעלה, כמו בגינה', spaceIcon: 'drop', why: 'בתחנה המים לא נופלים למטה.' }],
+      decoys: [{ space: 'השקיה מלמעלה, כמו בגינה', spaceIcon: 'drop', why: 'בחלל מים לא נשפכים מלמעלה.' }],
       sparkTitle: 'ומה עם מיכל?',
-      spark: 'מה מיכל צריכה לדעת על כל פינה בחממה?',
+      spark: 'איך תבדקו שהמים מגיעים לשורשים?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'כשהתנאים שונים, עוקבים אחרי הצמח כל הזמן.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל מספקים אור ומים באופן מבוקר ועוקבים אחרי הצמחים.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
@@ -258,9 +259,9 @@ export default {
         { icon: 'scale', label: 'מה הם צריכים?', text: 'לדעת את התנאים של כל שתיל, לאורך זמן.' }
       ],
       collected: n => `${n} גילויים בתיק החקירה שלכם`,
-      open: 'מה הייתם בודקים בחממה לפני שמחליטים איך לטפל בשתיל?',
-      ask: ['איפה בחממה הכי חם בצהריים?', 'האם כל השתילים מקבלים אותם מים?', 'המדחום ליד הדלת מתאר את כל החממה?'],
-      hint: 'הסבירו לחבר: למה הגבוה לא בהכרח הבריא?',
+      open: 'מה תבדקו לפני טיפול בשתיל?',
+      ask: ['איפה הכי חם בצהריים?', 'האם כל השתילים מקבלים אותם מים?', 'האם מדחום אחד מתאר את כל החממה?'],
+      hint: 'למה הגבוה לא בהכרח הבריא?',
       replay: 'משחקים שוב',
       back: 'חזרה לכתבה',
       more: 'נושאים נוספים בתחום'

@@ -38,6 +38,10 @@
 .xp-arrow-left::after { right: 100%; top: 50%; transform: translateY(-50%); border-right-color: var(--cyan); }
 .xp-arrow-right::after { left: 100%; top: 50%; transform: translateY(-50%); border-left-color: var(--cyan); }
 .xp-mark-n { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--cyan); color: #021022; font-weight: 900; font-size: .9rem; }
+.xp-mark-glyph { flex: none; display: grid; place-items: center; width: 22px; height: 22px; color: #9cf0ff; }
+.xp-mark-glyph svg { display: block; width: 22px; height: 22px; overflow: visible; }
+.xp-wind-line { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 3; animation: xp-wind-glyph 1.15s linear infinite; }
+@keyframes xp-wind-glyph { to { stroke-dashoffset: -16; } }
 .xp-mark:hover, .xp-mark[aria-pressed="true"] { border-color: var(--warn); background: #0b2140; }
 .xp-mark[aria-pressed="true"].xp-arrow-down::after { border-top-color: var(--warn); }
 .xp-mark[aria-pressed="true"].xp-arrow-up::after { border-bottom-color: var(--warn); }
@@ -86,6 +90,6 @@
   .xp-hud-spacer { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xp-mark, .xp-flow, .xp-scanline, .xp-ping { animation: none; }
+  .xp-mark, .xp-flow, .xp-scanline, .xp-ping, .xp-wind-line { animation: none; }
   .xp-area, .xp-img, .xp-shot img { transition: none; }
 }

@@ -12,13 +12,13 @@ export default {
   image: { src: A('vacation-classroom'), alt: 'כיתה ריקה בחופשה, עם עציצים ליד החלון ועל השולחנות' },
   start: 'געו בסימנים שעל התמונה ובדקו מה קרה לכל עציץ במהלך החופשה.',
   points: [
-    { id: 'start', label: 'תחילת החופשה', at: [58, 38], arrow: 'down', area: [50, 42, 22, 22],
+    { id: 'start', label: 'תחילת החופשה', at: [22, 39], arrow: 'down', area: [10, 28, 27, 36],
       shots: [BEFORE],
       text: 'הכיתה יוצאת לעשרה ימים. צוות בית הספר מטפל בצמחים, אבל אף אחד לא מסתכל עליהם כל הזמן.' },
-    { id: 'time', label: 'הזמן חולף', at: [24, 22], arrow: 'down', area: [4, 26, 36, 42], fx: 'time',
+    { id: 'time', label: 'הזמן חולף', at: [48, 17], arrow: 'down', area: [4, 5, 47, 48], fx: 'time',
       swap: { before: BEFORE, after: AFTER },
       text: 'עשרה ימים עוברים. האור מהחלון, החום בחדר והאדמה משתנים, גם כשהכיתה ריקה. החליפו בין לפני ואחרי.' },
-    { id: 'change', label: 'מה השתנה?', at: [18, 60], arrow: 'up', area: [8, 34, 22, 22],
+    { id: 'change', label: 'מה השתנה?', at: [91, 39], arrow: 'down', area: [77, 28, 21, 39],
       tabsLabel: 'בדקו כל עציץ בנפרד',
       tabs: [
         { label: 'העציץ הגדול', badge: 'עלים שמוטים · אדמה סדוקה',
@@ -31,7 +31,8 @@ export default {
           shot: { src: A('vacation-plants-after'), alt: 'תקריב לעציץ הפורח אחרי החופשה', cap: 'העציץ הפורח אחרי 10 ימים', lens: { pos: '84% 55%', zoom: 2.0 } },
           text: 'חלק מהפרחים והעלים נחלשו. כל צמח מגיב אחרת לאותם עשרה ימים באותה כיתה.' }
       ] },
-    { id: 'remote', label: 'מעקב מרחוק', at: [86, 32], arrow: 'down', area: [80, 36, 18, 24], fx: 'remote',
+    { id: 'remote', label: 'מעקב מרחוק', at: [76, 73], arrow: 'up', area: [66, 48, 31, 42], fx: 'remote',
+      layers: [{ src: 'assets/plants-greenhouse/game/plant-monitoring-sensor.webp', x: 80, y: 50, w: 11 }],
       tabsLabel: 'איך יודעים מה קורה מרחוק?',
       tabs: [
         { label: 'חיישן ליד הצמח', badge: 'מדידת תנאים לאורך זמן',
