@@ -24,10 +24,9 @@ const S1 = {
 };
 const S2 = {
   wait: 'אין קליטה. ההודעה מחכה בתור.',
-  sent: 'קליטה לרגע! נשלחה. אבל הגיעה?',
+  sent: 'נשלחה! לחצו ״מחכים לתשובה״.',
   far: 'רחוק מדי! הילדים לא בטווח ראייה.',
-  climb: 'בחרו נקודה עם קליטה, אך שמרו על קשר עין.',
-  sentNext: 'לחצו ״מחכים לתשובה״: האם ההודעה הגיעה?',
+  climb: 'בחרו נקודה עם קליטה וקשר עין.',
   little: 'עדיין אין קליטה.',
   delivered: 'נמסרה. אבל האם קראה?',
   ack: 'הפתעה! רק תשובה מראה שהבינו.',
@@ -134,7 +133,7 @@ export default {
           s.h = a.v;
           if (a.v === 3) return { toast: ['info', t.far, 3200], prompt: t.climb };
           if (a.v === 1) return { toast: ['info', t.little, 2400], prompt: t.climb };
-          if (a.v === 2) { s.sent = true; return { toast: ['info', t.sent, 3400], prompt: t.sentNext, coach: 'c:ack' }; }
+          if (a.v === 2) { s.sent = true; return { toast: ['info', t.sent, 3400], prompt: t.sent, coach: 'c:ack' }; }
           return {};
         }
         if (a.c === 'ack') {
