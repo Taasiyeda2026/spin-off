@@ -278,8 +278,40 @@ function autoPlay(mission, only) {
       }
       else if (step.mechanic === 'tradeoff') {
         await guess(cfg.predict);
+        const isComfortGroup = cfg.title === 'איפה לחכות עם הקבוצה?';
+        if (isComfortGroup) {
+          const initial = await p.evaluate(() => {
+            const svg = document.querySelector('.trade-view svg');
+            return {
+              canopy: !!svg?.querySelector('.group-canopy image'),
+              shadeVisible: Number(getComputedStyle(svg?.querySelector('.shade-r')).opacity) > .9,
+              shadeLabel: svg?.querySelector('.shade-label text')?.textContent || '',
+              sunVisible: Number(getComputedStyle(svg?.querySelector('.sun-base')).opacity) > .9
+            };
+          });
+          if (!initial.canopy || !initial.shadeVisible || !initial.sunVisible || !initial.shadeLabel.includes('צל מהסוכך'))
+            fail('comfort group: the starting scene must visibly show the sun and the canopy casting shade');
+          else ok('comfort group: sun, canopy and its cast shadow are visible before choosing');
+        }
         const opts = p.locator('.trade-btn');
-        for (let k = 0; k < await opts.count(); k++) { await tap(opts.nth(k)); await wait(2200); if (!k) await shot(`${n}a-option`); }
+        for (let k = 0; k < await opts.count(); k++) {
+          await tap(opts.nth(k)); await wait(2200);
+          if (!k) await shot(`${n}a-option`);
+          if (isComfortGroup && k === 1) {
+            const moved = await p.evaluate(() => {
+              const svg = document.querySelector('.trade-view svg');
+              return {
+                groupMoved: svg?.querySelector('.group')?.style.transform.includes('600px') || false,
+                canopy: !!svg?.querySelector('.group-canopy image'),
+                shadeVisible: Number(getComputedStyle(svg?.querySelector('.shade-r')).opacity) > .9
+              };
+            });
+            if (!moved.groupMoved || !moved.canopy || !moved.shadeVisible)
+              fail('comfort group: choosing to move must place the group under the visible canopy and its shadow');
+            else ok('comfort group: the group moves under the visible canopy and shadow');
+            await shot(`${n}b-move-to-shade`);
+          }
+        }
         if (cfg.need) {   // what matters most: one wrong pick first (it must say why), then the right one
           const ok = cfg.need.options.findIndex(o => o.ok), bad = cfg.need.options.findIndex(o => !o.ok);
           await p.locator('.need-opt').first().waitFor({ state: 'visible', timeout: 9000 });
