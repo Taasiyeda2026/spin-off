@@ -172,7 +172,10 @@ export default {
       conclusion: 'החיסכון תלוי בתנאים, ולכן הם צריכים להיבדק שוב ושוב.',
       rememberKey: 'adapt',
       discovery: { id: 'adapt', icon: 'bolt', text: 'חוסכים כשמתאימים את האור לתנאים, לא כשמחשיכים.' },
-      paths: [{ name: 'too dark in the side corner', demo: [{ c: 'side', v: 'low' }, { toast: /חשוך מדי/ }] }],
+      paths: [
+         { name: 'too dark in the side corner', demo: [{ c: 'side', v: 'low' }, { toast: /חשוך מדי/ }] },
+         { name: 'cloud reveals that the sunny setting is no longer enough', demo: [{ c: 'win', v: 'low' }, { toast: /מספיק אור/ }, { c: 'cloud' }, { toast: /הגיע ענן/ }] }
+       ],
       demo: [{ c: 'win', v: 'low' }, { toast: /פחות חשמל/, what: 'less energy, still enough light' }, { shot: '04a-zones' }, { c: 'cloud' }, { toast: /ענן/, what: 'a cloud changes it' }]
     } }] },
 
