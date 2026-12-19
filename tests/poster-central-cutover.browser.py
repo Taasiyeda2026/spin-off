@@ -44,7 +44,7 @@ def main() -> int:
     assert "גיבוי" in (ARCHIVE / "README.md").read_text(encoding="utf-8")
 
     index = (ROOT / "index.html").read_text(encoding="utf-8")
-    assert 'href="https://taasiyeda2026.github.io/poster-prompt-pitch/app/spacetech/"' in index
+    assert 'href="research.html"' in index
     assert 'href="poster.html"' not in index.split("<nav", 1)[-1].split("</nav>", 1)[0]
 
     bridge = (ROOT / "central-bridge" / "index.html").read_text(encoding="utf-8")
@@ -97,7 +97,7 @@ def main() -> int:
 
             page.goto(f"{base}/index.html", wait_until="domcontentloaded")
             href = page.locator('a.nav-card[aria-label="מרחב חקר"]').get_attribute("href")
-            assert href == CENTRAL
+            assert href == "research.html"
 
             # Live central poster surface still serves the secured access shell.
             page.goto(CENTRAL, wait_until="domcontentloaded")
