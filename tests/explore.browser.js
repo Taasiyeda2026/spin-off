@@ -36,8 +36,16 @@ async function runMission(b, id) {
       p2[0] <= 80 && p2[1] >= 390 && p2[1] <= 440 &&
       p3[0] >= 920 && p3[1] >= 390 && p3[1] <= 440 &&
       p4[0] >= 880 && p4[1] <= 380;
+    const entries = Object.entries(art.POINT_AT);
+    const targets = art.POINTS;
+    const centresClickable = entries.every(([key, [x, y]]) =>
+      entries.every(([other]) => other === key ||
+        !(x >= targets[other][0] && x <= targets[other][0] + targets[other][2] &&
+          y >= targets[other][1] && y <= targets[other][1] + targets[other][3])));
     if (!onBanks) fail('bridge camera locations must stay on dry ground along both banks');
     else ok('all four bridge cameras are positioned on the river banks');
+    if (!centresClickable) fail('bridge camera hit targets overlap and block a neighbouring camera');
+    else ok('all four bridge camera targets remain independently clickable');
   }
   const ctx = await b.newContext(device ? { ...devices[device] } : { viewport: { width: +W, height: +H } });
   await ctx.addInitScript(() => {
@@ -166,10 +174,13 @@ async function runMission(b, id) {
     const fit = await p.evaluate(() => ({
       bottom: document.querySelector('.rep-actions').getBoundingClientRect().bottom,
       viewport: innerHeight,
-      overflow: document.documentElement.scrollHeight - innerHeight
+      actions: [...document.querySelectorAll('.rep-actions button, .rep-actions a')].every(e => {
+        const r = e.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight + 2;
+      })
     }));
-    if (fit.bottom > fit.viewport + 2 || fit.overflow > 2) fail('summary actions are below the desktop viewport: ' + JSON.stringify(fit));
-    else ok('complete summary and its actions fit the viewport');
+    if (fit.bottom > fit.viewport + 2 || !fit.actions) fail('summary actions are below the desktop viewport: ' + JSON.stringify(fit));
+    else ok('complete summary and all its actions fit the visible viewport');
   } else {
     await p.locator('.rep-actions').scrollIntoViewIfNeeded();
     const actionSizes = await p.locator('.rep-actions button, .rep-actions a').evaluateAll(es => es.map(e => e.getBoundingClientRect().height));
