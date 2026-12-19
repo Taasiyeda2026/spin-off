@@ -118,7 +118,7 @@ export default {
       rememberKey: 'pattern',
       discovery: { id: 'pattern', icon: 'search', text: 'שני תנאים שמופיעים יחד מראים דפוס, לא סיבה.' },
       paths: [{ name: 'privacy and exact long-opening pattern', demo: [{ c: 'faces' }, { toast: /לא שומרים/ }, { c: 'people' }, { toast: /יותר מ־30 שניות/ }, { c: 'wind' }, { toast: /יותר מ־30 שניות/ }, { c: 'stand' }, { toast: /יותר מ־30 שניות/ }] }],
-      demo: [{ c: 'faces' }, { toast: /לא שומרים/, what: 'faces are not needed' }, { c: 'people' }, { c: 'wind' }, { shot: '03a-wind' }, { c: 'stand' }, { toast: /באותן פעמים/, what: 'two conditions together' }]
+      demo: [{ c: 'faces' }, { toast: /לא שומרים/, what: 'faces are not needed' }, { c: 'people' }, { c: 'wind' }, { shot: '03a-wind' }, { c: 'stand' }, { toast: /יותר מ־30 שניות/, what: 'same pattern in openings longer than 30 seconds' }]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
