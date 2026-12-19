@@ -9,8 +9,14 @@ export function mount(el, cfg, api) {
   const go = h('button', { class: 'btn btn-primary btn-big brief-go', type: 'button', onclick: () => { api.play('tap'); api.done(); } }, cfg.cta);
   const card = h('div', { class: 'brief-card' },
     h('div', { class: 'brief-from' }, h('span', { class: 'rec', 'aria-hidden': 'true' }), cfg.from),
-    quote, ...lines, mission, go);
-  const screen = h('div', { class: 'brief-screen' }, img, h('div', { class: 'scanline', 'aria-hidden': 'true' }), h('div', { class: 'brief-grid', 'aria-hidden': 'true' }));
+    ...(cfg.quoteOverlay ? [] : [quote]), ...lines, mission, go);
+  const screen = h('div', { class: 'brief-screen' },
+    img,
+    h('div', { class: 'scanline', 'aria-hidden': 'true' }),
+    h('div', { class: 'brief-grid', 'aria-hidden': 'true' }),
+    ...(cfg.quoteOverlay ? [h('div', { class: 'brief-speech' },
+      ...(cfg.quoteSpeaker ? [h('span', { class: 'brief-quote-speaker' }, cfg.quoteSpeaker)] : []),
+      quote)] : []));
   el.append(h('section', { class: 'brief' }, screen, card));
   api.prompt(cfg.mission);
 
