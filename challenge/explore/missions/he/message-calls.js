@@ -40,7 +40,7 @@ const S3 = {
   planned: 'עכשיו המשיכו ובדקו.',
   backHere: 'הקשר חזר איפה שסימנתם! כך הצוות חישב מראש.',
   // the other mark, or a tap on "go" before marking
-  miss: { wait: 'קודם סמנו איפה הקשר יחזור.', backEarly: 'הקשר חזר כבר כאן: הירח כבר לא מסתיר. כך הצוות חישב מראש.' }
+  miss: { wait: 'קודם סמנו איפה הקשר יחזור.', backEarly: 'הנקודה שסימנתם מוקדמת מדי. הירח עדיין הסתיר את כדור הארץ; נסו נקודה אחרת.' }
 };
 
 export default {
@@ -91,8 +91,8 @@ export default {
         if (a.c === 'call') {
           here();
           const sig = ROAD[s.pos].sig;
-          if (!sig) return { toast: ['info', t.none] };
-          if (sig < 2) { Object.assign(s, { calling: true, dropped: true, words: { [s.pos]: '...' } }); return { toast: ['info', fill(t.weak, { a: ROAD[s.pos].name })], play: 'oops' }; }
+          if (!sig) return { toast: ['info', t.none], prompt: t.drive, coach: 'c:drive' };
+          if (sig < 2) { Object.assign(s, { calling: true, dropped: true, words: { [s.pos]: '...' } }); return { toast: ['info', fill(t.weak, { a: ROAD[s.pos].name })], prompt: t.drive, coach: 'c:drive', play: 'oops' }; }
           Object.assign(s, { calling: true, dropped: false, words: {}, said: 0, from: s.pos });
           return { silent: true, lock: true, after: [200, { c: '_say' }] };
         }
@@ -213,7 +213,11 @@ export default {
           if (!s.seen.includes(now)) s.seen.push(now);
           if (now === 1) return { toast: ['info', t.side] };
           if (now === 2) return { toast: ['hint', t.behind, 3600], prompt: t.plan, play: 'oops' };
-          if (now === 3) return { toast: ['hint', s.plan === 3 ? t.backHere : t.miss.backEarly, 4800], done: true, play: 'find' };
+          if (now === 3) {
+            if (s.plan === 3) return { toast: ['hint', t.backHere, 4800], done: true, play: 'find' };
+            s.step = 2; s.plan = null;
+            return { toast: ['info', t.miss.backEarly, 4200], prompt: t.plan, play: 'oops' };
+          }
           return {};
         },
         hints: { go: 'המשיכו במסלול.', plan: 'געו בנקודה במסלול שבה לדעתכם הקשר יחזור.', check: 'המשיכו במסלול ובדקו.' },
@@ -222,7 +226,10 @@ export default {
           if (s.plan === null) return [this.hints.plan, null, 'מאיזו נקודה במסלול רואים שוב את כדור הארץ, בלי שהירח מסתיר?'];
           return [this.hints.check, 'c:go', 'מה יקרה לקשר כשהחללית תצא מהצל של הירח?'];
         },
-        paths: [{ name: 'fly on without a plan', demo: [{ c: 'go' }, { wait: 300 }, { c: 'go' }, { wait: 300 }, { c: 'go' }, { toast: /קודם סמנו/ }] }],
+        paths: [
+          { name: 'fly on without a plan', demo: [{ c: 'go' }, { wait: 300 }, { c: 'go' }, { wait: 300 }, { c: 'go' }, { toast: /קודם סמנו/ }] },
+          { name: 'wrong return point, then correct', demo: [{ c: 'go' }, { c: 'go' }, { k: 'm0' }, { c: 'go' }, { toast: /מוקדמת מדי/ }, { k: 'm3' }, { c: 'go' }, { toast: /חישב מראש/ }] }
+        ],
         demo: [{ c: 'go' }, { toast: /עדיין יש קשר/, what: 'over the Moon, still in touch' }, { c: 'go' }, { toast: /הירח עומד/, what: 'the Moon blocks the signal' }, { shot: '05a-behind' }, { k: 'm3' }, { c: 'go' }, { toast: /חישב מראש/, what: 'contact came back where it was planned' }] },
       where: 'מאחורי הירח אין קשר, אבל יודעים מראש מתי.',
       trueTag: 'זה קורה באמת',

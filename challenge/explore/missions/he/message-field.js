@@ -24,9 +24,9 @@ const S1 = {
 };
 const S2 = {
   wait: 'אין קליטה. ההודעה מחכה בתור.',
-  sent: 'קליטה לרגע! נשלחה. אבל הגיעה?',
+  sent: 'נשלחה, אבל הגיעה? לחצו ״מחכים לתשובה״.',
   far: 'רחוק מדי! הילדים לא בטווח ראייה.',
-  climb: 'עלו בשביל, אבל שמרו על הילדים.',
+  climb: 'בחרו נקודה עם קליטה וקשר עין.',
   little: 'עדיין אין קליטה.',
   delivered: 'נמסרה. אבל האם קראה?',
   ack: 'הפתעה! רק תשובה מראה שהבינו.',
@@ -131,14 +131,14 @@ export default {
         if (a.c === 'send') { s.queued = true; return { toast: ['info', t.wait, 3000], prompt: t.climb }; }
         if (a.c === 'h') {
           s.h = a.v;
-          if (a.v === 3) return { toast: ['info', t.far, 3200] };
-          if (a.v === 1) return { toast: ['info', t.little, 2400] };
-          if (a.v === 2 && !s.sent) { s.sent = true; return { toast: ['info', t.sent, 3400] }; }
+          if (a.v === 3) return { toast: ['info', t.far, 3200], prompt: t.climb };
+          if (a.v === 1) return { toast: ['info', t.little, 2400], prompt: t.climb };
+          if (a.v === 2) { s.sent = true; return { toast: ['info', t.sent, 3400], prompt: t.sent, coach: 'c:ack' }; }
           return {};
         }
         if (a.c === 'ack') {
           if (s.h !== 2) return { toast: ['info', s.h === 3 ? t.far : t.miss.nosig] };
-          s.delivered = true; return { toast: ['info', t.delivered, 2400], lock: true, after: [1800, { c: '_reply' }] };
+          s.delivered = true; return { toast: ['info', t.delivered, 2400], prompt: t.delivered, lock: true, after: [1800, { c: '_reply' }] };
         }
         if (a.c === '_reply') { s.acked = true; return { toast: ['hint', t.ack, 4400], play: 'find', done: true }; }
       },
@@ -154,7 +154,8 @@ export default {
       paths: [
         { name: 'summit: children out of sight', demo: [{ c: 'send' }, { c: 'h', v: 3 }, { toast: /רחוק מדי/ }] },
         { name: 'a little: still no signal', demo: [{ c: 'send' }, { c: 'h', v: 1 }, { toast: /עדיין אין קליטה/ }] },
-        { name: 'wait for the reply in the shade', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 0 }, { c: 'ack' }, { toast: /אין קליטה/ }] }
+        { name: 'wait for the reply in the shade', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 0 }, { c: 'ack' }, { toast: /אין קליטה/ }] },
+        { name: 'change signal then retry delivery', demo: [{ c: 'send' }, { c: 'h', v: 2 }, { c: 'h', v: 1 }, { c: 'h', v: 2 }, { c: 'ack' }, { toast: /רק תשובה/ }] }
       ]
     } }] },
 
@@ -234,7 +235,7 @@ export default {
         ] },
       where: 'הקשר מתעכב, ולא תמיד יש קשר.',
       trueTag: 'זה קורה באמת',
-      trueStory: 'אות למאדים עובר 3 עד 22 דקות. יש קשר ישיר, אבל רוב התמונות עוברות דרך לוויינים.',
+      trueStory: 'פקודה למאדים אורכת 3–22 דקות. תמונות עוברות גם דרך לוויינים.',
       source: 'מקור: NASA ו־ESA',
       promptBridge: 'מה דומה? געו בדבר מהפארק.',
       bridgeQ: 'הפארק והרובוט: אותה חידה',
