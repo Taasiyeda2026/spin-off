@@ -40,7 +40,7 @@ export default {
   title: 'בדיקת גשר',
   article: 'inspect-bridge.html',
   domainHub: 'challenge-inspect.html',
-  sourceUrl: 'https://en.wikipedia.org/wiki/Orbiter_Boom_Sensor_System',
+  sourceUrl: 'https://www.nasa.gov/mission/sts-114/',
   stages: [
     { steps: [{ mechanic: 'briefing', config: {
       image: 'assets/inspect-bridge/scene.webp', imageSmall: 'assets/inspect-bridge/scene-640.webp',
@@ -129,7 +129,10 @@ export default {
       rememberKey: 'banks',
       discovery: { id: 'banks', icon: 'question', text: 'חשוב לדעת גם מה נשאר מוסתר.' },
       demo: [{ c: 'predict', v: 'no' }, { k: 'p1' }, { k: 'p4' }, { k: 'p2' }, { shot: '03a-views' }, { k: 'mid' }, { toast: /מתחת למים/, what: 'the base under the water stays hidden' }],
-      paths: [{ name: 'the water before both banks', demo: [{ k: 'p1' }, { k: 'mid' }, { toast: /משתי הגדות/ }] }]
+      paths: [
+        { name: 'the water before both banks', demo: [{ k: 'p1' }, { k: 'mid' }, { toast: /משתי הגדות/ }] },
+        { name: 'two viewpoints on one bank are not enough', demo: [{ k: 'p1' }, { k: 'p2' }, { k: 'mid' }, { toast: /משתי הגדות/ }] }
+      ]
     } }] },
 
     { steps: [{ mechanic: 'tradeoff', config: {
