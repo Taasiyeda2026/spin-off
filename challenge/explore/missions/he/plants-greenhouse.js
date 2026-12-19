@@ -37,9 +37,9 @@ const S4 = {
   more: 'ומה יקרה עם מים רגילים?'
 };
 const S5 = {
-  led: 'בתחנה אין שמש. מנורות LED מאירות.',
-  water: 'בלי ״למטה״ המים מתקבצים לטיפה. משקים ישר לשורשים.',
-  cam: 'מצלמות וחיישנים עוזרים לחוקרים לעקוב.',
+  led: 'מנורות LED מספקות אור לצמחים גם בלי שמש ישירה.',
+  water: 'ב־Veggie המים מגיעים לשורשים דרך פתילים וכריות שתילה.',
+  cam: 'במתקן APH יש חיישנים ומצלמות למעקב אחרי תנאי הגידול.',
   again: 'כבר בדקתם. מה עוד יש בתא?'
 };
 
@@ -52,7 +52,7 @@ export default {
   title: 'החממה',
   article: 'plants-greenhouse.html',
   domainHub: 'challenge-plants.html',
-  sourceUrl: 'https://www.nasa.gov/missions/station/growing-plants-in-space/',
+  sourceUrl: 'https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/',
   stages: [
     { steps: [{ mechanic: 'briefing', config: {
       image: '../../images/challenges/plants/greenhouse.png',
@@ -206,11 +206,11 @@ export default {
 
     { steps: [{ mechanic: 'transmission', config: {
       title: 'שדר מהחלל',
-      goal: 'גם בתחנת החלל מגדלים צמחים.',
+      goal: 'איך מגדלים צמחים בתחנה בלי שמש ישירה?',
       scene: uid => craftScene(uid, 'shared/space-station', { label: 'תחנת החלל מעל כדור הארץ', w: 330, y: 140 }),
       incoming: 'שדר נכנס מהחלל',
-      promptIncoming: 'מתחברים לתא הגידול בתחנה…',
-      story: 'בתחנה אין שמש בפנים, ואין ״למטה״. איך שתיל יגדל?',
+      promptIncoming: 'מתחברים למתקני הגידול של NASA…',
+      story: 'בתחנה אין שמש ישירה, והמים לא זורמים למטה כמו בגינה. איך הצמחים מקבלים אור ומים?',
       console: { kind: 'sim', play: 'gh-space', title: 'תא הגידול',
         scene: chamberScene, update: chamberUpdate,
         init: { seen: [] },
@@ -228,23 +228,24 @@ export default {
         hint(s) { const next = ['led', 'water', 'cam'].find(x => !s.seen.includes(x)); return [this.hints.look, `k:${next}`, this.hints.thinkLook]; },
         paths: [{ name: 'the same part twice', demo: [{ k: 'led' }, { wait: 300 }, { k: 'led' }, { toast: /כבר בדקתם/ }] }],
         demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /לעקוב/, what: 'followed from Earth' }] },
-      where: 'בתא מודדים אור, מים ומצב הצמח.',
-      trueTag: 'זה קורה באמת',
-      trueStory: 'בתחנת החלל מגדלים צמחים בתא Veggie באור LED. ב־2015 אכלו אסטרונאוטים חסה שגידלו שם. חוקרים עוקבים בצילומים ובמדידות.',
-      source: 'מקור: NASA, גידול צמחים בחלל',
-      promptBridge: 'מצאו לכל דבר מהחממה תאום בתחנה.',
-      bridgeQ: 'החממה ותחנת החלל: אותה חידה',
+      where: 'ב־Veggie יש מנורות LED וכריות שתילה עם פתילים למים. במתקן APH יש חיישנים ומצלמות.',
+      trueTag: 'טכנולוגיה אמיתית של NASA',
+      trueStory: 'ב־Veggie מנורות LED מאירות את הצמחים, ופתילים מעבירים מים לכריות השתילה ולשורשים. במתקן APH יש חיישנים ומצלמות שעוקבים אחרי תנאי הגידול.',
+      source: 'מקורות: NASA — Growing Plants in Space; Plant Biology Hardware',
+      promptBridge: 'התאימו לכל צורך בחממה את הפתרון שעוזר בתחנה.',
+      bridgeQ: 'איך דואגים לאור, למים ולמעקב אחר צמחים בתחנה?',
       earthHead: 'בחממה', earthHeadIcon: 'search',
       spaceHead: 'בתחנה',
       pairs: [
-        { id: 'lamp', earth: 'השתיל שהתארך בצל', earthIcon: 'sun', space: 'מנורות LED בתא', spaceIcon: 'gauge', why: 'בשני המקומות, האור קובע איך השתיל גדל.' },
-        { id: 'probe', earth: 'חיישן לחות בעומק', earthIcon: 'drop', space: 'מצלמות וחיישנים בתא', spaceIcon: 'satellite', why: 'בודקים מה הצמח מקבל, לא רק איך הוא נראה.' }
+        { id: 'lamp', earth: 'בדיקת אור וצל', earthIcon: 'sun', space: 'מנורות LED מעל הצמחים', spaceIcon: 'gauge', why: 'מנורות ה־LED מספקות אור מתאים גם בלי שמש ישירה.' },
+        { id: 'water', earth: 'בדיקת לחות ליד השורשים', earthIcon: 'drop', space: 'כריות שתילה ופתילים למים', spaceIcon: 'drop', why: 'הפתילים מעבירים מים אל כריות השתילה והשורשים.' },
+        { id: 'monitor', earth: 'מעקב אחרי תנאי הגידול', earthIcon: 'search', space: 'חיישנים ותצלומים במתקן APH', spaceIcon: 'satellite', why: 'החיישנים והמצלמות עוזרים לעקוב אחרי תנאי הגידול לאורך זמן.' }
       ],
-      decoys: [{ space: 'השקיה מלמעלה, כמו בגינה', spaceIcon: 'drop', why: 'בתחנה המים לא נופלים למטה.' }],
+      decoys: [{ space: 'השקיה מלמעלה, כמו בגינה', spaceIcon: 'drop', why: 'בחלל המים לא נשפכים מלמעלה; הפתילים מעבירים אותם לשורשים.' }],
       sparkTitle: 'ומה עם מיכל?',
-      spark: 'מה מיכל צריכה לדעת על כל פינה בחממה?',
+      spark: 'איך אפשר לדעת שהמים מגיעים לשורשים ושאור הצמחים מתאים להם?',
       rememberKey: 'space',
-      discovery: { id: 'space', icon: 'satellite', text: 'כשהתנאים שונים, עוקבים אחרי הצמח כל הזמן.' }
+      discovery: { id: 'space', icon: 'satellite', text: 'גם בחלל מספקים אור ומים באופן מבוקר ועוקבים אחרי הצמחים.' }
     } }] },
 
     { steps: [{ mechanic: 'summary', config: {
