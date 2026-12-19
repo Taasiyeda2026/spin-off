@@ -126,7 +126,8 @@ export function photoUpdate(svg, s) {
 // All four camera icons sit on dry ground: two higher and two lower along the banks.
 export const POINT_AT = { p1: [105, 365], p2: [60, 420], p3: [940, 420], p4: [895, 365] };
 // tap targets about 44 px wide even on a phone; kept inside the scene
-export const POINTS = Object.fromEntries(Object.entries(POINT_AT).map(([p, [x, y]]) => { const x0 = Math.max(0, Math.min(880, x - 60)), y0 = y - 60; return [p, [x0, y0, 120, Math.min(120, 540 - y0)]]; }));
+// 84×84 targets cover each camera icon without overlapping the centre of a neighbouring target.
+export const POINTS = Object.fromEntries(Object.entries(POINT_AT).map(([p, [x, y]]) => { const size = 84, x0 = Math.max(0, Math.min(1000 - size, x - size / 2)), y0 = Math.max(0, Math.min(540 - size, y - size / 2)); return [p, [x0, y0, size, size]]; }));
 export const SHOWS = { p1: ['top', 'l'], p2: ['l', 'm'], p3: ['m', 'r'], p4: ['top', 'r'] };
 /** every part of the bridge; the base of the middle pier, under the murky water, is never in SHOWS */
 export const PARTS_N = 5;
