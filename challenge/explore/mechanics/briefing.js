@@ -8,7 +8,7 @@ export function mount(el, cfg, api) {
   const mission = h('p', { class: 'brief-mission' }, cfg.mission);
   const go = h('button', { class: 'btn btn-primary btn-big brief-go', type: 'button', onclick: () => { api.play('tap'); api.done(); } }, cfg.cta);
   const card = h('div', { class: 'brief-card' },
-    h('div', { class: 'brief-from' }, h('span', { class: 'rec', 'aria-hidden': 'true' }), cfg.from),
+    ...(cfg.hideFrom ? [] : [h('div', { class: 'brief-from' }, h('span', { class: 'rec', 'aria-hidden': 'true' }), cfg.from)]),
     ...(cfg.quoteOverlay ? [] : [quote]), ...lines, mission, go);
   const screen = h('div', { class: 'brief-screen' },
     img,
