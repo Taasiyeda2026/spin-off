@@ -232,8 +232,8 @@ function autoPlay(mission, only) {
   return async ({ p, tap, expectToast, next, shot, wait, fail }, label) => {
     // a coach hand may scroll the page smoothly: tap only once the page stands still
     const settle = async () => { let y = -1; for (let i = 0; i < 20; i++) { const n = await p.evaluate(() => scrollY); if (n === y) return; y = n; await wait(120); } };
-    async function demo(list, scope, tagName) {
-      const isComfortStations = mission.id === 'cool-comfort' && step.si === 1;
+    async function demo(list, scope, tagName, stepContext) {
+      const isComfortStations = mission.id === 'cool-comfort' && stepContext?.si === 1;
       let comfortMeasured = false;
       for (const d of list || []) { if (process.env.DBG) console.log('   ·', JSON.stringify(d));
         const sc = p.locator(scope);
@@ -287,7 +287,7 @@ function autoPlay(mission, only) {
             fail('comfort shadow: the cast shadow from the wall must be clearly visible on the ground');
           else ok('comfort shadow: the wall casts a visible, high-contrast shadow on the ground');
         }
-        await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`);
+        await demo(cfg.demo, '.stage', cfg.play, step); await next(`${n}-${cfg.play}`);
       }
       else if (step.mechanic === 'tradeoff') {
         await guess(cfg.predict);
@@ -334,7 +334,7 @@ function autoPlay(mission, only) {
         await next(`${n}-decision`);
       } else if (step.mechanic === 'transmission') {
         await p.locator('.tx-console').waitFor({ state: 'visible', timeout: 9000 });
-        await demo(cfg.console.demo, '.tx-console', cfg.console.play);
+        await demo(cfg.console.demo, '.tx-console', cfg.console.play, step);
         await p.locator('.tw-garden').first().waitFor({ state: 'visible', timeout: 15000 });
         await shot(`${n}b-story`);
         await matchTwins({ p, tap, wait }, cfg);
