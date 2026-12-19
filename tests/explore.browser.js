@@ -274,6 +274,19 @@ function autoPlay(mission, only) {
       const guess = async pr => { if (!pr) return; const o = p.locator('.predict-opt'); await o.first().waitFor({ state: 'visible', timeout: 9000 }); await settle(); await tap(o.first()); await wait(500); };
       if (step.mechanic === 'sim') {
         if (cfg.predict && !(cfg.demo || []).some(d => d.c === 'predict')) await guess(cfg.predict);
+        if (cfg.play === 'comfort-shadow') {
+          const shadow = await p.evaluate(() => {
+            const svg = document.querySelector('.sim-view svg');
+            const wall = svg?.querySelector('.sh-wall');
+            return {
+              wallShadowVisible: Number(wall?.style.opacity || 0) >= .7,
+              wallShadowHasArea: !!wall?.getAttribute('d') && wall.getAttribute('d').length > 20
+            };
+          });
+          if (!shadow.wallShadowVisible || !shadow.wallShadowHasArea)
+            fail('comfort shadow: the cast shadow from the wall must be clearly visible on the ground');
+          else ok('comfort shadow: the wall casts a visible, high-contrast shadow on the ground');
+        }
         await demo(cfg.demo, '.stage', cfg.play); await next(`${n}-${cfg.play}`);
       }
       else if (step.mechanic === 'tradeoff') {
