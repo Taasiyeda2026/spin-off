@@ -114,8 +114,8 @@ export default {
       conclusion: 'רק בעומק רואים מה מקבלים השורשים.',
       rememberKey: 'soil',
       discovery: { id: 'soil', icon: 'drop', text: 'מבחוץ לא תמיד רואים מה הצמח צריך.' },
-      paths: [{ name: 'surface can look wet while depth differs', demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/ }, { c: 'probe', v: 'b' }, { toast: /לח/ }, { c: 'cut' }, { toast: /בעומק יבש/ }] }],
-      demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/, what: 'dry at depth' }, { c: 'probe', v: 'b' }, { shot: '03a-probe' }, { c: 'cut' }, { toast: /בעומק יבש/, what: 'the cutaway shows it' }]
+      paths: [{ name: 'surface can look wet while depth differs', demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/ }, { c: 'probe', v: 'b' }, { toast: /לח/ }, { c: 'cut' }, { toast: /רק למעלה/ }] }],
+      demo: [{ k: 'top-a' }, { k: 'top-b' }, { c: 'probe', v: 'a' }, { toast: /יבש/, what: 'dry at depth' }, { c: 'probe', v: 'b' }, { shot: '03a-probe' }, { c: 'cut' }, { toast: /רק למעלה/, what: 'the cutaway shows it' }]
     } }] },
 
     { steps: [{ mechanic: 'sim', config: {
