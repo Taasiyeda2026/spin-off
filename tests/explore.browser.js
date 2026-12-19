@@ -255,6 +255,11 @@ function autoPlay(mission, only) {
         if (d.k || d.c) await wait(d.pause ?? 350);
         if (isComfortStations && d.c === 'measure') comfortMeasured = true;
         if (isComfortStations && comfortMeasured && d.k === 'c') {
+          // The wind group fades in over 500ms; wait for the visual transition, not just the click.
+          await p.waitForFunction(() => {
+            const el = document.querySelector('.wind-c');
+            return el && Number(getComputedStyle(el).opacity) >= .95;
+          }, null, { timeout: 1500 });
           const windCue = await sc.locator('.wind-c').evaluate(el => ({
             opacity: Number(getComputedStyle(el).opacity),
             animation: getComputedStyle(el.querySelector('path')).animationName
