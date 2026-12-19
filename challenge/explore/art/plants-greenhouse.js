@@ -71,8 +71,8 @@ export function soilScene(uid) {
     return `<g class="pot-${key}">
 ${fade(`out out-${key}`, pot('seedling-healthy', p.x, BASE2, 340), 1)}
 ${fade(`cut cut-${key}`, k.box(P(cut), p.x - 170, BASE2 - 340, 340))}
-${fade(`wet wet-${key}`, `<ellipse cx="${p.x}" cy="${BASE2 - 142}" rx="86" ry="14" fill="#4beeff" opacity=".35"/>${chip(p.x, BASE2 - 190, 'לח מלמעלה', { w: 140 })}`)}
-${fade(`probe probe-${key}`, `${k.box(P('plant-monitoring-sensor'), p.x + 10, BASE2 - 256, 84)}<g transform="translate(${p.x + 144} ${BASE2 - 280})"><rect x="0" y="0" width="34" height="150" rx="10" fill="#0b2140" stroke="#4beeff" stroke-opacity=".6"/><rect class="lvl" x="5" y="${145 - 140 * level}" width="24" height="${140 * level}" rx="6" fill="${p.deep === 'dry' ? '#ff9a5a' : '#4beeff'}"/>${txt(17, 180, p.deep === 'dry' ? 'יבש' : 'לח', 20, { fill: p.deep === 'dry' ? '#ffb27a' : '#8fe9ff' })}</g>`)}
+${fade(`wet wet-${key}`, `<ellipse cx="${p.x}" cy="${BASE2 - 142}" rx="86" ry="14" fill="#4beeff" opacity=".35"/>${chip(p.x, BASE2 - 190, 'פני הקרקע: לחים', { w: 178, size: 16 })}`)}
+${fade(`probe probe-${key}`, `${k.box(P('plant-monitoring-sensor'), p.x + 10, BASE2 - 256, 84)}<g transform="translate(${p.x + 144} ${BASE2 - 280})"><rect x="0" y="0" width="34" height="150" rx="10" fill="#0b2140" stroke="#4beeff" stroke-opacity=".6"/><rect class="lvl" x="5" y="${145 - 140 * level}" width="24" height="${140 * level}" rx="6" fill="${p.deep === 'dry' ? '#ff9a5a' : '#4beeff'}"/>${txt(17, 180, p.deep === 'dry' ? 'יבש בעומק' : 'לח בעומק', 17, { fill: p.deep === 'dry' ? '#ffb27a' : '#8fe9ff' })}</g>`)}
 ${chip(p.x, BASE2 + 26, p.label, { w: 230, size: 17 })}</g>`;
   };
   return k.svg('0 0 1000 560', 'שני עציצים עם שתילים דומים, חיישן לחות וחתך של האדמה', `${k.defs(id)}
@@ -101,8 +101,8 @@ ${fade(`r-tall r-tall-${side}`, pot('seedling-tall-weak', x, BASE3, 285))}</g>`;
   return k.svg('0 0 1000 560', 'שני שתילים מאותו סוג על שולחן ניסוי, ומעל אחד מהם צל או תאורה', `${k.defs(id)}
 ${k.backdrop(A('greenhouse-experiment-background'), 1000, 560)}
 ${grow('a', 330)}${grow('b', 680)}
-${fade('shade', `${k.box(P('greenhouse-shade-screen'), 540, 20, 290)}<path d="M560 150 L620 ${BASE3 - 30} M680 160 L700 ${BASE3 - 30} M790 150 L760 ${BASE3 - 30}" stroke="#0b1a33" stroke-width="38" opacity=".18"/>`)}
-${fade('lamp', `${k.box(P('greenhouse-grow-light'), 560, 30, 240)}<path d="M590 116 L610 ${BASE3 - 40} H750 L770 116Z" fill="#ffe9a8" opacity=".22"/>`)}
+${fade('shade', `<rect x="535" y="20" width="300" height="300" rx="20" fill="#071a33" opacity=".48" stroke="#8ceeff" stroke-width="5" stroke-dasharray="12 8"/>${k.box(P('greenhouse-shade-screen'), 540, 20, 290)}<path d="M560 150 L620 ${BASE3 - 30} M680 160 L700 ${BASE3 - 30} M790 150 L760 ${BASE3 - 30}" stroke="#071a33" stroke-width="48" opacity=".42"/><path d="M550 286H830" stroke="#8ceeff" stroke-width="4" stroke-dasharray="10 8" opacity=".85"/>`)}
+${fade('lamp', `${k.box(P('greenhouse-grow-light'), 560, 30, 240)}<path d="M580 120L610 ${BASE3 - 38}H770L800 120Z" fill="#fff0a8" opacity=".48"/><path d="M610 135L635 ${BASE3 - 42}M680 135V${BASE3 - 42}M750 135L725 ${BASE3 - 42}" stroke="#ffe58a" stroke-width="9" stroke-linecap="round" opacity=".75"/>`)}
 <g transform="translate(500 508)"><rect x="-200" y="-22" width="400" height="44" rx="14" fill="#081a33" opacity=".88"/>${txt(0, 8, 'אותה אדמה · אותם מים · אותו שתיל', 19, { fill: '#cfe6ff', weight: 700 })}</g>
 ${chip(330, 62, 'א׳ · אור רגיל', { w: 170 })}<g class="lab-b">${chip(680, 62, 'ב׳', { w: 170, cls: 'lab-b-tag' })}</g>
 <g class="cal" transform="translate(90 120)"><rect x="-60" y="-50" width="120" height="110" rx="14" fill="#081a33" opacity=".92" stroke="#ffd36b" stroke-opacity=".6"/>${txt(0, -18, 'יום', 20, { fill: '#ffd36b' })}<text class="day" x="0" y="38" text-anchor="middle" font-size="46" font-weight="900" fill="#fff" font-family="${FONT}">0</text></g>`, 'gh-light');
@@ -150,8 +150,8 @@ export function fairUpdate(svg, s) {
 
 // ---------- Act 5 (space console): a growth chamber inside the station ----------
 export const CHAMBER_HITS = [
-  { k: 'led', area: [430, 90, 400, 90], label: 'המנורות בתקרת התא' },
-  { k: 'water', area: [450, 330, 360, 90], label: 'כריות השורשים והמים' },
+  { k: 'led', area: [430, 90, 400, 90], label: 'מנורות ה־LED מעל הצמחים' },
+  { k: 'water', area: [450, 330, 360, 90], label: 'כריות השתילה ופתילי המים' },
   { k: 'cam', area: [820, 170, 110, 120], label: 'המצלמה והחיישנים' }
 ];
 export function chamberScene(uid) {
@@ -161,7 +161,7 @@ ${k.backdrop(A('space-greenhouse-interior'), 1000, 520)}<rect width="1000" heigh
 ${k.put('shared/astronaut', 200, 500, 380)}
 ${k.box(P('space-plant-growth-chamber'), 400, 60, 470)}
 ${fade('beams', `<path d="M480 150 L460 340 H800 L780 150Z" fill="#ff7ad9" opacity=".22"/>${chip(630, 62, 'LED: אין שמש בפנים', { w: 210 })}`)}
-${fade('drop', `<circle cx="620" cy="300" r="22" fill="#8fe9ff" opacity=".85"/><circle cx="612" cy="292" r="6" fill="#fff" opacity=".8"/>${chip(630, 450, 'המים לא נופלים למטה', { w: 230 })}`)}
+${fade('drop', `<rect x="500" y="356" width="310" height="22" rx="10" fill="#174a68" stroke="#8fe9ff" stroke-width="3"/><path d="M540 355V320M620 355V312M700 355V320M780 355V312" stroke="#8fe9ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="8 6"/><g fill="#8fe9ff"><circle cx="540" cy="316" r="8"/><circle cx="620" cy="308" r="8"/><circle cx="700" cy="316" r="8"/><circle cx="780" cy="308" r="8"/></g>${chip(655, 430, 'פתילים מובילים מים לשורשים', { w: 280, size: 17 })}`)}
 ${fade('feed', `<rect x="850" y="190" width="56" height="40" rx="8" fill="#0b2140" stroke="#4beeff" stroke-width="3"/><circle cx="878" cy="210" r="11" fill="none" stroke="#4beeff" stroke-width="3"/><path d="M878 190 Q906 130 936 106" stroke="#4beeff" stroke-width="3" stroke-dasharray="8 8" fill="none"/><circle cx="942" cy="96" r="14" fill="url(#${id('sky')})" stroke="#bfe6ff" stroke-width="2"/>${chip(880, 268, 'נשלח לכדור הארץ', { w: 170 })}`)}`, 'gh-space');
 }
 export function chamberUpdate(svg, s) {
