@@ -227,7 +227,7 @@ export default {
         hints: { look: 'געו בחלק של התא שעוד לא בדקתם.', thinkLook: 'מה שתיל צריך? מה מהם יש בתא?' },
         hint(s) { const next = ['led', 'water', 'cam'].find(x => !s.seen.includes(x)); return [this.hints.look, `k:${next}`, this.hints.thinkLook]; },
         paths: [{ name: 'the same part twice', demo: [{ k: 'led' }, { wait: 300 }, { k: 'led' }, { toast: /כבר בדקתם/ }] }],
-        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /טיפה/, what: 'water makes a ball' }, { k: 'cam' }, { toast: /לעקוב/, what: 'followed from Earth' }] },
+        demo: [{ k: 'led' }, { toast: /LED/, what: 'lamps instead of the sun' }, { k: 'water' }, { toast: /פתילים/, what: 'water is delivered to roots through wicks' }, { k: 'cam' }, { toast: /עוקבים/, what: 'sensors and cameras track growing conditions' }] },
       where: 'ב־Veggie: LED ופתילי מים. ב־APH: חיישנים ומצלמות.',
       trueTag: 'טכנולוגיה אמיתית של NASA',
       trueStory: 'ב־Veggie מנורות LED מאירות את הצמחים ופתילים מובילים מים לשורשים. ב־APH חיישנים ומצלמות עוקבים אחרי תנאי הגידול.',
