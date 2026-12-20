@@ -1,5 +1,5 @@
 const prefix = 'spinoff-magazine-';
-const version = prefix + 'brief3';
+const version = prefix + 'brief4';
 const paths = [
   "../images/challenges/cool/comfort.png",
   "../images/challenges/cool/drink.png",
@@ -219,6 +219,16 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !files.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(version);
+    // Prefer the deployed version of documents, styles and scripts when online.
+    // Keep the precached release as an offline fallback.
+    if (event.request.mode === 'navigate' || /\.(?:html|css|js)$/.test(url.pathname)) {
+      try {
+        const response = await fetch(new Request(event.request, { cache: 'no-cache' }));
+        if (response.ok) return response;
+      } catch {
+        // Offline: fall through to the precached release.
+      }
+    }
     return (await cache.match(url.href)) || fetch(event.request);
   })());
 });
