@@ -1,3 +1,16 @@
+@font-face {
+  font-family: Assistant;
+  src: url(reading/fonts/assistant-hebrew-wght-normal.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url(reading/fonts/noto-sans-arabic-arabic-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 /* Shared challenge UI density. Loaded after component styles on the 66 bank,
    domain and story pages only. Physical layout sizes: no zoom or page scaling. */
 body:is(.challenge-bank,.domain-hub,.navigation-domain,.topic-article,.navigation-article){
@@ -139,3 +152,12 @@ html[lang="ar"] body.challenge-bank .read-more{font-size:12.5px}
   html[lang="ar"] body.challenge-bank .card-description{font-size:15px;line-height:1.75}
   body.challenge-bank .read-more{font-size:14px;min-height:40px}
 }
+
+/* Local type and touch targets on magazine selection pages. */
+body:is(.challenge-bank,.domain-hub,.navigation-domain) { font-family: Assistant, Arial, sans-serif }
+html[lang="ar"] body:is(.challenge-bank,.domain-hub,.navigation-domain) { font-family: "Noto Sans Arabic", Arial, sans-serif }
+body:is(.challenge-bank,.domain-hub,.navigation-domain) .topbar :is(.nav-icon,.lang-switch a) {
+  min-height: 44px;
+  min-width: 44px;
+}
+body:is(.challenge-bank,.domain-hub,.navigation-domain) .cards .challenge-card .read-more { min-height: 44px }

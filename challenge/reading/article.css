@@ -11,54 +11,82 @@
   font-display: swap;
 }
 
-/* Loaded only by the individual stories. */
-.topic-article {
-  --teal: #086562;
-  --ink: #102d49;
-  --radius: 14px;
-  background: #faf9f5;
-  color: var(--ink);
-  font-family: Assistant, Arial, sans-serif;
+body { background:radial-gradient(ellipse at 8% 0%,rgba(47,83,215,.22),transparent 36%),radial-gradient(ellipse at 88% 18%,rgba(0,158,236,.15),transparent 36%),linear-gradient(180deg,#020713 0%,#041024 55%,#030817 100%); color: #ecf8ff; min-height: 100vh }
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(circle,#b9eaff 1px,transparent 1.5px),radial-gradient(circle,#89a1ff 1px,transparent 1.6px);background-size:137px 137px,239px 239px;background-position:26px 44px,91px 16px;z-index:0}
+.article-wrap { position: relative }
+/* Shared magazine typography and controls. */
+body {
+  font: 16px/1.5 Assistant, Arial, sans-serif;
+  overflow-wrap: anywhere;
 }
-.topic-article :lang(ar), .topic-article:lang(ar) {
+body:lang(ar), body :lang(ar) {
   font-family: "Noto Sans Arabic", Arial, sans-serif;
   letter-spacing: normal;
+  line-height: 1.6;
 }
-.topic-article .article-wrap { max-width: 840px }
-.topic-article .kicker { margin-block: 1.2rem .4rem; font-size: 1rem }
-.topic-article h1 { font-size: clamp(1.65rem,3.6vw,2.6rem); margin: 0 0 .32em; line-height: 1.32 }
-.topic-article h2 { font-size: clamp(1.25rem,2.5vw,1.5rem); line-height: 1.45 }
-.topic-article .lead { font-size: clamp(1.08rem,2vw,1.3rem); font-weight: 600; max-width: 42em }
-.topic-article .article-figure { margin: 1rem 0 1.35rem }
-.topic-article .article-figure img { aspect-ratio: 16/9; border-radius: var(--radius) }
-.topic-article .prose { max-width: 580px; font-size: clamp(1.0625rem,1.7vw,1.1875rem); line-height: 1.6 }
-.topic-article .prose:lang(ar) { font-size: clamp(1rem,1.5vw,1.08rem); line-height: 1.8 }
+body main { max-width: 1050px }
+body h1 { font-size: clamp(26px, 3vw, 31px); line-height: 1.35; margin: 12px 0 }
+body h2 { font-size: 20px; margin: 16px 0 6px; color: #88ecff }
+body p + p { margin-top: 10px }
+body a { color: #88ecff }
+body a:focus-visible { outline: 3px solid #4beeff; outline-offset: 3px }
+body .topbar, body .page-footer { border-color: #285071; flex-wrap: wrap; padding-block: 8px }
+body .page-footer { margin-top: 18px; font-size: 13px }
+body .nav-icon, body .lang-switch a { min-width: 44px; min-height: 44px; display: grid; place-items: center }
+body .nav-icon:hover { background: #0a2140 }
+body .lang-switch [aria-current] { color: white; border-bottom: 2px solid #4beeff }
+.topic-article .article-wrap { max-width: 1050px; padding-inline: clamp(14px, 3vw, 30px) }
+.topic-article .kicker { color: #b9d3e5 }
+.kicker, .reader-actions, .next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 12px 0;
+  justify-content: space-between;
+}
+.topic-article a:not(.nav-icon) { display: inline-flex; align-items: center; min-height: 44px }
+.topic-article .prose { max-width: none; font-size: 16px; line-height: 1.5; margin: 16px 0 }
 .topic-article .prose > p:first-child { font-size: inherit }
-.topic-article .prose > h2 { color: var(--teal) }
-.topic-article .detail { max-width: 450px; margin: 1.1em auto }
-.topic-article .findings, .topic-article .pair {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
-  margin: 1.1em 0;
+.topic-article .lead { font-size: 20px; color: #b9d3e5; margin-bottom: 12px }
+.topic-article figure img { object-fit: contain; aspect-ratio: auto; max-height: 290px }
+.article-figure, .detail { float: left; width: 38%; margin: 0 20px 10px 0; clear: left }
+.detail { float: right; clear: both; margin: 12px 0 12px 20px }
+.story, .findings, .pair { display: grid; gap: 16px; align-items: center; grid-template-columns: 38% 1fr }
+.story img { width: 100%; aspect-ratio: 4/3; object-fit: contain; height: auto; background: #020918; border-radius: 12px }
+.story p { max-width: 55ch }
+.findings, .pair { clear: both; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; margin: 16px 0 }
+.topic-article .findings { padding: 0; border: none; font-weight: normal }
+.topic-article section {
+  margin: 16px 0;
+  padding: 12px 16px;
+  background: #0a2140;
+  border: 1px solid #285071;
+  border-radius: 14px;
 }
-.topic-article .findings { padding: 0; border: 0; font-weight: 400 }
-.findings section { padding: .85em; background: #e1f2ec; border-radius: var(--radius) }
-.findings section + section { background: #fbedda }
-.topic-article .findings h2 { margin: 0 0 .45em; font-size: 1.14em }
-.topic-article .space, .topic-article .question { padding: clamp(16px,3vw,26px); margin-block: 1.1em }
-.topic-article .space { background: #102d49; border-radius: var(--radius); margin-bottom: 0 }
-.topic-article .pair img { aspect-ratio: 1.6; object-fit: cover; width: 100%; height: auto }
-.topic-article .pair { margin: .85em 0 }
-.topic-article figcaption { font-weight: 600; font-size: .86em; margin-top: .3em }
-.topic-article .credit { font-size: max(.8125rem,.78em); color: #c8dbea; margin: .65em 0 }
-.topic-article .comparison { border-top: 1px solid #537185; margin-top: .8em; padding-top: .8em }
-.topic-article .comparison h2 { font-size: 1.15em }
-.topic-article .question { background: #e1f2ec; border-inline-start: 5px solid var(--teal) }
-.topic-article .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8em; font-size: .92em; border-top: 1px solid #ccd5d5; padding-top: 1em }
-.topic-article .explore-entry { margin: 0; background: var(--ink); color: white; box-shadow: none; border-radius: 12px; font-size: 1rem; max-width: 100% }
-@media (max-width: 600px) {
-  .topic-article .findings, .topic-article .pair { grid-template-columns: 1fr }
-  .topic-article .topbar { flex-wrap: wrap }
-  .topic-article .next { flex-direction: column }
+.topic-article .findings section { margin: 0 }
+.topic-article .question { border-inline-start: 3px solid #4beeff; background: #07172d }
+.topic-article section h2 { margin: 0 0 4px; font-size: 18px; color: #88ecff }
+.comparison { margin-top: 16px; padding-top: 12px; border-top: 1px solid #285071 }
+.topic-article .pair img { aspect-ratio: 1.63 }
+figcaption, .credit { font-size: 13px; color: #b9d3e5; margin-top: 5px }
+.topic-article small { margin-top: 10px; font-size: 14px }
+.mode-link, .explore-entry, .next a {
+  padding: 8px 16px;
+  border: 1px solid #4beeff;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
 }
+.brief .mode-link, .mode-link:hover, .explore-entry:hover, .next a:hover {
+  background: #4beeff;
+  color: #020918;
+}
+.brief .mode-link:hover { background: #ecf8ff }
+@media (max-width: 680px) {
+  .story, .findings, .pair { grid-template-columns: 1fr }
+  .article-figure, .detail, .story img { float: none; width: 100%; max-width: 400px; margin: 10px auto }
+  .story img { margin-block: 0 }
+  .reader-actions, .next { justify-content: center }
+}
+.topic-article .space { display: flow-root }
