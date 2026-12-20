@@ -86,6 +86,8 @@
   const brief = element('article', '', 'brief');
   const story = element('div', '', 'story');
   story.append(cover.cloneNode(), element('p', copy.story));
+  const kicker = article.querySelector('.kicker');
+  if (kicker) brief.append(kicker.cloneNode(true));
   brief.append(element('h1', copy.title), story);
   for (const [key, label] of [['space', labels[0]], ['challenge', labels[1]]]) {
     const section = element('section', '', key === 'space' ? 'space' : 'question');
