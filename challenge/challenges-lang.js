@@ -19,7 +19,8 @@
   if (requested !== pageLanguage) {
     var filename = window.location.pathname.split("/").pop() || "challenges.html";
     var destination = new URL(pageLanguage === "he" ? "ar/" + filename : "../" + filename, window.location.href);
-    destination.search = "?lang=" + encodeURIComponent(requested);
+    destination.search = location.search;
+    destination.searchParams.set("lang", requested);
     destination.hash = window.location.hash;
     window.location.replace(destination.href);
   }
