@@ -8,6 +8,16 @@
     ? ['في الفضاء أيضًا', 'تحدّينا', 'لقراءة المقال الكامل والتعمّق', 'العودة إلى الملخص', 'العودة إلى المجلة']
     : ['גם בחלל', 'האתגר שלנו', 'לכתבה המלאה ולהעמקה', 'חזרה לתקציר', 'חזרה למגזין'];
 
+  // Distinguish the six interactive illustrations from playable missions.
+  const explainers = new Set(['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature', 'reuse-water', 'reuse-materials']);
+  if (lang === 'he' && explainers.has(id)) {
+    const entry = document.querySelector('a.explore-entry');
+    if (entry) {
+      entry.classList.add('explore-entry--explainer');
+      entry.textContent = 'להמחשה אינטראקטיבית';
+    }
+  }
+
   const copy = window.articleSummaries?.find(item => item.id === id)?.[lang];
   if (!copy) return;
   const magazine = article.querySelector('.kicker a');
