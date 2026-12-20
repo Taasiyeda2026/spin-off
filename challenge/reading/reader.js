@@ -5,8 +5,8 @@
   const id = url.pathname.split('/').pop().replace(/\.html$/, '');
   const full = url.searchParams.get('view') === 'full' || url.hash === '#sources';
   const labels = lang === 'ar'
-    ? ['في الفضاء أيضًا', 'تحدّينا', 'لقراءة المقال الكامل والتعمّق', 'العودة إلى الملخص', 'العودة إلى المجلة']
-    : ['גם בחלל', 'האתגר שלנו', 'לכתבה המלאה ולהעמקה', 'חזרה לתקציר', 'חזרה למגזין'];
+    ? ['في الفضاء أيضًا', 'تحدّينا', 'المقال الكامل', 'الملخص', 'المجلة']
+    : ['גם בחלל', 'האתגר שלנו', 'לכתבה המלאה', 'לתקציר', 'למגזין'];
 
   // Distinguish the six interactive illustrations from playable missions.
   const explainers = new Set(['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature', 'reuse-water', 'reuse-materials']);
@@ -31,6 +31,11 @@
     return node;
   }
 
+  const mini = lang === 'ar'
+    ? { explore: 'فضاء البحث', explain: 'محاكاة تفاعلية', sources: 'المصادر', next: 'المقال التالي' }
+    : { explore: 'למרחב החקר', explain: 'להמחשה', sources: 'מקורות', next: 'לכתבה הבאה' };
+  const entryLink = document.querySelector('a.explore-entry');
+  if (entryLink) entryLink.textContent = explainers.has(id) ? mini.explain : mini.explore;
   const mode = element('a', labels[full ? 3 : 2], 'mode-link');
   url.hash = '';
   if (full) url.searchParams.delete('view');
@@ -44,7 +49,21 @@
       next.prepend(entry);
       if (oldNav && !oldNav.children.length) oldNav.remove();
     }
-    if (next) next.prepend(mode);
+    if (next) {
+      next.prepend(mode);
+      for (const link of next.querySelectorAll('a')) {
+        if (link === mode || link === entry) continue;
+        const target = new URL(link.href);
+        const original = link.textContent.trim();
+        if (target.hash === '#sources') link.textContent = mini.sources;
+        else if (target.pathname.endsWith('/challenges.html')) link.textContent = labels[4];
+        else if (target.pathname.endsWith('.html')) {
+          link.textContent = mini.next;
+          link.title = original;
+          link.setAttribute('aria-label', original);
+        }
+      }
+    }
     // Group only contiguous paragraphs; never move text across a heading.
     const prose = article.querySelector('.prose');
     const intro = article.querySelector('.article-figure');
@@ -89,10 +108,14 @@
   const kicker = article.querySelector('.kicker');
   if (kicker) brief.append(kicker.cloneNode(true));
   brief.append(element('h1', copy.title), story);
+  const storyText = element('div', '', 'story-text');
+  storyText.append(story.querySelector('p'));
+  story.append(storyText);
   for (const [key, label] of [['space', labels[0]], ['challenge', labels[1]]]) {
     const section = element('section', '', key === 'space' ? 'space' : 'question');
     section.append(element('h2', label), element('p', copy[key]));
-    brief.append(section);
+    if (key === 'space') storyText.append(section);
+    else brief.append(section);
   }
   brief.append(actions);
   article.replaceWith(brief);
