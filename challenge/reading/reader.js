@@ -37,15 +37,14 @@
   else url.searchParams.set('view', 'full');
   mode.href = url.href;
   if (full) {
-    const kicker = article.querySelector('.kicker');
     const next = article.querySelector('.next');
-    if (kicker) kicker.append(mode);
     const entry = document.querySelector('a.explore-entry');
     if (entry && next) {
       const oldNav = entry.closest('nav');
       next.prepend(entry);
       if (oldNav && !oldNav.children.length) oldNav.remove();
     }
+    if (next) next.prepend(mode);
     // Group only contiguous paragraphs; never move text across a heading.
     const prose = article.querySelector('.prose');
     const intro = article.querySelector('.article-figure');

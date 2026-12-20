@@ -68,9 +68,10 @@ body .lang-switch [aria-current] { color: white; border-bottom: 2px solid #4beef
 .topic-article .question { border-inline-start: 3px solid #4beeff; background: #07172d }
 .topic-article section h2 { margin: 0 0 4px; font-size: 18px; color: #88ecff }
 .comparison { margin-top: 16px; padding-top: 12px; border-top: 1px solid #285071 }
-.topic-article .pair img { aspect-ratio: 1.63 }
+
 figcaption, .credit { font-size: 13px; color: #b9d3e5; margin-top: 5px }
 .topic-article small { margin-top: 10px; font-size: 14px }
+.topic-article small a { max-width: 100%; unicode-bidi: isolate }
 .mode-link, .explore-entry, .next a {
   padding: 8px 16px;
   border: 1px solid #4beeff;
@@ -78,16 +79,15 @@ figcaption, .credit { font-size: 13px; color: #b9d3e5; margin-top: 5px }
   font-weight: 700;
   text-decoration: none;
 }
-.brief .mode-link, .mode-link:hover, .explore-entry:hover, .next a:hover {
+.topic-article .mode-link, .mode-link:hover, .explore-entry:hover, .next a:hover {
   background: #4beeff;
   color: #020918;
 }
-.brief .mode-link:hover { background: #ecf8ff }
+.topic-article .mode-link:hover { background: #ecf8ff }
 @media (max-width: 680px) {
   .story, .findings, .pair { grid-template-columns: 1fr }
   .article-figure, .detail, .story img { float: none; width: 100%; max-width: 400px; margin: 10px auto }
   .story img { margin-block: 0 }
-  .reader-actions, .next { justify-content: center }
 }
 .topic-article .space { display: flow-root }
 
@@ -106,13 +106,13 @@ figcaption, .credit { font-size: 13px; color: #b9d3e5; margin-top: 5px }
 .topic-article .reader-actions, .topic-article .next {
   justify-content: flex-start; gap: 8px; margin-block: 12px;
 }
-.topic-article .reader-actions a, .topic-article .next a { max-width: 100%; min-height: 44px; padding: 6px 12px }
+.topic-article .reader-actions a, .topic-article .next a { max-width: 100%; min-height: 44px; padding: 6px 12px; text-align: center; justify-content: center }
 .topic-article .reader-back { text-decoration: underline; padding-inline: 12px }
 .topic-article .brief section { margin-block: 10px; padding: 10px 14px }
 .topic-article .brief h1 { margin-block: 10px }
 .topic-article .brief .explore-entry, .topic-article .next .explore-entry { background: #0a2140; color: #88ecff }
 .topic-article .kicker { justify-content: flex-start; gap: 8px }
-.topic-article .kicker .mode-link { margin-inline-start: auto }
+
 @media (min-width: 681px) {
   .topic-article .article-intro, .topic-article .article-detail-row {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
@@ -123,5 +123,11 @@ figcaption, .credit { font-size: 13px; color: #b9d3e5; margin-top: 5px }
 }
 @media (max-width: 680px) {
   .topic-article .story img { max-width: 400px; margin-inline: auto }
-  .topic-article .reader-actions, .topic-article .next { justify-content: flex-start }
+  .topic-article .reader-actions, .topic-article .next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    align-items: stretch;
+  }
+  .topic-article .next a:last-child { grid-column: 1 / -1 }
+  .topic-article .article-intro, .topic-article .article-detail-row { margin-block: 12px }
 }
