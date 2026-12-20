@@ -5,8 +5,8 @@
   const id = url.pathname.split('/').pop().replace(/\.html$/, '');
   const full = url.searchParams.get('view') === 'full' || url.hash === '#sources';
   const labels = lang === 'ar'
-    ? ['في الفضاء أيضًا', 'تحدّينا', 'المقال الكامل', 'الملخص', 'المجلة']
-    : ['גם בחלל', 'האתגר שלנו', 'לכתבה המלאה', 'לתקציר', 'למגזין'];
+    ? ['في الفضاء أيضًا', 'تحدّينا', 'قراءة المقال الكامل', 'الملخص', 'العودة إلى المجالات']
+    : ['גם בחלל', 'האתגר שלנו', 'לכתבה המלאה', 'לתקציר', 'חזרה לתחומים'];
 
   // Distinguish the six interactive illustrations from playable missions.
   const explainers = new Set(['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature', 'reuse-water', 'reuse-materials']);
@@ -32,10 +32,10 @@
   }
 
   const mini = lang === 'ar'
-    ? { explore: 'فضاء البحث', explain: 'محاكاة تفاعلية', sources: 'المصادر', next: 'المقال التالي' }
+    ? { explore: 'إلى مساحة الاستكشاف', explain: 'محاكاة تفاعلية', sources: 'المصادر', next: 'المقال التالي' }
     : { explore: 'למרחב החקר', explain: 'להמחשה', sources: 'מקורות', next: 'לכתבה הבאה' };
   const entryLink = document.querySelector('a.explore-entry');
-  if (entryLink) entryLink.textContent = explainers.has(id) ? mini.explain : mini.explore;
+  if (entryLink) entryLink.textContent = mini.explore;
   const mode = element('a', labels[full ? 3 : 2], 'mode-link');
   url.hash = '';
   if (full) url.searchParams.delete('view');
