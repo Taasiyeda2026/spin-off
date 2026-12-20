@@ -9,6 +9,10 @@
       if (key === 'view' && !link.closest('.lang-switch')) continue;
       for (const value of url.searchParams.getAll(key)) target.searchParams.append(key, value);
     }
+    if (link.closest('.lang-switch') && url.hash === '#sources') {
+      target.searchParams.set('view', 'full');
+      target.hash = url.hash;
+    }
     link.href = target;
   }
 

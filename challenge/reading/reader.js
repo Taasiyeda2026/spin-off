@@ -37,15 +37,52 @@
   else url.searchParams.set('view', 'full');
   mode.href = url.href;
   if (full) {
-    article.querySelector('.kicker').append(mode.cloneNode(true));
-    article.querySelector('.next').append(mode);
+    const next = article.querySelector('.next');
+    const entry = document.querySelector('a.explore-entry');
+    if (entry && next) {
+      const oldNav = entry.closest('nav');
+      next.prepend(entry);
+      if (oldNav && !oldNav.children.length) oldNav.remove();
+    }
+    if (next) next.prepend(mode);
+    // Group only contiguous paragraphs; never move text across a heading.
+    const prose = article.querySelector('.prose');
+    const intro = article.querySelector('.article-figure');
+    if (prose && intro && intro.nextElementSibling === prose) {
+      const paragraphs = [];
+      for (let node = prose.firstElementChild; node && node.tagName === 'P'; node = node.nextElementSibling) paragraphs.push(node);
+      if (paragraphs.length) {
+        const row = element('div', '', 'article-intro');
+        const copyBlock = element('div');
+        paragraphs[0].before(row);
+        row.append(copyBlock, intro);
+        copyBlock.append(...paragraphs);
+      }
+    }
+    for (const figure of article.querySelectorAll('.prose > figure.detail')) {
+      const paragraphs = [];
+      for (let node = figure.nextElementSibling; node && node.tagName === 'P'; node = node.nextElementSibling) paragraphs.push(node);
+      if (!paragraphs.length) continue;
+      const row = element('div', '', 'article-detail-row');
+      const copyBlock = element('div');
+      figure.before(row);
+      row.append(copyBlock, figure);
+      copyBlock.append(...paragraphs);
+    }
     return;
   }
 
-  const back = element('a', labels[4]);
+  const back = element('a', labels[4], 'reader-back');
   back.href = magazine.href;
   const actions = element('nav', '', 'reader-actions');
-  actions.append(mode, back);
+  const entry = document.querySelector('a.explore-entry');
+  actions.append(mode);
+  if (entry) {
+    const oldNav = entry.closest('nav');
+    actions.append(entry);
+    if (oldNav && !oldNav.children.length) oldNav.remove();
+  }
+  actions.append(back);
   const brief = element('article', '', 'brief');
   const story = element('div', '', 'story');
   story.append(cover.cloneNode(), element('p', copy.story));
