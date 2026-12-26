@@ -83,33 +83,29 @@
   function showArticle() {
     kicker.remove();
     heroCopy.append(...article.querySelectorAll(':scope > h1, :scope > .lead'));
+    hero.firstElementChild.append(article.querySelector('.article-figure'));
     article.prepend(hero);
 
     const prose = article.querySelector('.prose');
-    // Rows group only neighbouring paragraphs; text never moves across a heading.
-    const paragraphsFrom = (node, step) => {
-      const found = [];
-      for (; node?.tagName === 'P'; node = node[step]) found.push(node);
-      return step === 'previousElementSibling' ? found.reverse() : found;
-    };
-    const makeRow = (className, before, paragraphs, side) => {
-      const row = element('div', className);
-      before.before(row);
-      row.append(element('div', '', ...paragraphs), ...(side ? [side] : []));
-    };
+    // One reading column with every paragraph in its order; pictures and findings fill the column beside it.
+    const text = element('div', 'story-text');
+    const side = element('div', 'story-side');
+    const space = prose.querySelector(':scope > .space');
+    const story = [...prose.children].slice(0, [...prose.children].findIndex(n => n.matches('.space, .question, .next')));
+    for (const node of story) (node.matches('figure.detail, .findings') ? side : text).append(node);
+    prose.prepend(element('div', 'story-grid', text, side));
 
-    const intro = paragraphsFrom(prose.firstElementChild, 'nextElementSibling');
-    const pull = intro.at(-1)?.matches('.pull') ? intro.pop() : null;
-    if (intro.length) makeRow('article-intro', intro[0], intro, pull);
-
-    for (const figure of prose.querySelectorAll(':scope > figure.detail')) {
-      const paragraphs = paragraphsFrom(figure.previousElementSibling, 'previousElementSibling');
-      if (figure.nextElementSibling?.tagName === 'P') paragraphs.push(figure.nextElementSibling);
-      if (paragraphs.length) makeRow('detail-row', figure, paragraphs, figure);
+    if (space) {
+      const comparison = space.querySelector('.comparison');
+      const words = element('div', 'space-text', ...[...space.children].filter(n => n !== comparison && n.id !== 'sources'));
+      const pair = comparison?.querySelector('.pair');
+      const pictures = element('div', 'space-pictures', ...(pair ? [pair] : []));
+      if (comparison) {
+        pictures.append(...comparison.querySelectorAll(':scope > .detail'));
+        words.append(comparison);
+      }
+      space.prepend(element('div', 'space-grid', words, pictures));
     }
-    const findings = prose.querySelector(':scope > .findings');
-    const ending = paragraphsFrom(findings?.previousElementSibling, 'previousElementSibling');
-    if (ending.length) makeRow('story-end', findings, ending, findings);
 
     const question = prose.querySelector('.question');
     if (question) fillChallenge(question);
@@ -118,7 +114,7 @@
     if (next) {
       const nextArticle = [...next.querySelectorAll('a')].find(a => a.getAttribute('href') !== '#sources' && !new URL(a.href).pathname.endsWith('/challenges.html'));
       if (nextArticle) {
-        nextArticle.textContent = nextArticle.textContent.replace('←', '').trim().replace(/\s*·\s*/, ': ');
+        nextArticle.textContent = nextArticle.textContent.split('·')[0].replace('←', '').trim();
         nextArticle.classList.add('next-article');
       }
       next.replaceChildren(...(nextArticle ? [nextArticle] : []), element('div', 'small-links', mode, back));
@@ -138,16 +134,15 @@
   }
 
   function showSummary() {
-    heroCopy.append(element('h1', '', copy.title));
+    heroCopy.append(element('h1', '', copy.title), element('p', 'story', copy.story));
     hero.firstElementChild.append(cover.cloneNode());
     const question = element('section', 'question', element('h2', '', labels.challenge), element('p', '', copy.challenge));
     fillChallenge(question);
     article.replaceWith(element('article', 'brief',
       hero,
       element('div', 'brief-body',
-        element('p', 'story', copy.story),
-        element('section', 'space', element('h2', '', labels.space), element('p', '', copy.space))),
-      question,
+        element('section', 'space', element('h2', '', labels.space), element('p', '', copy.space)),
+        question),
       element('nav', 'reader-actions', mode, back)));
   }
 })();
