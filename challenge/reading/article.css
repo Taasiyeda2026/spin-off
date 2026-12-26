@@ -234,7 +234,8 @@
 .topic-article .comparison { margin-top: 32px }
 .topic-article .comparison h2 { margin-bottom: 16px; color: inherit; font-size: 25px }
 .topic-article .comparison p { margin-top: 28px }
-.topic-article .comparison > .detail { max-width: 640px; margin-top: 24px }
+.topic-article .comparison > .detail { margin-top: 24px }
+.topic-article .comparison > .detail img { aspect-ratio: 8 / 5 }
 .topic-article .pair { display: grid; gap: 24px }
 .topic-article .pair img { aspect-ratio: 8 / 5 }
 .topic-article figcaption { margin-top: 10px; font-weight: 700 }
@@ -347,6 +348,9 @@
   .topic-article .detail-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) }
   .topic-article .story-end { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) }
   .topic-article .prose > .findings, .topic-article .pair { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  /* A third picture shares its row with the closing sentence. */
+  .topic-article .comparison:has(> .detail) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: center }
+  .topic-article .comparison:has(> .detail) > :is(h2, .pair) { grid-column: 1 / -1 }
   .topic-article .versus { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr) }
   .topic-article .question { grid-template-columns: minmax(0, 1fr) auto }
   .topic-article .question::after { width: 217px; height: 380px }
