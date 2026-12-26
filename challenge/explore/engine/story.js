@@ -31,8 +31,9 @@ import { h, svgFrom, wait } from './dom.js';
 const STEPS = ['opening', 'experiment1', 'experiment2', 'space', 'ending'];
 const DOT = { opening: 0, experiment1: 1, experiment2: 1, space: 2, ending: 3 };
 
-const line = d => svgFrom(`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
-const ARROW = 'M5 12h14M13 6l6 6-6 6', BULB = 'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4z';
+export const line = d => svgFrom(`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`);
+export const ARROW = 'M5 12h14M13 6l6 6-6 6';
+const BULB = 'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4z';
 const asset = name => { const [g, n] = name.includes('/') ? name.split('/') : ['shared', name]; return new URL(`../assets/${g}/game/${n}.webp`, import.meta.url).href; };
 const site = path => new URL(`../../../${path}`, import.meta.url).href;
 
@@ -62,7 +63,7 @@ export function speech(text) {
 }
 /** A number with its degree sign is an island of its own direction: 28°C, never C°28. A hyphen before it belongs to the
  *  word (ל-12°), so it stays outside and never reads as a minus. The words stay as they are. */
-const spell = text => text.split(/(\d+(?:[.,:]\d+)*(?:°C?|%)?)/).map((x, i) => i % 2 ? h('bdi', { dir: 'ltr' }, x) : x);
+export const spell = text => text.split(/(\d+(?:[.,:]\d+)*(?:°C?|%)?)/).map((x, i) => i % 2 ? h('bdi', { dir: 'ltr' }, x) : x);
 /** The sentences of a line; what is said inside quotation marks stays in one piece. */
 export function sentences(text) {
   const out = [];

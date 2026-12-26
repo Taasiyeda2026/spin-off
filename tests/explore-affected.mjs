@@ -49,6 +49,7 @@ for (const f of files) {
   // the CI wiring itself (workflow, this picker, the picture check) changes no game: one game on every screen size proves the run works
   if (f === '.github/workflows/explore-checks.yml' || f === 'tests/explore-affected.mjs' || f === 'tests/explore-assets.check.py') { picked.add(SMOKE); continue; }
   // checks with a step of their own, run on every pull request here; the playthrough never loads them
+  if (/^challenge\/explore\/explainers?\//.test(f)) continue;   // the interactive illustrations: their own check, never the games
   if (f === 'tests/explore-explainers.browser.js' || f === 'tests/explore-budget.mjs') continue;
   if ((m = f.match(/^challenge\/(?:ar\/)?([a-z0-9-]+)\.html$/)) && ALL.includes(m[1])) { if (!stampOnly(f)) picked.add(m[1]); continue; }
   if (stampOnly(f)) continue;

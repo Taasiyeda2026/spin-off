@@ -3,6 +3,8 @@
 ## המסך החדש (התקן הקובע)
 משחק שיש לו קובץ ב־`stories/` עובד במסך הזה: `observe-nest`, `cool-comfort`, `cool-drink`, `cool-food`, `inspect-bridge`, `inspect-pipe`, `inspect-pole`, `leak-door`, `leak-light`, `leak-water`, `message-broadcast`, `message-calls`, `message-field`, `navigation-equipment`, `plants-greenhouse`, `reuse-lights`. אלה כל 16 המשחקים. הקבצים ב־`missions/he` והמסך הקודם, שמתואר מ״המסך הקודם״ והלאה, כבר לא נטענים. בכל סתירה, החלק הזה קובע.
 
+ששת ההסברים (`explainer/explainer.js`) עובדים באותה מעטפת, בעברית ובערבית: התמונה והסימנים ב־`explainers/<id>.js`, הטקסטים המאושרים ב־`explainers/<lang>/<id>.js`. הבדיקה שלהם: `tests/explore-explainers.browser.js`.
+
 - **4 נקודות התקדמות, 5 סצנות:** `opening` (המשימה), `experiment1` ו־`experiment2` (הניסוי), `space` (בחלל), `ending` (הסיום).
 - **כרטיס אחד מימין, 370px,** ובו הטקסט והכפתורים. הסצנה תופסת את שאר המסך ואינה מוחשכת או מכוסה. בסיום שתי שורות הסיכום מוצגות על הרקע הכתום.
 - **קטע אחד בכל פעם:** השורות עד הכפתורים הבאים. קטע ארוך נחתך במקום קבוע (`cut`), לפי השפה הארוכה, ולכן מספר המסכים זהה בעברית ובערבית. לא מקטינים ולא גוללים.

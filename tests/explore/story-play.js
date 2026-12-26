@@ -28,7 +28,7 @@ const EXTRA = {
   // the bags look the same after the training, without the mark; the ribbon shows only from below; the register's place, then the bag
   async 'navigation-equipment'(p, where, fail) {
     const want = [[/^experiment1 1/, '.nq-store .nq-mine', '1,1'], [/^experiment1 2/, '.nq-store .nq-mine', '1,0'], [/^experiment1 3/, '.nq-mine', '0'], [/^experiment1 4/, '.nq-mine', '1'],
-      [/^experiment2 2/, '.nq-near-coat .nq-tip', '1,0'], [/^experiment2 3/, '.nq-near-coat .nq-tip', '0,1'], [/^space 1/, '.nq-gap .nq-ok', '0,0'], [/^space 2/, '.nq-gap .nq-ok', '1,0'], [/^space 3/, '.nq-ok', '1']].find(([re]) => re.test(where));
+      [/^experiment2 2/, '.nq-near-coat .nq-tip', '1,0'], [/^experiment2 3/, '.nq-near-coat .nq-tip', '0,1'], [/^space 1/, '.nq-there .nq-gap .nq-ok', '1,0,0'], [/^space 2/, '.nq-there .nq-gap .nq-ok', '0,1,0'], [/^space 3/, '.nq-ok', '1']].find(([re]) => re.test(where));
     if (want) { const got = await seen(p, want[1].split(' ')); if (got !== want[2]) fail(`${where}: ${want[1]} are ${got}, expected ${want[2]}`); }
     if (/^experiment2 1[^,]*$/.test(where) && await seen(p, ['.nq-near-key', '.nq-near-bottle', '.nq-near-coat', '.nq-tip']) !== '0,0,0,0') fail(`${where}: a bag is seen close before it was pressed`);
   },

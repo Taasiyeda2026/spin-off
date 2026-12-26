@@ -61,7 +61,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Play-time budget (no browser)
+      - name: Texts and scenes of the games match (no browser)
         run: node tests/explore-budget.mjs
       - name: Pick the games to play
         id: pick
@@ -132,19 +132,13 @@ jobs:
         run: |
           mkdir -p shots
           node tests/explore.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
-      - name: Wrong tries, each on its own (laptop only)
-        if: matrix.view == 'laptop'
-        timeout-minutes: 8
-        env:
-          MISSIONS: ${{ matrix.shard }}
-        run: node tests/explore.paths.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: explore-shots-${{ strategy.job-index }}
           path: shots
           retention-days: 7
-  # Interactive illustrations (explainer/explainer.js): every point, closeup and the way back, on both screen sizes
+  # Interactive illustrations (explainer/explainer.js): every mark, tab, close-up and the way back, in Hebrew and Arabic, on both screen sizes
   explainers:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -26,18 +26,14 @@ const STORIES = {
 // The earlier screen: every game has moved to STORIES, so nothing loads it any more.
 const MISSIONS = {};
 
-// interactive illustrations: one picture with discovery points, not a game (explainer/explainer.js)
-const EXPLAINERS = {
-  'plants-roof': () => import('../explainers/he/plants-roof.js'),
-  'plants-vacation': () => import('../explainers/he/plants-vacation.js'),
-  'observe-sport': () => import('../explainers/he/observe-sport.js'),
-  'observe-nature': () => import('../explainers/he/observe-nature.js'),
-  'reuse-water': () => import('../explainers/he/reuse-water.js'),
-  'reuse-materials': () => import('../explainers/he/reuse-materials.js')
-};
+// Interactive illustrations: one picture with four marks, not a game (explainer/explainer.js), in Hebrew and Arabic.
+const EXPLAINERS = new Set(['plants-roof', 'plants-vacation', 'observe-sport', 'observe-nature', 'reuse-water', 'reuse-materials']);
 
 const root = document.getElementById('app');
 const lang = document.documentElement.lang === 'ar' ? 'ar' : 'he';
+
+// the card measures its text, so the fonts come first (a font that fails to load does not stop the page)
+const fonts = sample => Promise.all(['600 35px Fredoka', '400 22px Assistant', '700 29px "Noto Sans Arabic"'].map(f => document.fonts.load(f, `${sample} 10`).catch(() => {})));
 
 async function boot() {
   const [rawId, rawAt] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -46,16 +42,15 @@ async function boot() {
   if (Object.hasOwn(STORIES, id)) {
     const [{ runStory }, story, words, ui] = await Promise.all([import('./story.js'), STORIES[id](), import(`../content/${lang}/${id}.js`), import(`../content/${lang}/ui.js`)]);
     document.title = `${words.default.title} | SPIN-OFF`;
-    // the card measures its text, so the fonts come first (a font that fails to load does not stop the game)
-    const sample = words.default.scenes.opening[0].text;
-    await Promise.all(['600 35px Fredoka', '400 22px Assistant', '700 29px "Noto Sans Arabic"'].map(f => document.fonts.load(f, `${sample} 10`).catch(() => {})));
+    await fonts(words.default.scenes.opening[0].text);
     runStory(story.default, words.default, { root, lang, ui: ui.default, startAt });
     return;
   }
-  if (EXPLAINERS[id] && lang === 'he') {
-    const [{ runExplainer }, cfg] = await Promise.all([import('../explainer/explainer.js'), EXPLAINERS[id]()]);
-    document.title = `${cfg.default.title} · המחשה אינטראקטיבית | SPIN-OFF`;
-    runExplainer(cfg.default, { root });
+  if (EXPLAINERS.has(id)) {
+    const [{ runExplainer }, cfg, words, ui] = await Promise.all([import('../explainer/explainer.js'), import(`../explainers/${id}.js`), import(`../explainers/${lang}/${id}.js`), import(`../content/${lang}/ui.js`)]);
+    document.title = `${words.default.opening.title} | SPIN-OFF`;
+    await fonts(words.default.opening.text);
+    await runExplainer(cfg.default, words.default, { root, lang, ui: ui.default, id });
     return;
   }
   const load = lang === 'he' && MISSIONS[id];

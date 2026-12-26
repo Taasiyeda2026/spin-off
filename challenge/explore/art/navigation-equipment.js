@@ -229,13 +229,15 @@ export function closeUpdate(svg, s) {
 }
 
 /** Space: the cargo wall. The place in the register is empty; the bag floats by the side wall.
- *  s: { open: the empty place is marked, out: the bag floats into sight, found } */
+ *  s: { open: the place was pressed and is seen empty, out: the bag floats into sight, found } */
 const M = 608 / 420, col = i => MODULE.cols[i] * M - 296, line = i => MODULE.rows[i] * M, CW = MODULE.w * M, CH = MODULE.h * M;
 const cell = (c, r) => [col(c) - CW / 2, line(r) - CH / 2, CW, CH];
 export const CELLS = { top: cell(5, 0), mid: cell(5, 1), low: cell(5, 2), side: cell(1, 1) };
 export const FLOATS = { float: [868, 262, 126, 136], in1: cell(3, 0), in2: cell(2, 2) };
 export function cargoScene(uid, t) {
-  const at = (c, r) => { const [x, y, w, h] = cell(c, r); return `<g transform="translate(${x} ${y})">${c === 5 && r === 1 ? `<rect width="${w}" height="${h}" rx="12" fill="#0b1426" stroke="#5f7aa3" stroke-width="3" stroke-dasharray="9 7"/><rect class="nq-gap tr" opacity="0" width="${w}" height="${h}" rx="12" fill="none" stroke="#FFC45C" stroke-width="7"/>` : k.img(A('space-cargo-bag'), 0, 0, w, h)}</g>`; };
+  const bagAt = (w, h) => k.img(A('space-cargo-bag'), 0, 0, w, h);
+  // the empty place looks like every other place until it is pressed
+  const at = (c, r) => { const [x, y, w, h] = cell(c, r); return `<g transform="translate(${x} ${y})">${c === 5 && r === 1 ? `<g class="nq-gap tr" opacity="0"><rect width="${w}" height="${h}" rx="12" fill="#0b1426" stroke="#FFC45C" stroke-width="7"/></g><g class="nq-there tr">${bagAt(w, h)}</g>` : bagAt(w, h)}</g>`; };
   return k.svg('0 0 1000 608', t.alt.module, `<style>.nq-bob{animation:nq-bob 4.6s ease-in-out infinite}@keyframes nq-bob{0%,100%{transform:translateY(-7px) rotate(-5deg)}50%{transform:translateY(7px) rotate(4deg)}}@media (prefers-reduced-motion:reduce){.nq-bob{animation:none}}</style>
 ${k.img(A('space-cargo-wall'), -296, 0, 1000 * M, 608)}
 ${MODULE.rows.map((_, r) => MODULE.cols.map((_, c) => at(c, r)).join('')).join('')}
@@ -244,6 +246,7 @@ ${check('nq-ok', 962, 268)}`, 'nq-module');
 }
 export function cargoUpdate(svg, s) {
   op(svg, '.nq-gap', !!s.open);
+  op(svg, '.nq-there', !s.open);
   svg.querySelector('.nq-float').style.transform = px(s.out ? 931 : 1090, s.out ? 330 : 210);
   op(svg, '.nq-ok', !!s.found);
 }
