@@ -11,7 +11,20 @@ const DOTS = [0, 1, 1, 2, 3];
 const plain = s => s.replace(/\s+/g, ' ').trim();
 
 // what one game shows beyond its words; called on the cards named here, in both plays (still = reduced motion)
+const seen = (p, list) => p.evaluate(l => l.map(s => +getComputedStyle(document.querySelector(`.g-view ${s}`)).opacity), list).then(x => x.join());
 const EXTRA = {
+  // the call and the line to the Earth are there only where the scene has a connection
+  async 'message-calls'(p, where, fail) {
+    const want = [[/^experiment1 1/, '.line-on .line-off .map', '0,0,0'], [/^experiment1 2/, '.line-on .line-off .map', '0,1,0'], [/^experiment1 3/, '.line-on .line-off .map', '0,1,1'],
+      [/^space 1/, '.link .cut .why', '1,0,0'], [/^space 2/, '.link .cut .why', '0,1,0'], [/^space 3/, '.link .cut .why', '0,1,1'], [/^space 4/, '.link .cut .why', '1,0,1'], [/^experiment2 1/, '.ok', '0'], [/^experiment2 2/, '.ok', '1']].find(([re]) => re.test(where));
+    if (want) { const got = await seen(p, want[1].split(' ')); if (got !== want[2]) fail(`${where}: ${want[1]} are ${got}, expected ${want[2]}`); }
+  },
+  // "a little" still has no signal; the rover reaches the rock before the command
+  async 'message-field'(p, where, fail) {
+    const want = [[/^experiment1 [234]/, '.met', '0'], [/^experiment1 5/, '.met', '1'], [/^experiment2 2/, '.no .yes .other', '1,0,0'], [/^experiment2 [34]/, '.no .yes .other', '0,1,0'], [/^experiment2 5/, '.no .yes .other', '0,1,1'],
+      [/^space 1/, '.stop .fast', '0,0'], [/^space 2/, '.stop .fast', '1,1']].find(([re]) => re.test(where));
+    if (want) { const got = await seen(p, want[1].split(' ')); if (got !== want[2]) fail(`${where}: ${want[1]} are ${got}, expected ${want[2]}`); }
+  },
   // the three stations: the sun, the shade and the wind from the start, nothing that tells the answer before the measurement;
   // then the shade that moves with the time, and the range that moves it by hand
   async 'cool-comfort'(p, where, fail, still) {
@@ -170,6 +183,42 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
       else await idle();
     }
   }
+  const leaves = async (i, keys) => { const before = await p.locator('.g-card').innerText(); await press(i, keys); await p.waitForFunction(b => !document.querySelector('.is-busy') && !document.querySelector('.g-buttons [aria-pressed]') && document.querySelector('.g-card').innerText !== b, before); };
+  const on = i => p.locator('.g-btn').nth(i).getAttribute('aria-pressed');
+  // a message made of parts: every part on (too long), back under the limit, then the parts it needs
+  async function pressBuild({ choices, beat: { build } }, rows, first, where, keys) {
+    const count = list => list.map(i => choices[i]).join(' ').split(/\s+/).length, extra = [...choices.keys()].filter(i => !build.need.includes(i));
+    const chosen = [];
+    for (const i of [...extra, build.need[0]]) {
+      await press(i, keys); chosen.push(i);
+      if (await on(i) !== 'true') fail(`${where}: "${choices[i]}" is not marked`);
+      const over = count(chosen) > build.max;
+      same(await asked(), over ? rows[build.long].text : first, `${where}, ${count(chosen)} words`);
+      if (over || i === extra.at(-1)) await check(`${where}, ${count(chosen)} words`);
+    }
+    if (count(chosen) <= build.max) fail(`${where}: the long message was not tried`);
+    if (build.need.length && count([...chosen, build.need[1]]) > build.max) { await press(build.need[1], keys); chosen.push(build.need[1]); same(await asked(), rows[build.long].text, `${where}, all the parts`); await check(`${where}, all the parts`); }
+    await press(build.need[1], keys);
+    for (const i of extra.slice(1)) { await press(i, keys); if (await on(i) !== 'false') fail(`${where}: "${choices[i]}" stays marked`); }
+    await press(extra[0], keys);
+    same(await asked(), first, `${where}, short again`);
+    await leaves(build.need[1], keys);
+  }
+  // one button from each row: every wrong pair says wrongRetry and stays, then the right pair
+  async function pressPair({ choices, beat: { pair } }, rows, first, where, keys) {
+    const [a, b] = pair.rows.map(r => rows[r]), at = b.choices.map((_, j) => a.choices.length + j);
+    for (const i of a.choices.keys()) for (const j of b.choices.keys()) {
+      if (i === a.correct && j === b.correct) continue;
+      // never through the right pair on the way: the wrong one of the two is pressed first
+      for (const x of i !== a.correct ? [i, at[j]] : [at[j], i]) await press(x, keys);
+      same(await p.locator('.g-retry').innerText(), t.wrongRetry, `${where}, ${choices[i]} + ${choices[at[j]]}`);
+      if (plain(await asked()) !== first) fail(`${where}: the question changed after a wrong pair`);
+      if (await p.locator('.g-btn[aria-pressed=true]').count() !== 2) fail(`${where}: one button from each row expected`);
+      await check(`${where}, wrong pair`);
+    }
+    if (await on(a.correct) !== 'true') await press(a.correct, keys);
+    if (await p.locator('.g-pair').count()) await leaves(at[b.correct], keys);
+  }
   const same = (got, want, where) => { const flat = s => s.replace(/\s+/g, ' ').trim(); if (flat(got) !== flat(want)) fail(`${where}: the screen says\n      ${flat(got)}\n    and the approved text is\n      ${flat(want)}`); };
 
   async function play(keys) {
@@ -235,6 +284,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
           continue;
         }
         if (tap) { await pressScene(tap, rows, first, where, keys); continue; }
+        if (beat?.build || beat?.pair) { await (beat.build ? pressBuild : pressPair)(row, rows, first, where, keys); continue; }
         const open = [...choices.keys()].filter(i => !beat?.stay?.[i]);
         let pick = open[keys ? open.length - 1 : 0];
         const stays = async i => { await press(i, keys); await p.waitForTimeout(200); await idle(); if (plain(await asked()) !== first) fail(`${where}: went on too early`); };

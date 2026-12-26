@@ -56,6 +56,12 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 .g-btn.is-choice { border-color: var(--ink); background: #fff; color: var(--ink); }
 .g-btn.is-answer { border-color: var(--accent); background: var(--accent); color: #fff; }
 .g-btn.is-tried:disabled { border-color: #0E7A63; background: #DDF6EF; opacity: 1; }
+/* buttons that stay on until they are pressed again: parts of a message, or one note from each row */
+.g-btn.is-on { border-color: var(--ink); background: var(--ink); color: #fff; }
+.g-buttons.is-build { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.g-buttons.is-build .g-btn { flex: 1 1 auto; min-height: 48px; padding: 4px 14px; font-size: 20px; }
+.g-pair { display: grid; grid-template-columns: 28px 1fr 1fr; align-items: center; gap: 8px; border-radius: 32px; font: 600 24px/1 var(--head); }
+.g-pair .g-btn { height: 100%; padding: 6px 8px; font-size: 19px; }
 .g-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .g-btn:hover { box-shadow: 0 0 0 3px rgba(20, 33, 61, .18); }
 .g-card :focus-visible { outline-color: var(--ink); border-radius: 32px; }
@@ -112,3 +118,10 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 
 /* words drawn in the scenes of every game: local fonts only */
 .app svg text { font-family: var(--head); }
+
+/* The scene keeps the proportions it was drawn in: on a taller or wider window it is centred, never cropped.
+   The card keeps at least 560px, so its words break at the same places. */
+@media (min-width: 961px) {
+  .g-main { --room-w: calc(100vw - 40px); --room-h: calc(100dvh - 88px); --scene-h: min(var(--room-h), calc((var(--room-w) - 390px) / 1.64)); flex: none; margin: auto; width: min(var(--room-w), calc(var(--room-h) * 1.69 + 390px)); height: min(var(--room-h), max(560px, var(--scene-h))); }
+  .g-view { align-self: center; height: var(--scene-h); }
+}

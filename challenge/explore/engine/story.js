@@ -13,6 +13,10 @@
 //           play(done, i) → short steps before it, say(i, n) → the line of button i, pressed n-th }
 //   play    [[state, ms]] the scene moves before the segment comes; a function of u (0 → 1) instead of a state moves it all along
 //   quiet   the last words stay during the play, without their buttons
+//   build   the buttons are parts of one message, on and off: { max: words that fit, need: the parts it must have, long: row
+//           that takes the place of the question while it is too long, show(parts, ok) → state }; goes on once it is good
+//   pair    { rows: [row, row], names: labels of the rows, show(on) → state } one button from each row; the right pair is
+//           the correct button of each, any other pair: wrongRetry
 //   time    { from, to, value, show(u) → state } a range on the card, to move the time of the scene by hand
 //   drag    { show(x) → state } a line to drag over the scene; x in scene units
 //   tap     a press in the scene instead of a button: { at: { key: area }, show(done, key, walking) → state,
@@ -46,7 +50,7 @@ export function segmentsOf(rows, beats, next) {
   if (!beats?.[0]?.rows) return segments(rows, next).map((seg, i) => ({ ...seg, beat: beats?.[i] }));
   return beats.map(beat => {
     const b = beat.rows.map(i => rows[i]).find(r => r?.choices);
-    return { lines: beat.rows.filter(i => Array.isArray(i) || rows[i].text).map(i => piece(rows, i)), choices: b ? b.choices : beat.tap ? [] : [next], mode: b?.mode || 'action', correct: b?.correct, beat };
+    return { lines: beat.rows.filter(i => Array.isArray(i) || rows[i].text).map(i => piece(rows, i)), choices: beat.pair ? beat.pair.rows.flatMap(i => rows[i].choices) : b ? b.choices : beat.tap ? [] : [next], mode: b?.mode || 'action', correct: b?.correct, beat };
   });
 }
 /** `עומר: ״…״` → the speaker and the words. Only a quote after the colon counts as speech. */
@@ -145,7 +149,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     segment(focus);
   }
 
-  const stateOf = beat => beat.state !== undefined ? beat.state : (beat.tap || beat.each).show([]);
+  const stateOf = beat => beat.state !== undefined ? beat.state : beat.build ? beat.build.show([]) : (beat.tap || beat.each).show([]);
 
   // a segment is shown in the screens the story cuts it into. On a window smaller than the ones the cuts were made for, a
   // screen that is too tall is cut again, by lines and then by sentences: never smaller, never scrolled
@@ -163,7 +167,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   function page(lines, seg, focus) {
     const src = step === 'space' && at === segs.length - 1;
     const { tap, drag, time } = seg.beat || {};
-    const last = part => { draw(part, seg.choices, src, choose, seg.mode === 'quiz' || !!(tap?.right || tap?.order)); if (tap) arm(tap); if (drag) slide(drag); if (time) clock(time); };
+    const last = part => { draw(part, seg.choices, src, choose, seg.mode === 'quiz' || !!(tap?.right || tap?.order)); if (tap) arm(tap); if (drag) slide(drag); if (time) clock(time); if (seg.beat?.build) build(seg); if (seg.beat?.pair) pair(seg); };
     const left = fit(lines, last);
     if (left) { clear(); draw(left[0], [t.next], '', () => page(left[1], seg, true)); }
     ready(focus);
@@ -185,6 +189,12 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   function draw(lines, labels, src, go, quiz = false) {
     if (!lines.length) lines = shown;   // buttons without a line of their own stay under the last question
     shown = lines;
+    say(lines, src, quiz);
+    buttons.classList.remove('is-build');
+    buttons.classList.toggle('is-grid', labels.length === 4 && labels.every(x => x.length < 16));   // four short answers: two by two
+    buttons.replaceChildren(...labels.map((label, i) => h('button', { type: 'button', class: `g-btn${labels.length > 1 ? ' is-choice' : ''}`, onclick: () => { if (!busy) go(i); } }, h('span', {}, ...spell(label)))));
+  }
+  function say(lines, src, quiz) {
     const [first, ...more] = lines;
     const said = speech(first), { before, head, rest } = heading(said.text);
     if (said.who) name.textContent = said.who;
@@ -193,13 +203,13 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
       src ? h('small', { class: 'g-source' }, `${t.source}: `, story.source ? h('a', { href: story.source, target: '_blank', rel: 'noopener' }, ...spell(content.source)) : h('span', {}, ...spell(content.source))) : '',
       quiz ? h('p', { class: 'g-retry' }) : '');   // its line is kept free from the start, so nothing moves
     if (h1.offsetHeight > 4.5 * parseFloat(getComputedStyle(h1).lineHeight)) h1.className = 'is-text';   // a long sentence is not a headline
-    buttons.classList.toggle('is-grid', labels.length === 4 && labels.every(x => x.length < 16));   // four short answers: two by two
-    buttons.replaceChildren(...labels.map((label, i) => h('button', { type: 'button', class: `g-btn${labels.length > 1 ? ' is-choice' : ''}`, onclick: () => { if (!busy) go(i); } }, h('span', {}, ...spell(label)))));
   }
   function ready(focus) { if (focus) (hits.find(b => b.isConnected) || buttons.querySelector('.g-btn'))?.focus({ preventScroll: true }); }
 
   async function choose(i) {
     const cfg = story.steps[step], seg = segs[at];
+    if (seg.beat?.build) return part(i, seg);
+    if (seg.beat?.pair) return note(i, seg);
     if (seg.mode === 'quiz' && i !== seg.correct) return retry(i, seg);
     if (seg.beat?.each) return tryOne(i, seg);
     if (seg.beat?.stay?.[i]) return cfg.update(svg, seg.beat.stay[i]);
@@ -208,6 +218,43 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
       if (seg.n < seg.beat.repeat.length) return cfg.update(svg, seg.beat.repeat[seg.n - 1]);
     }
     advance();
+  }
+  // a message made of parts: each button adds its words or takes them back
+  const press = (b, on) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); };
+  function build(seg) {
+    seg.on = [];
+    seg.asks = shown;
+    buttons.classList.add('is-build');
+    for (const b of buttons.children) press(b, false);
+  }
+  const tooLong = seg => seg.on.flatMap(i => seg.choices[i].trim().split(/\s+/)).length > seg.beat.build.max;   // the words of the language on the screen
+  function part(i, seg) {
+    const { need, long, show } = seg.beat.build, was = tooLong(seg);
+    seg.on = seg.on.includes(i) ? seg.on.filter(x => x !== i) : [...seg.on, i];
+    press(buttons.children[i], seg.on.includes(i));
+    const over = tooLong(seg), ok = !over && need.every(x => seg.on.includes(x));
+    story.steps[step].update(svg, show(seg.on.map(x => seg.choices[x]), ok));
+    if (over !== was) say(over ? [content.scenes[step][long].text] : seg.asks, false, false);
+    if (ok) advance();
+  }
+  // one button from each of two rows
+  const pairButtons = () => [...buttons.querySelectorAll('.g-btn')];
+  function pair(seg) {
+    const { rows, names } = seg.beat.pair, all = pairButtons();
+    seg.on = rows.map(() => null);
+    all.forEach(b => press(b, false));
+    buttons.classList.remove('is-grid');
+    buttons.replaceChildren(...rows.map((r, n) => h('div', { class: 'g-pair', role: 'group', 'aria-label': content.labels[names[n]] }, h('span', { 'aria-hidden': 'true' }, content.labels[names[n]]), ...all.splice(0, content.scenes[step][r].choices.length))));
+  }
+  function note(i, seg) {
+    const { rows, show } = seg.beat.pair, sizes = rows.map(r => content.scenes[step][r].choices.length);
+    const n = i < sizes[0] ? 0 : 1, first = n ? sizes[0] : 0, all = pairButtons();
+    seg.on[n] = i - first;
+    for (let k = 0; k < sizes[n]; k++) press(all[first + k], k === seg.on[n]);
+    story.steps[step].update(svg, show(seg.on));
+    const full = !seg.on.includes(null), ok = full && rows.every((r, k) => content.scenes[step][r].correct === seg.on[k]);
+    words.querySelector('.g-retry').textContent = full && !ok ? t.wrongRetry : '';
+    if (ok) advance();
   }
   const next = go => h('button', { type: 'button', class: 'g-btn', onclick: () => { if (!busy) go(); } }, t.next);
   // several buttons to try: each one shows what happens in the scene, and its own line if it has one
@@ -371,7 +418,13 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     const go = buttons.querySelector('.g-btn');
     if (hits.some(b => b.isConnected) && (!go || go.disabled)) return light(hits.filter(b => wanted().includes(b.key)));
     if (range && !range.moved) return light([range]);
-    const seg = segs[at], quiz = seg.mode === 'quiz' && buttons.children.length === seg.choices.length;
+    const seg = segs[at];
+    if (seg.beat?.build && buttons.classList.contains('is-build')) {   // what is missing, or else what is too much
+      const { need } = seg.beat.build, miss = need.filter(i => !seg.on.includes(i));
+      return light((miss.length ? miss : seg.on.filter(i => !need.includes(i))).map(i => buttons.children[i]));
+    }
+    if (seg.beat?.pair && buttons.querySelector('.g-pair')) return light(seg.beat.pair.rows.map((r, n) => buttons.children[n].querySelectorAll('.g-btn')[content.scenes[step][r].correct]));
+    const quiz = seg.mode === 'quiz' && buttons.children.length === seg.choices.length;
     light(quiz ? [buttons.children[seg.correct]] : [...buttons.children].filter(b => !b.disabled));
   }
   function light(list) {

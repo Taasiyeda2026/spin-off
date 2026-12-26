@@ -15,14 +15,14 @@ const STORIES = {
   'leak-light': () => import('../stories/leak-light.js'),
   'leak-water': () => import('../stories/leak-water.js'),
   'message-broadcast': () => import('../stories/message-broadcast.js'),
+  'message-calls': () => import('../stories/message-calls.js'),
+  'message-field': () => import('../stories/message-field.js'),
   'observe-nest': () => import('../stories/observe-nest.js')
 };
 
 // Games still on the earlier screen; each one moves to STORIES when it is converted.
 const MISSIONS = {
   'navigation-equipment': () => import('../missions/he/navigation-equipment.js'),
-  'message-calls': () => import('../missions/he/message-calls.js'),
-  'message-field': () => import('../missions/he/message-field.js'),
   'plants-greenhouse': () => import('../missions/he/plants-greenhouse.js'),
   'reuse-lights': () => import('../missions/he/reuse-lights.js')
 };
