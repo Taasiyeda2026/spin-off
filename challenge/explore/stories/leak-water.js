@@ -6,8 +6,9 @@ const both = { leaks: ['near', 'far'], flow: 'far', wet: true };
 
 export default {
   article: 'leak-water.html',
+  source: 'https://oig.nasa.gov/wp-content/uploads/2024/02/ig-22-005.pdf',
   hero: 'boy-03',
-  image: 'images/challenges/leak/water.png',
+  image: 'challenge/explore/assets/leak-water/leak-water-opening.webp',
   steps: {
     experiment1: { scene: compareScene, update: compareUpdate, beats: [
       { rows: [0, 1], state: { x: 400 }, drag: { show: x => ({ x }) } },

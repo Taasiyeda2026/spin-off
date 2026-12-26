@@ -153,7 +153,7 @@ ${k.img(A('garden-soil-cutaway'), 0, 0, 1000, 534)}
 <path d="M834 ${top(834)} Q884 ${top(884) - 9} 934 ${top(934)} Q884 ${top(884) + 9} 834 ${top(834)}Z" fill="#3d3a33" opacity=".85"/><path d="M856 ${top(860) - 1} H900" stroke="#cfeaf7" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>
 <path d="M822 ${S.surface(830) - 16} H912 M822 ${S.surface(830) - 26} v20 M912 ${S.surface(830) - 26} v20" transform="translate(16 0)" stroke="#ffb400" stroke-width="5" fill="none"/>
 ${[['near', nx, ny], ['far', fx, fy]].map(([key, x, y]) => `<g class="leak leak-${key} tr" opacity="0" transform="translate(${x} ${y})">${drop}</g>`).join('')}
-${lbl(186, 214, t.labels.bed, 92)}${lbl(376, S.pipeY + 44, t.labels.pipe, 142)}${lbl(846, S.surface(830) - 48, t.labels.stain, 96, '#3a2600', '#ffcf4d')}
+${lbl(186, 214, t.labels.bed, t.labels.bed.length > 6 ? 144 : 92)}${lbl(376, S.pipeY + 44, t.labels.pipe, 142)}${lbl(846, S.surface(830) - 48, t.labels.stain, 96, '#3a2600', '#ffcf4d')}
 <g class="hard tr" opacity="0">${lbl(560, 474, t.labels.hard, 136, '#fff', '#5a2a18')}</g>
 </svg>`;
 }

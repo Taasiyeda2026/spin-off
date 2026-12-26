@@ -8,7 +8,7 @@ const all = Object.keys(PLACES);
 
 export default {
   article: 'message-broadcast.html',
-  source: 'https://www.space.gov.il/inspiration/220',
+  source: 'https://www.nasa.gov/mission/tracking-and-data-relay-satellites/',
   hero: 'message-broadcast/grandmother',
   image: 'images/challenges/message/broadcast.png',
   steps: {

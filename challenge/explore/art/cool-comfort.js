@@ -19,7 +19,7 @@ const SLANT = .15;                                                    // how far
 export function yardScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const soft = (x, rx, ry = 11) => `<ellipse cx="${x}" cy="${G + 4}" rx="${rx}" ry="${ry}" fill="#1c2733" opacity=".36" filter="url(#${id('b3')})"/>`;
-  // parallel light down to the ground; over station B it stops at the roof
+  // parallel light down to the ground, behind the benches and the children; over station B it stops at the roof
   const rays = Array.from({ length: 13 }, (_, i) => {
     const x = -10 + i * 79, w = 38 + (i * 7 % 3) * 13, roof = x + 280 * SLANT > 338 && x + 280 * SLANT < 655, y = roof ? 287 : G + 44;
     return `<path class="ray" data-i="${i}" d="M${x} 0h${w}L${x + w + y * SLANT} ${y}h${-w}Z" fill="url(#${id(roof ? 'ray-roof' : 'ray')})"/>`;
@@ -36,13 +36,13 @@ ${light('ray', 0)}${light('ray-roof', .6)}
 ${k.img(k.asset('cool-comfort', 'schoolyard-no-branch'), 0, 0, 1000, 560, { fit: 'slice' })}
 <g class="branch">${k.img(k.asset('cool-comfort', 'yard-branch'), 835, -6, 178, 178 / k.R['cool-comfort/yard-branch'])}</g>
 ${k.sun(id, 92, 58, 34)}
+<g filter="url(#${id('rb')})"><g style="mix-blend-mode:soft-light">${rays}</g><g opacity=".34">${rays}</g></g>
 <path class="roof-shade" d="M350 452H664L700 506H372Z" fill="#141f33" opacity=".56" filter="url(#${id('b3')})"/>
 ${soft(215, 128)}${benchAt(200, G)}<g class="kid-a">${seated('shared/boy-sitting', 170, G, BENCH_W)}</g>
 <g filter="url(#${id('shade')})">${benchAt(500, G)}<g class="kid-b">${seated('shared/girl-sitting', 470, G, BENCH_W)}</g></g>
 ${k.img(k.asset('cool-comfort', 'shade-canopy'), 340, G - 198, 320, 198)}
 ${soft(815, 128)}${benchAt(800, G)}${soft(760, 30, 7)}<g class="kid-c">${k.put('shared/boy-01', 750, G + 2, 196)}<g class="shiver" opacity="0" stroke="#e9f6ff" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M712 322q-6 7 0 14t0 14"/><path d="M790 322q6 7 0 14t0 14"/></g></g>
 <ellipse cx="934" cy="${G}" rx="17" ry="5" fill="#1c2733" opacity=".4"/><path d="M930 ${G}V226" stroke="#8f9aa3" stroke-width="7"/><circle cx="930" cy="224" r="6" fill="#d5dce1"/><path class="flag" fill="url(#${id('cloth')})"/>
-<g filter="url(#${id('rb')})"><g style="mix-blend-mode:soft-light">${rays}</g><g opacity=".34">${rays}</g></g>
 <g class="wind" fill="none" stroke="#fff" stroke-linecap="round" filter="url(#${id('b1')})">${[[306, 5, 0], [340, 4, .4], [376, 6, .75], [412, 4.5, .2], [446, 4, .55]].map(([y, w, p]) => `<path data-p="${p}" stroke-width="${w}" pathLength="100" stroke-dasharray="34 200" d="M1010 ${y - 6}C950 ${y - 22} 890 ${y + 16} 820 ${y}S716 ${y - 12} 676 ${y + 4}"/>`).join('')}</g>
 <g class="leaves">${[0, .45, .8].map(p => `<path data-p="${p}" d="M-9 0Q0 -7 9 0Q0 7 -9 0Z" fill="#7ea83c" stroke="#55782a"/>`).join('')}</g>
 ${drop(156, 341, 0)}${drop(184, 346, 1)}

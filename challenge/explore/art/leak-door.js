@@ -70,10 +70,10 @@ export function doorUpdate(svg, s) {
 export const ROWS = [
   // the same visitors as in act 1, with the same times; the long ones happen morning and afternoon alike
   { time: '9:10', secs: 5, who: 'fast', both: false },
-  { time: '15:40', secs: 40, who: '', both: true },
   { time: '9:30', secs: 38, who: '', both: true },
   { time: '10:05', secs: 26, who: 'group', both: false },
   { time: '11:30', secs: 14, who: 'slow', both: false },
+  { time: '15:40', secs: 40, who: '', both: true },
   { time: '17:00', secs: 42, who: '', both: true }
 ];
 export function logScene(uid, t) {

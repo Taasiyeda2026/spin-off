@@ -5,6 +5,7 @@ const { a, b, rock } = TOUCH;
 
 export default {
   article: 'cool-drink.html',
+  source: 'https://spinoff.nasa.gov/Spinoff2011/cg_6.html',
   hero: 'boy-01',
   image: 'images/challenges/cool/drink.png',
   steps: {

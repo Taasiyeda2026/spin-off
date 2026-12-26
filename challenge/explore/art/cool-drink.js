@@ -187,6 +187,7 @@ ${half(0)}${arrow(500, 276 - ORY, 180)}
 ${k.img(k.asset('cool-drink', 'earth-orbit'), 366, 142, 268, 268 / k.R['cool-drink/earth-orbit'])}<circle cx="500" cy="276" r="132" fill="url(#${id('night')})"/>
 ${half(1)}${arrow(500, 276 + ORY, 0)}
 ${ship('shade', 210)}${ship('sun', 790)}
+${k.tag(500, 500, t.labels.orbit, { w: 400 })}
 </svg>`;
 }
 export function sidesUpdate(svg, s) {
