@@ -88,8 +88,9 @@ for (const id of stories) {
   const bad = m => storyProblems.push(`${id}: ${m}`);
   if (names.join() !== 'opening,experiment1,experiment2,space,ending') bad(`scenes are ${names}`);
   for (const n of names) {
-    const shape = c => (c.scenes[n] || []).map(r => r.choices ? `c${r.choices.length}` : 't').join(' ');
+    const shape = c => (c.scenes[n] || []).map(r => r.choices ? `${r.mode}${r.choices.length}${r.mode === 'quiz' ? `=${r.correct}` : ''}` : 't').join(' ');
     if (shape(he) !== shape(ar)) bad(`${n}: Hebrew (${shape(he)}) and Arabic (${shape(ar)}) differ in structure`);
+    for (const r of he.scenes[n]) if (r.choices && (!['action', 'predict', 'quiz', 'all', 'pick'].includes(r.mode) || (r.mode === 'quiz' && !(r.correct in r.choices)))) bad(`${n}: buttons without a valid mode`);
     const rows = he.scenes[n], segs = rows.filter(r => r.choices).length + (rows.at(-1).choices ? 0 : 1);
     if (story.steps[n] && story.steps[n].beats.length !== segs) bad(`${n}: ${segs} segments, ${story.steps[n].beats.length} scene states`);
   }

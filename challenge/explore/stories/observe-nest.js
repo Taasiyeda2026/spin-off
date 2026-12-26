@@ -15,10 +15,10 @@ export default {
       { play: [[{ from: 'a', phase: 'fly' }, 1000]], state: { from: 'a', phase: 'sit' } },
       { state: { from: 'a', phase: 'sit' } },
       { play: [[{ from: 'b', phase: 'sit' }, 800]], state: { from: 'b', phase: 'sit' } }
-    ], wrong: ['1:0'] },
+    ] },
     experiment2: { scene: dayScene, update: dayUpdate, beats: [
       { state: noon }, { state: noon }, { state: { ...noon, phase: 'feed', all: true } }
-    ], wrong: ['0:0'] },
+    ] },
     space: { scene: orbitScene, update: orbitUpdate, source: 'NASA, Landsat', beats: [
       { state: { cloud: true } },
       { play: [[{ cloud: false }, 1600]], state: { cloud: false } }

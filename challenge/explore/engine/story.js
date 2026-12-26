@@ -1,12 +1,9 @@
 // The game screen: one card with all the words and buttons, beside a scene that fills the rest.
-// Words come from content/<lang>/<id>.js, what the scene does from stories/<id>.js. Nothing is saved.
+// Words come from content/<lang>/<id>.js and content/<lang>/ui.js, what the scene does from stories/<id>.js. Nothing is saved.
 // A step's rows are cut into segments: the lines up to the next buttons. One segment is on the card at a time.
+// The mode of the buttons (content): action and predict go on with any button; quiz waits for the correct one.
 import { h, svgFrom, wait } from './dom.js';
 
-const UI = {
-  he: { back: 'חזרה לכתבה', next: 'ממשיכים', hint: 'רמז', replay: 'משחקים שוב', notQuite: 'לא בדיוק.', right: 'נכון', source: 'מקור', stages: ['המשימה', 'הניסוי', 'בחלל', 'הסיום'] },
-  ar: { back: 'العودة إلى المقال', next: 'نتابع', hint: 'تلميح', replay: 'نلعب مرة أخرى', notQuite: 'ليس تمامًا.', right: 'صحيح', source: 'المصدر', stages: ['المهمة', 'التجربة', 'في الفضاء', 'النهاية'] }
-};
 const STEPS = ['opening', 'experiment1', 'experiment2', 'space', 'ending'];
 const DOT = { opening: 0, experiment1: 1, experiment2: 1, space: 2, ending: 3 };
 
@@ -20,10 +17,10 @@ export function segments(rows, next) {
   const out = [];
   let lines = [];
   for (const row of rows) {
-    if (row.choices) { out.push({ lines, choices: row.choices }); lines = []; }
+    if (row.choices) { out.push({ lines, choices: row.choices, mode: row.mode, correct: row.correct }); lines = []; }
     else lines.push(row.text);
   }
-  if (lines.length) out.push({ lines, choices: [next], auto: true });
+  if (lines.length) out.push({ lines, choices: [next], mode: 'action' });
   return out;
 }
 /** `עומר: ״…״` → the speaker and the words. Only a quote after the colon counts as speech. */
@@ -33,12 +30,11 @@ export function speech(text) {
 }
 const sentences = text => text.split(/(?<=[.!?؟]["״»]?)\s+/);
 
-export function runStory(story, content, { root, lang, startAt = 0 }) {
-  const t = UI[lang];
+export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   const backHref = `${story.article}?lang=${lang}`;
   const hero = speech(content.scenes.opening[0].text).who;
 
-  const dots = t.stages.map(() => h('span', { class: 'g-dot' }));
+  const dots = [0, 1, 2, 3].map(() => h('span', { class: 'g-dot' }));
   const progress = h('div', { class: 'g-dots', role: 'img' }, dots);
   const hintBtn = h('button', { type: 'button', class: 'g-hint', onclick: showHint }, line(BULB), t.hint);
   const face = h('img', { class: 'g-face', alt: '' });
@@ -52,20 +48,20 @@ export function runStory(story, content, { root, lang, startAt = 0 }) {
     h('header', { class: 'g-bar' }, h('a', { class: 'g-back', href: backHref }, line(ARROW), t.back), progress, h('div', { class: 'g-bar-end' }, hintBtn)),
     h('main', { class: 'g-main' }, card, view));
 
-  let step, segs, at, svg, uid = 0, busy = false, wrong = false;
+  let step, segs, at, svg, uid = 0, busy = false;
 
   function open(i, focus = true) {
     step = STEPS[i];
     const dot = DOT[step];
     dots.forEach((d, k) => { d.className = `g-dot${k < dot ? ' is-done' : k === dot ? ' is-now' : ''}`; });
-    progress.setAttribute('aria-label', `${t.stages[dot]} ${dot + 1}/${dots.length}`);
+    progress.setAttribute('aria-label', `${dot + 1}/${dots.length}`);
     hintBtn.hidden = step === 'opening' || step === 'ending';
     view.className = `g-view g-view-${step}`;
     face.src = asset(step === 'space' ? 'astronaut' : story.hero);
     face.classList.toggle('is-astronaut', step === 'space');
     name.textContent = step === 'space' ? '' : hero;
     segs = segments(content.scenes[step], t.next);
-    at = 0; wrong = false; svg = null;
+    at = 0; svg = null;
     if (step === 'opening') view.replaceChildren(h('img', { class: 'g-photo', src: site(story.image), alt: content.image }));
     else if (step === 'ending') return ending(focus);
     else {
@@ -82,13 +78,11 @@ export function runStory(story, content, { root, lang, startAt = 0 }) {
   // a segment that is too tall for the card is shown in two parts, by lines and then by sentences: never smaller, never scrolled
   function segment(focus) {
     const seg = segs[at];
-    const lines = [...seg.lines];
-    if (wrong && lines[0]) lines[0] = lines[0].replace(new RegExp(`^${t.right}[.,!،]?`), t.notQuite);
-    page(lines, seg, focus);
+    page(seg.lines, seg, focus);
   }
   function page(lines, seg, focus) {
     const src = step === 'space' && at === segs.length - 1 ? `${t.source}: ${story.steps.space.source}` : '';
-    const last = () => draw(lines, seg.choices, src, i => choose(i));
+    const last = () => draw(lines, seg.choices, src, i => choose(i), seg.mode === 'quiz');
     last();
     if (!tooTall()) return ready(focus);
     const units = lines.length > 1 ? lines : sentences(lines[0]);
@@ -100,18 +94,20 @@ export function runStory(story, content, { root, lang, startAt = 0 }) {
     ready(focus);
   }
   const tooTall = () => matchMedia('(min-width: 961px)').matches && card.scrollHeight > card.clientHeight + 1;
-  function draw(lines, labels, src, go) {
+  function draw(lines, labels, src, go, quiz = false) {
     const [first, ...rest] = lines;
     const said = speech(first);
     if (said.who) name.textContent = said.who;
-    words.replaceChildren(h('h1', {}, said.text), ...rest.map(x => h('p', {}, x)), src ? h('small', { class: 'g-source' }, src) : '');
+    words.replaceChildren(h('h1', {}, said.text), ...rest.map(x => h('p', {}, x)), src ? h('small', { class: 'g-source' }, src) : '',
+      quiz ? h('p', { class: 'g-retry' }) : '');   // its line is kept free from the start, so nothing moves
     buttons.replaceChildren(...labels.map((label, i) => h('button', { type: 'button', class: `g-btn${labels.length > 1 ? ' is-choice' : ''}`, onclick: () => { if (!busy) go(i); } }, label)));
   }
   function ready(focus) { if (focus) buttons.querySelector('.g-btn')?.focus({ preventScroll: true }); }
 
   async function choose(i) {
     const cfg = story.steps[step];
-    wrong = !!cfg?.wrong?.includes(`${at}:${i}`);
+    const seg = segs[at];
+    if (seg.mode === 'quiz' && i !== seg.correct) return retry(i, seg);
     if (at === segs.length - 1) return open(STEPS.indexOf(step) + 1);
     at += 1;
     const beat = cfg.beats[at];
@@ -122,6 +118,16 @@ export function runStory(story, content, { root, lang, startAt = 0 }) {
     buttons.classList.remove('is-busy');
     busy = false;
     segment(true);
+  }
+
+  // a wrong answer in a quiz: say so, close that button and keep the question; the last one left is marked
+  function retry(i, seg) {
+    const all = [...buttons.children];
+    all[i].disabled = true;
+    words.querySelector('.g-retry').textContent = t.wrongRetry;
+    const left = all.filter(b => !b.disabled);
+    if (left.length === 1) all[seg.correct].classList.add('is-answer');
+    left[0].focus({ preventScroll: true });
   }
 
   function ending(focus) {
@@ -136,7 +142,8 @@ export function runStory(story, content, { root, lang, startAt = 0 }) {
   }
 
   function showHint() {
-    for (const b of buttons.children) { b.classList.remove('is-lit'); void b.offsetWidth; b.classList.add('is-lit'); }
+    const seg = segs[at], quiz = seg.mode === 'quiz' && buttons.children.length === seg.choices.length;
+    for (const b of quiz ? [buttons.children[seg.correct]] : buttons.children) { b.classList.remove('is-lit'); void b.offsetWidth; b.classList.add('is-lit'); }
   }
 
   open(Math.min(startAt, STEPS.length - 1), false);

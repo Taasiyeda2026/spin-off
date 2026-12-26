@@ -29,7 +29,7 @@ const { isStory, playStory } = require('./explore/story-play.js');
 
 async function runMission(b, id) {
   if (isStory(id)) {
-    for (const lang of ['he', 'ar']) await playStory(b, { id, lang, name, W: +W, H: +H, BASE, OUT, axeSource, fail: msg => { problems.push(`${id} ${lang}: ${msg}`); console.log('  ✗ ' + msg); } });
+    for (const [lang, quizAt] of [['he'], ['ar'], ...(id === 'observe-nest' ? [['he', 'experiment2'], ['ar', 'experiment2']] : [])]) await playStory(b, { id, lang, quizAt, name: quizAt ? `${name}-quiz` : name, W: +W, H: +H, BASE, OUT, axeSource, fail: msg => { problems.push(`${id} ${lang}: ${msg}`); console.log('  ✗ ' + msg); } });
     return;
   }
   const custom = path.join(__dirname, 'explore', `${id}.js`);

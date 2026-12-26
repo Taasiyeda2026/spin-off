@@ -8,17 +8,17 @@ const { pathToFileURL } = require('url');
 const EX = path.join(__dirname, '..', '..', 'challenge', 'explore');
 const isStory = id => fs.existsSync(path.join(EX, 'stories', `${id}.js`));
 const DOTS = [0, 1, 1, 2, 3];
-const FIXED = {
-  he: { next: 'ממשיכים', replay: 'משחקים שוב', back: 'חזרה לכתבה', hint: 'רמז', enter: 'יוצאים לחקור', right: 'נכון', notQuite: 'לא בדיוק.', source: 'מקור' },
-  ar: { next: 'نتابع', replay: 'نلعب مرة أخرى', back: 'العودة إلى المقال', hint: 'تلميح', enter: 'ننطلق للاستكشاف', right: 'صحيح', notQuite: 'ليس تمامًا.', source: 'المصدر' }
-};
-
-async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }) {
+// quizAt: turn that game's first guess into a quiz, to check the quiz itself before a game with one is converted
+async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail, quizAt }) {
   console.log(`— ${id} ${lang} ${W}x${H}`);
-  const t = FIXED[lang];
   const load = async p => (await import(pathToFileURL(path.join(EX, p)))).default;
-  const words = await load(`content/${lang}/${id}.js`), story = await load(`stories/${id}.js`);
+  const t = await load(`content/${lang}/ui.js`);
+  const words = structuredClone(await load(`content/${lang}/${id}.js`)), story = await load(`stories/${id}.js`);
   const ctx = await b.newContext({ viewport: { width: W, height: H } });
+  if (quizAt) {
+    Object.assign(words.scenes[quizAt].find(r => r.mode === 'predict'), { mode: 'quiz', correct: 1 });
+    await ctx.route(`**/content/${lang}/${id}.js`, r => r.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(words)}` }));
+  }
   const p = await ctx.newPage();
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
@@ -82,10 +82,9 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
     for (const [si, step] of Object.keys(words.scenes).entries()) {
       const segs = [];
       let lines = [];
-      for (const r of words.scenes[step]) { if (r.choices) { segs.push([lines, r.choices]); lines = []; } else lines.push(r.text); }
-      if (lines.length) segs.push([lines, [t.next]]);
-      let wrong = false;
-      for (const [k, [want, choices]] of segs.entries()) {
+      for (const r of words.scenes[step]) { if (r.choices) { segs.push([lines, r.choices, r]); lines = []; } else lines.push(r.text); }
+      if (lines.length) segs.push([lines, [t.next], {}]);
+      for (const [k, [want, choices, row]] of segs.entries()) {
         const where = `${step} ${k + 1}${keys ? ' (keyboard)' : ''}`;
         let got = '';
         if (step === 'ending') {
@@ -109,13 +108,24 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
         const said = want[0].match(/^([^:״«"]{1,30}): ([״«"].*)$/s);
         if (said) same(await p.locator('.g-name').innerText(), said[1], where);
         const first = said ? said[2] : want[0];
-        same(got, [wrong ? first.replace(new RegExp(`^${t.right}[.,!،]?`), t.notQuite) : first, ...want.slice(1)].join(' '), where);
+        same(got, [first, ...want.slice(1)].join(' '), where);
         if (step === 'space' && k === segs.length - 1) same(await p.locator('.g-source').innerText(), `${t.source}: ${story.steps.space.source}`, where);
         const hint = p.locator('.g-hint');
         if (step === 'opening') { if (await hint.isVisible()) fail('opening: no hint is needed'); }
         else if (!keys) { same(await hint.innerText(), t.hint, where); await hint.click(); if (!(await p.locator('.g-btn.is-lit').count())) fail(`${where}: the hint lights nothing`); }
-        const pick = keys ? choices.length - 1 : 0;
-        wrong = !!story.steps[step]?.wrong?.includes(`${k}:${pick}`);
+        let pick = keys ? choices.length - 1 : 0;
+        if (row.mode === 'quiz') {   // every wrong answer first: only wrongRetry shows, the question stays
+          for (const i of choices.keys()) {
+            if (i === row.correct) continue;
+            await press(i, keys);
+            same(await p.locator('.g-retry').innerText(), t.wrongRetry, where);
+            if (!(await p.locator('.g-btn').nth(i).isDisabled())) fail(`${where}: the wrong answer stays open`);
+            if (await p.locator('.g-words h1').innerText() !== first) fail(`${where}: the question changed after a wrong answer`);
+          }
+          await check(`${where}, after wrong answers`);
+          if (!(await p.locator('.g-btn').nth(row.correct).evaluate(e => e.classList.contains('is-answer')))) fail(`${where}: the last answer left is not marked`);
+          pick = row.correct;
+        }
         const before = await p.locator('.g-words').innerText();
         await press(pick, keys);
         await p.waitForFunction(b => !document.querySelector('.is-busy') && document.querySelector('.g-words').innerText !== b, before);

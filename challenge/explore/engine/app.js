@@ -45,12 +45,12 @@ async function boot() {
   const id = rawId.replace(/[^a-z0-9-]/g, '');
   const startAt = Math.max(0, parseInt(rawAt, 10) || 0);   // #id/3 opens at stage 3 (index from 0); used by tests
   if (Object.hasOwn(STORIES, id)) {
-    const [{ runStory }, story, words] = await Promise.all([import('./story.js'), STORIES[id](), import(`../content/${lang}/${id}.js`)]);
+    const [{ runStory }, story, words, ui] = await Promise.all([import('./story.js'), STORIES[id](), import(`../content/${lang}/${id}.js`), import(`../content/${lang}/ui.js`)]);
     document.title = `${words.default.title} | SPIN-OFF`;
     // the card measures its text, so the fonts come first (a font that fails to load does not stop the game)
     const sample = words.default.scenes.opening[0].text;
     await Promise.all(['600 35px Fredoka', '400 22px Assistant', '400 22px "Noto Sans Arabic"'].map(f => document.fonts.load(f, `${sample} 10`).catch(() => {})));
-    runStory(story.default, words.default, { root, lang, startAt });
+    runStory(story.default, words.default, { root, lang, ui: ui.default, startAt });
     return;
   }
   if (EXPLAINERS[id] && lang === 'he') {

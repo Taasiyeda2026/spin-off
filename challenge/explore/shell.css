@@ -39,10 +39,13 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 .g-words h1 { margin: 20px 0 12px; font: 600 35px/1.2 var(--head); text-wrap: balance; }
 .g-words p { margin: 0; font-size: 22px; line-height: 1.5; }
 .g-words p + p { margin-top: 10px; }
+.g-words .g-retry { min-height: 33px; margin-top: 10px; font-weight: 700; color: var(--accent); }
 .g-source { display: block; margin-top: 8px; font-size: 18px; color: #4A5670; }
 .g-buttons { flex: none; margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 .g-btn { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px 20px; border: 3px solid var(--accent); border-radius: 32px; background: var(--accent); color: #fff; font: 600 24px/1.25 var(--head); text-align: center; text-decoration: none; cursor: pointer; }
 .g-btn.is-choice { border-color: var(--ink); background: #fff; color: var(--ink); }
+.g-btn.is-answer { border-color: var(--accent); background: var(--accent); color: #fff; }
+.g-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .g-btn:hover { box-shadow: 0 0 0 3px rgba(20, 33, 61, .18); }
 .g-card :focus-visible { outline-color: var(--ink); border-radius: 32px; }
 .is-busy .g-btn { opacity: .55; cursor: default; }
