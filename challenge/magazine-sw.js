@@ -1,5 +1,5 @@
 const prefix = 'spinoff-magazine-';
-const version = prefix + 'brief7';
+const version = prefix + 'space1';
 const paths = [
   "../images/challenges/cool/comfort.png",
   "../images/challenges/cool/drink.png",
@@ -40,8 +40,10 @@ const paths = [
   "images/challenges/reuse.png",
   "magazine.css",
   "navigation.css",
+  "explore/assets/shared/game/astronaut.webp",
   "reading/article.css",
   "reading/fonts/assistant-hebrew-wght-normal.woff2",
+  "reading/fonts/fredoka-hebrew-latin-wght-normal.woff2",
   "reading/fonts/noto-sans-arabic-arabic-wght-normal.woff2",
   "reading/media/01-cover.webp",
   "reading/media/01-earth.webp",
@@ -124,6 +126,7 @@ const paths = [
   "reading/media/24-story.webp",
   "reading/navigation.js",
   "reading/reader.js",
+  "reading/satellite.svg",
   "reading/summaries.js",
   "ar/challenge-cool.html",
   "ar/challenge-inspect.html",

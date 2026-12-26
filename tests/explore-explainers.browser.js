@@ -20,7 +20,7 @@ const problems = [];
     console.log(`— ${id} ${W}x${H}`);
     await p.goto(`${BASE}/challenge/${id}.html`);
     const entry = p.locator('.explore-entry--explainer');
-    if (!(await entry.innerText()).includes('המחשה אינטראקטיבית')) fail('the article entry should say it is an interactive illustration');
+    if (!(await entry.innerText()).includes('להמחשה')) fail('the article entry should say it is an interactive illustration');
     await entry.click();
     await p.waitForSelector('.xp-mark');
     await p.waitForFunction(() => [...document.images].every(i => i.complete && i.naturalWidth));
