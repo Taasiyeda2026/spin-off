@@ -3,9 +3,9 @@ const A = n => `assets/reuse-water/game/${n}.webp`;
 const MAIN = A('community-garden-after-rain');
 const ripples = [[52, 70], [60, 84], [55, 94], [64, 62]].map(([x, y], i) => `<ellipse class="xp-ping" cx="${x}" cy="${y}" rx="3" ry="1.2" fill="none" stroke="#bff4ff" stroke-width=".5" style="animation-delay:${i * .4}s"/>`).join('');
 const rain = Array.from({ length: 26 }, (_, i) => `<line x1="${(i * 37) % 100}" y1="${(i * 23) % 40}" x2="${(i * 37) % 100 - 1.2}" y2="${(i * 23) % 40 + 7}" stroke="#bff4ff" stroke-width=".35" opacity=".7"/>`).join('');
-// the letters of the days: no approved letters in Arabic yet, so there the week is drawn without them
-const DAYS = { he: ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'] };
-const week = (water, hot) => lang => `<rect x="18" y="4" width="64" height="15" rx="2" fill="#081a33" opacity=".88"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${20 + i * 8.8}" y="6" width="7.4" height="11" rx="1.2" fill="${hot ? '#7a3b1e' : '#13314f'}" stroke="#4beeff" stroke-width=".2"/>${DAYS[lang] ? `<text x="${23.7 + i * 8.8}" y="10.2" font-size="2.8" text-anchor="middle" fill="#cfe6ff">${DAYS[lang][i]}</text>` : ''}${water.includes(i) ? `<circle cx="${23.7 + i * 8.8}" cy="14" r="1.5" fill="#5be4ff"/>` : ''}`).join('')}`;
+// the letters of the days, Sunday to Saturday
+const DAYS = { he: ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'], ar: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] };
+const week = (water, hot) => lang => `<rect x="18" y="4" width="64" height="15" rx="2" fill="#081a33" opacity=".88"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${20 + i * 8.8}" y="6" width="7.4" height="11" rx="1.2" fill="${hot ? '#7a3b1e' : '#13314f'}" stroke="#4beeff" stroke-width=".2"/><text x="${23.7 + i * 8.8}" y="10.2" font-size="2.8" text-anchor="middle" fill="#cfe6ff">${DAYS[lang][i]}</text>${water.includes(i) ? `<circle cx="${23.7 + i * 8.8}" cy="14" r="1.5" fill="#5be4ff"/>` : ''}`).join('')}`;
 export default {
   image: MAIN,
   points: [
