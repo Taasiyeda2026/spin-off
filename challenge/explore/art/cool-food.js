@@ -89,8 +89,8 @@ ${box('a', 280)}${box('b', 720)}`, 'boxes');
 const lid = (g, open) => { g.querySelector('.lid, .lid2').style.opacity = open ? 0 : 1; g.querySelector('.lid-up, .lid2-up').style.opacity = open ? 1 : 0; };
 export function boxUpdate(svg, s) {
   const a = svg.querySelector('.bx-a'), b = svg.querySelector('.bx-b');
-  lid(a, s.lidOpen || s.reveal);
-  a.querySelector('.inside').style.opacity = s.lidOpen || s.reveal ? 1 : 0;
+  lid(a, s.lidOpen);   // it was opened and closed again, so it is measured closed, like the other one
+  a.querySelector('.inside').style.opacity = s.lidOpen ? 1 : 0;
   lid(b, false);
   a.querySelector('.gust').style.opacity = s.lidOpen ? 1 : 0;
   b.querySelector('.inside').style.opacity = 0;
@@ -143,7 +143,7 @@ export function stowScene(uid, t) {
   return k.svg('0 0 1000 560', t.alt.stow || '', `${k.spaceDefs(id)}
 ${k.backdrop(k.asset('shared', 'space-earth-horizon'), 1000, 560, { align: 'xMidYMin' })}
 <path d="M235 215 Q400 230 520 330 T790 425" stroke="#4beeff" stroke-width="5" stroke-dasharray="12 12" fill="none" opacity=".8"/>
-${Object.entries(STAGE_AT).map(([key, [x, y]]) => { const [n, w, d] = pic[key]; return `<g class="leg leg-${key}" transform="translate(${x} ${y})"><rect x="-112" y="-92" width="224" height="184" rx="30" fill="#07172d" fill-opacity=".78" stroke="#4beeff" stroke-opacity=".5" stroke-width="3"/>${k.img(k.asset('shared', n), -w / 2, -d / 2, w, d)}
+${Object.entries(STAGE_AT).map(([key, [x, y]]) => { const [n, w, d] = pic[key]; return `<g class="leg leg-${key}" transform="translate(${x} ${y})"><rect x="-112" y="-92" width="224" height="184" rx="30" fill="#07172d" fill-opacity=".78" stroke="#4beeff" stroke-opacity=".5" stroke-width="3"/>${key === 'land' ? `<clipPath id="${id('road')}"><rect x="-110" y="-90" width="220" height="180" rx="28"/></clipPath><g clip-path="url(#${id('road')})">${k.img(k.asset('inspect-pole', 'street-background'), -146, -90, 292, 180, { fit: 'slice' })}</g><ellipse cx="0" cy="74" rx="92" ry="7" fill="#000" opacity=".35"/>` : ''}${k.img(k.asset('shared', n), -w / 2, key === 'land' ? 78 - d : -d / 2, w, d)}
 <g class="cold tr" opacity="0" transform="translate(84 -66)"><circle r="26" fill="#6cc8ff"/><path d="M0 -15 V15 M-13 -7.5 L13 7.5 M-13 7.5 L13 -7.5" stroke="#07172d" stroke-width="4" stroke-linecap="round"/></g></g>`; }).join('')}`, 'stow');
 }
 export function stowUpdate(svg, s) {

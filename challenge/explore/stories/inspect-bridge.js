@@ -7,10 +7,11 @@ const full = [0, 1, 2, 3, 4, 5, 6, 7];
 
 export default {
   article: 'inspect-bridge.html',
+  source: 'https://www.nasa.gov/mission/sts-114/',
   hero: 'girl-01',
   image: 'images/challenges/inspect/bridge.png',
   steps: {
-    experiment1: { box: '0 -56 1000 608', scene: photoScene, update: photoUpdate, beats: [
+    experiment1: { box: '0 -40 1000 608', scene: photoScene, update: photoUpdate, beats: [
       { rows: [0, 1], state: { view: 2, noon: true } },
       { rows: [2, 3], state: { view: 2, noon: true } },
       { rows: [4], state: { view: 0, noon: false } },

@@ -7,6 +7,7 @@ const legs = ['station', 'capsule', 'land'];
 
 export default {
   article: 'cool-food.html',
+  source: 'https://www.nasa.gov/wp-content/uploads/2015/07/coldstowage-ec7.pdf',
   hero: 'girl-02',
   image: 'images/challenges/cool/food.png',
   steps: {

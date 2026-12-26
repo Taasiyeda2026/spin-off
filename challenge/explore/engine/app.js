@@ -10,17 +10,17 @@ const STORIES = {
   'cool-food': () => import('../stories/cool-food.js'),
   'inspect-bridge': () => import('../stories/inspect-bridge.js'),
   'inspect-pipe': () => import('../stories/inspect-pipe.js'),
+  'inspect-pole': () => import('../stories/inspect-pole.js'),
+  'leak-door': () => import('../stories/leak-door.js'),
+  'leak-light': () => import('../stories/leak-light.js'),
+  'leak-water': () => import('../stories/leak-water.js'),
+  'message-broadcast': () => import('../stories/message-broadcast.js'),
   'observe-nest': () => import('../stories/observe-nest.js')
 };
 
 // Games still on the earlier screen; each one moves to STORIES when it is converted.
 const MISSIONS = {
-  'leak-water': () => import('../missions/he/leak-water.js'),
   'navigation-equipment': () => import('../missions/he/navigation-equipment.js'),
-  'inspect-pole': () => import('../missions/he/inspect-pole.js'),
-  'leak-door': () => import('../missions/he/leak-door.js'),
-  'leak-light': () => import('../missions/he/leak-light.js'),
-  'message-broadcast': () => import('../missions/he/message-broadcast.js'),
   'message-calls': () => import('../missions/he/message-calls.js'),
   'message-field': () => import('../missions/he/message-field.js'),
   'plants-greenhouse': () => import('../missions/he/plants-greenhouse.js'),

@@ -1,5 +1,5 @@
 const prefix = 'spinoff-magazine-';
-const version = prefix + 'space3';
+const version = prefix + 'space4';
 const paths = [
   "../images/challenges/cool/comfort.png",
   "../images/challenges/cool/drink.png",

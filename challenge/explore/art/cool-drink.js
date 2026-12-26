@@ -44,7 +44,8 @@ ${o.drops ? '<g fill="#eef9ff" opacity=".9"><circle cx="58" cy="96" r="2.6"/><ci
 const badge = (x, y, text) => `<g transform="translate(${x} ${y})"><circle r="20" fill="#0b1238" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">${text}</text></g>`;
 
 /** Act 1: the rest stop. Two bottles on the rock in the tree's shade, the bare rock in the sun, two thermometers. */
-export const TOUCH = { a: [262, 186, 76, 186], b: [424, 186, 76, 186], rock: [736, 340, 186, 128], w: 1000, h: 520 };
+// in every scene A stands on the right and B on the left
+export const TOUCH = { a: [424, 186, 76, 186], b: [262, 186, 76, 186], rock: [736, 340, 186, 128], w: 1000, h: 520 };
 const BS = .74; // bottles on the rock, about a hand and a half tall
 const onRock = r => ({ x: r[0] + r[2] / 2 - 45 * BS, y: r[1] + r[3] - 232 * BS });
 export function restScene(uid, t) {
@@ -61,7 +62,7 @@ ${[['a', ax, ay], ['b', bx, by]].map(([key, x, y]) => `<circle class="halo halo-
 ${bottle(id('A'), { tint: 'dark', level: .72, s: BS, ...onRock(TOUCH.a) })}
 ${bottle(id('B'), { tint: 'light', level: .95, s: BS, drops: true, ...onRock(TOUCH.b) })}
 ${[['a', ax], ['b', bx]].map(([key, x]) => `${badge(x, TOUCH.a[1] + TOUCH.a[3] + 26, t.labels[key])}<g class="feel feel-${key} tr" opacity="0" data-warm="${t.labels.warm}" data-cool="${t.labels.cool}" transform="translate(${x} ${TOUCH.a[1] - 34})"><rect x="-76" y="-24" width="152" height="46" rx="23"/><text y="7" text-anchor="middle" font-size="22" font-weight="700" fill="#fff"></text></g>`).join('')}
-${therm('a', 200)}${therm('b', 562)}
+${therm('a', 562)}${therm('b', 200)}
 </svg>`;
 }
 // felt: the bottles touched so far. again: bottle A after the hot rock, so the same bottle feels cool.
@@ -165,18 +166,26 @@ export function fairUpdate(svg, s) {
   }
 }
 
-/** Space: the station in the sun, and in the shadow of the Earth. */
+/** Space: one station at two places of its orbit around the Earth, in the sun and in the Earth's shadow. The far half of
+ *  the orbit passes behind the Earth; the arrows show the way round. The temperatures point at the station's surface. */
 export const SIDES = { sun: [650, 170, 280, 210], shade: [70, 170, 280, 210] };
 export function sidesScene(uid, t) {
   const id = s => `${uid}-${s}`;
+  const ORX = 290, ORY = 168;
+  const half = near => `<path d="M210 276 A${ORX} ${ORY} 0 0 ${near ? 0 : 1} 790 276" fill="none" stroke="#cfe6ff" stroke-width="${near ? 5 : 3.5}" stroke-dasharray="14 11" opacity="${near ? .95 : .6}"/>`;
+  const arrow = (x, y, turn) => `<path d="M-12 -14 L14 0 L-12 14" transform="translate(${x} ${y}) rotate(${turn})" fill="none" stroke="#cfe6ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
   const ship = (key, x) => `<g class="ship ship-${key}" transform="translate(${x} 275)">${k.img(k.asset('shared', 'space-station'), -120, -73, 240, 146, key === 'shade' ? { style: 'filter:brightness(.38) saturate(.6)' } : {})}
-<g class="t-${key} tr" opacity="0" transform="translate(0 -138)"><rect x="-86" y="-27" width="172" height="54" rx="27" fill="${key === 'sun' ? '#b0451f' : '#1f63a0'}"/><text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" direction="ltr">${key === 'sun' ? '&gt; 100°' : '&lt; −100°'}</text></g></g>`;
+<g class="t-${key} tr" opacity="0" transform="translate(0 -138)"><path d="M0 27 V98" stroke="#fff" stroke-width="4"/><circle cy="102" r="9" fill="#fff" stroke="${key === 'sun' ? '#b0451f' : '#1f63a0'}" stroke-width="5"/><rect x="-86" y="-27" width="172" height="54" rx="27" fill="${key === 'sun' ? '#b0451f' : '#1f63a0'}"/><text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" direction="ltr">${key === 'sun' ? '&gt; 100°' : '&lt; −100°'}</text></g></g>`;
   return `<svg viewBox="0 0 1000 560" role="img" aria-label="${t.alt.orbit || ''}">
 <defs><radialGradient id="${id('sun')}" cx="1" cy=".5" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".2" stop-color="#ffe17a" stop-opacity=".9"/><stop offset=".55" stop-color="#ffb43b" stop-opacity=".25"/><stop offset="1" stop-color="#ffb43b" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('cone')}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
 <linearGradient id="${id('night')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset=".42" stop-color="#000" stop-opacity=".55"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
 ${k.img(k.asset('shared', 'deep-space'), 0, 0, 1000, 560, { fit: 'slice' })}
 <rect width="1000" height="560" fill="url(#${id('sun')})"/>
+<path d="M500 144 H0 V408 H500Z" fill="url(#${id('cone')})"/>
+${half(0)}${arrow(500, 276 - ORY, 180)}
 ${k.img(k.asset('cool-drink', 'earth-orbit'), 366, 142, 268, 268 / k.R['cool-drink/earth-orbit'])}<circle cx="500" cy="276" r="132" fill="url(#${id('night')})"/>
+${half(1)}${arrow(500, 276 + ORY, 0)}
 ${ship('shade', 210)}${ship('sun', 790)}
 </svg>`;
 }

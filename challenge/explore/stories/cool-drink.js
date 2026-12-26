@@ -16,7 +16,7 @@ export default {
     ] },
     // one thing is chosen, an hour of walking, and only then its result
     experiment2: { scene: fairScene, update: fairUpdate, beats: [
-      { rows: [0, 1, 2], state: { factor: '', walked: true } },
+      { rows: [0, 1, 2], cut: [1], state: { factor: '', walked: true } },
       { rows: [3], tap: { at: FACTORS, all: ['place', 'color', 'water'], say: { place: 5, color: 6, water: 7 }, go: 4,
         show: (done, k, walking, sel) => ({ picks: true, done, factor: sel || k || '', walked: !!k && !walking }) } },
       { rows: [8], state: { factor: 'place', walked: true } }

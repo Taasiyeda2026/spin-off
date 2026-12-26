@@ -40,7 +40,7 @@ export function pathScene(time, uid) {
     return Array.from({ length: n }, (_, i) => { const x = x0 + i * 26 + rnd() * 12, y = y0 + rnd() * 40, rx = 50 + rnd() * 40; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(1)}" ry="${(4 + rnd() * 4).toFixed(1)}" transform="rotate(${(-14 + rnd() * 6).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join(''); };
   const shade = noon ? dapple(300, 330, 150, 70, 60, 3) + dapple(290, 196, 110, 22, 22, 9)
     : dapple(20, 300, 150, 120, 50, 5) + long(190, 396, 7, 7);
-  return `<svg class="scene" viewBox="0 0 800 450" role="img" aria-label="${noon ? 'השביל בצהריים' : 'השביל בבוקר'}" preserveAspectRatio="xMidYMid slice">
+  return `<svg class="scene" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
 <defs>
   <radialGradient id="${id('wet')}" cx=".45" cy=".55" r=".7"><stop offset="0" stop-color="#4a4236"/><stop offset=".75" stop-color="#5f5649"/><stop offset="1" stop-color="#7a7062"/></radialGradient>
   <filter id="${id('soft')}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
@@ -53,6 +53,30 @@ ${k.img(A(noon ? 'garden-path-noon' : 'garden-path-morning'), 0, 0, 800, 450, { 
 <rect width="800" height="450" fill="${noon ? 'rgba(255,250,235,.05)' : 'rgba(255,190,120,.08)'}"/>
 <path class="stain-line" d="${wet}" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round" style="opacity:0;transition:opacity .5s"/>
 </svg>`;
+}
+
+/** Act 1: the two pictures of the path in one place, with a line to drag between them. The older one is on the right. */
+export const DARK = { wet: [384, 272, 176, 64], shade: [292, 340, 156, 78] };
+export function compareScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  const mark = (key, x, y, body) => `<g class="mk mk-${key} tr" opacity="0" transform="translate(${x} ${y})"><circle r="25" fill="#fff" stroke="#14213D" stroke-width="3"/>${body}</g>`;
+  const inner = (time, u) => pathScene(time, id(u)).replace('<svg class="scene"', '<svg class="scene" x="0" y="0" width="800" height="450"');
+  return `<svg viewBox="30 0 740 450" role="img" aria-label="${t.alt.compare || ''}">
+<g>${inner('noon', 'n')}</g>
+<clipPath id="${id('old')}"><rect class="cut" x="400" y="0" width="800" height="450"/></clipPath>
+<g clip-path="url(#${id('old')})">${inner('morning', 'm')}<g class="tag-a">${k.tag(676, 34, t.labels.old, { w: 152, size: 20 })}</g></g>
+<g class="tag-b">${k.tag(124, 34, t.labels.now, { w: 152, size: 20 })}</g>
+${mark('wet', 472, 304, '<path d="M0 -16 Q13 2 10 8 A10.5 10.5 0 0 1 -10 8 Q-13 2 0 -16Z" fill="#2f86c8"/>')}
+${mark('shade', 370, 378, '<g fill="#4f7a3c"><circle cx="0" cy="-8" r="9"/><circle cx="-8" cy="-2" r="7"/><circle cx="8" cy="-2" r="7"/></g><path d="M-2 0 h4 v15 h-4z" fill="#6a4b31"/>')}
+</svg>`;
+}
+/** s: { x: where the line is (null = only today's picture), done: areas checked, outline: only the wet stain counts } */
+export function compareUpdate(svg, s) {
+  svg.querySelector('.cut').setAttribute('x', s.x ?? 900);
+  svg.querySelector('.tag-a').style.opacity = (s.x ?? 900) < 640 ? 1 : 0;
+  svg.querySelector('.tag-b').style.opacity = s.x == null || s.x > 160 ? 1 : 0;
+  for (const key of ['wet', 'shade']) svg.querySelector(`.mk-${key}`).style.opacity = s.done?.includes(key) ? 1 : 0;
+  svg.querySelectorAll('.stain-line').forEach(e => { e.style.opacity = s.outline ? 1 : 0; });
 }
 
 /** Cross-section of the garden: raised bed and pipe up the slope, the path below. Coordinates in a 1000×520 box. */
@@ -76,10 +100,7 @@ export const SOIL = {
   emerge() { return 880; }
 };
 
-const lbl = (x, y, text, cls = '', fg = '#0b1b2c', bg = 'rgba(255,255,255,.92)') => {
-  const w = text.length * 10.5 + 22;
-  return `<g class="lbl ${cls}"><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="28" rx="14" fill="${bg}"/><text x="${x}" y="${y + 5}" fill="${fg}" text-anchor="middle">${text}</text></g>`;
-};
+const lbl = (x, y, text, w, fg = '#0b1b2c', bg = '#fff') => text ? `<g><rect x="${x - w / 2}" y="${y - 18}" width="${w}" height="36" rx="18" fill="${bg}" opacity=".93"/><text x="${x}" y="${y + 7}" fill="${fg}" font-size="21" font-weight="700" text-anchor="middle">${text}</text></g>` : '';
 /** The painted pipe kit (pipe-straight, pipe-elbow, pipe-riser, pipe-joint-leak) joined at one scale: every tube is
  *  62 px thick in its picture, so sc = t / 62 keeps the joins continuous. Nothing is stretched or cut. */
 const TUBE = 62;
@@ -101,46 +122,79 @@ function riserAt(x, bottomY, t) {
   return { svg: k.img(A('pipe-riser'), x - PK.riser.cx * sc, y, PK.riser.w * sc, PK.riser.h * sc), top: y + PK.riser.top * sc };
 }
 
-export function soilScene(uid) {
+/** Where a leak can be placed in the pipe-lab, and the way its water goes: down to the hard layer, along it to the low
+ *  place at the foot of the slope, and up into the path. From both places it ends in the same stain. */
+export const LEAKS = { near: [846, 384, 76, 76], far: [180, 288, 76, 76] };
+export function soilScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  const S = SOIL;
+  const S = SOIL, clay = x => S.surface(x) + S.clayDepth - 5;
   const pts = [];
   for (let x = 0; x <= 1000; x += 10) pts.push([x, S.surface(x)]);
   const wave = (dy, amp, seed) => pts.map(([x, y]) => `${x},${(y + dy + Math.sin(x / 37 + seed) * amp + Math.sin(x / 13 + seed * 2) * amp * .4).toFixed(1)}`).join(' ');
-  const sx = S.spot;
-  // pipe: under the bed, an elbow below the tap, then a riser up out of the ground to the tap
   const PT = 20, psc = PT / TUBE, elbowX = S.tapX - PK.elbow.cx * psc;
-  const riser = riserAt(S.tapX, S.pipeY - PK.elbow.cy * psc + 8, PT);
-  const spoutY = S.surface(S.tapX) - 62;
-  return `<svg class="soil" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="חתך של הגינה: ערוגה גבוהה, מדרון ושביל">
-<defs>
-  <linearGradient id="${id('metal')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa7b1"/><stop offset=".35" stop-color="#e3e9ed"/><stop offset=".6" stop-color="#7c8892"/><stop offset="1" stop-color="#47525b"/></linearGradient>
-</defs>
+  const riser = riserAt(S.tapX, S.pipeY - PK.elbow.cy * psc + 8, PT), spoutY = S.surface(S.tapX) - 62;
+  const mid = key => [LEAKS[key][0] + 38, LEAKS[key][1] + 38];
+  const [nx, ny] = mid('near'), [fx, fy] = mid('far');
+  const along = Array.from({ length: 27 }, (_, i) => fx + (850 - fx) * i / 26).map(x => `L${x.toFixed(0)} ${clay(x).toFixed(0)}`).join(' ');
+  const drop = `<circle r="24" fill="#fff" stroke="#14213D" stroke-width="3"/><path d="M0 -16 Q13 2 10 8 A10.5 10.5 0 0 1 -10 8 Q-13 2 0 -16Z" fill="#2f86c8"/>`;
+  const way = (key, d) => `<path class="way way-${key}" pathLength="100" d="${d}" stroke="#4aa8e0" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="100 200" stroke-dashoffset="100"/>`;
+  const top = x => S.surface(x) + 2;
+  return `<svg viewBox="104 0 870 529" role="img" aria-label="${t.alt.soil || ''}">
+<defs><linearGradient id="${id('metal')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa7b1"/><stop offset=".35" stop-color="#e3e9ed"/><stop offset=".6" stop-color="#7c8892"/><stop offset="1" stop-color="#47525b"/></linearGradient>
+<filter id="${id('soft')}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
 ${k.img(A('garden-soil-cutaway'), 0, 0, 1000, 534)}
-<polyline class="clay-line" points="${wave(S.clayDepth, 3, 1)}" fill="none" stroke="#ffd2b3" stroke-width="2.6" stroke-dasharray="3 7" stroke-linecap="round" opacity=".85"/>
-<g class="pipe-line">${pipeRun(-10, elbowX + 6, S.pipeY, PT)}${riser.svg}${k.img(A('pipe-elbow'), elbowX, S.pipeY - PK.elbow.cy * psc, PK.elbow.w * psc, PK.elbow.h * psc)}</g>
-<g class="faucet">
+<polyline points="${wave(S.clayDepth, 3, 1)}" fill="none" stroke="#ffd2b3" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" opacity=".9"/>
+<g>${pipeRun(-10, elbowX + 6, S.pipeY, PT)}${riser.svg}${k.img(A('pipe-elbow'), elbowX, S.pipeY - PK.elbow.cy * psc, PK.elbow.w * psc, PK.elbow.h * psc)}
   <rect x="${S.tapX - 7}" y="${(riser.top - 2).toFixed(1)}" width="14" height="22" rx="3" fill="url(#${id('metal')})"/>
-  <path d="M${S.tapX} ${spoutY.toFixed(1)} h24 v12" stroke="#9aa7b1" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${S.tapX} ${(spoutY - 2).toFixed(1)} h22" stroke="#e3e9ed" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="${S.tapX}" cy="${(riser.top - 7).toFixed(1)}" r="9" fill="#c8402f"/><circle cx="${S.tapX - 3}" cy="${(riser.top - 10).toFixed(1)}" r="3" fill="#f08a78"/>
-</g>
-<g class="observed">
-  <path d="M${sx.x0} ${S.surface(sx.x0) - 16} H ${sx.x1}" stroke="#ffb400" stroke-width="3.5" stroke-dasharray="9 7"/>
-  <path d="M${sx.x0} ${S.surface(sx.x0) - 24} v16 M${sx.x1} ${S.surface(sx.x1) - 24} v16" stroke="#ffb400" stroke-width="3.5"/>
-</g>
-<g class="labels" font-family="Heebo, Arial" font-size="17" font-weight="700">
-  ${lbl(205, 214, 'ערוגה')}
-  ${lbl(225, S.pipeY + 34, 'צינור השקיה', '', '#fff', 'rgba(20,28,36,.82)')}
-  ${lbl(S.tapX + 6, S.surface(S.tapX) - 112, 'ברזייה')}
-  ${lbl(964, S.surface(964) - 46, 'שביל')}
-  ${lbl((sx.x0 + sx.x1) / 2 - 22, S.surface(sx.x0) - 52, 'הכתם שראינו', 'lbl-spot', '#3a2600', '#ffcf4d')}
-  ${lbl(560, 492, 'שכבת אדמה קשה: המים לא עוברים דרכה', '', '#ffe9da', 'rgba(60,24,12,.75)')}
-</g>
-<g class="wet-layer"></g>
-<g class="pool-lbl" font-family="Heebo, Arial" font-size="17" font-weight="700" style="opacity:0;transition:opacity .5s">${lbl(680, 440, 'המים נאספים למטה, ומרטיבים את השביל מלמטה', '', '#e8f7ff', 'rgba(8,40,70,.85)')}</g>
-<g class="water-layer"></g>
-<g class="marks-layer"></g>
+  <path d="M${S.tapX} ${spoutY.toFixed(1)} h24 v12" stroke="#9aa7b1" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="${S.tapX}" cy="${(riser.top - 7).toFixed(1)}" r="9" fill="#c8402f"/></g>
+<g class="flow flow-near">${way('near', `M${nx} ${ny} L866 ${clay(866).toFixed(0)}`)}</g>
+<g class="flow flow-far">${way('far', `M${fx} ${fy} L${fx + 6} ${clay(fx).toFixed(0)} ${along}`)}</g>
+<g class="pool" opacity="0"><path d="M800 ${clay(800).toFixed(0)} Q800 400 838 ${top(838)} H930 Q952 400 940 ${clay(940).toFixed(0)}Z" fill="#2f7fb5" opacity=".62" filter="url(#${id('soft')})"/>
+<path d="M834 ${top(834)} Q884 ${top(884) - 9} 934 ${top(934)} Q884 ${top(884) + 9} 834 ${top(834)}Z" fill="#3d3a33" opacity=".85"/><path d="M856 ${top(860) - 1} H900" stroke="#cfeaf7" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>
+<path d="M822 ${S.surface(830) - 16} H912 M822 ${S.surface(830) - 26} v20 M912 ${S.surface(830) - 26} v20" transform="translate(16 0)" stroke="#ffb400" stroke-width="5" fill="none"/>
+${[['near', nx, ny], ['far', fx, fy]].map(([key, x, y]) => `<g class="leak leak-${key} tr" opacity="0" transform="translate(${x} ${y})">${drop}</g>`).join('')}
+${lbl(186, 214, t.labels.bed, 92)}${lbl(376, S.pipeY + 44, t.labels.pipe, 142)}${lbl(846, S.surface(830) - 48, t.labels.stain, 96, '#3a2600', '#ffcf4d')}
+<g class="hard tr" opacity="0">${lbl(560, 474, t.labels.hard, 136, '#fff', '#5a2a18')}</g>
 </svg>`;
+}
+/** s: { leaks: places marked, flow: the one whose water runs, wet: the path is wet, hard: the hard layer has its name } */
+export function soilUpdate(svg, s) {
+  for (const key of ['near', 'far']) {
+    svg.querySelector(`.leak-${key}`).style.opacity = s.leaks.includes(key) ? 1 : 0;
+    const w = svg.querySelector(`.way-${key}`);
+    w.style.transition = s.flow === key ? `stroke-dashoffset ${key === 'far' ? 2 : .7}s linear` : 'none';
+    w.style.strokeDashoffset = s.flow === key ? 0 : 100;
+  }
+  const p = svg.querySelector('.pool');
+  p.style.transition = s.wet ? 'opacity 1s' : 'none';
+  p.style.opacity = s.wet ? 1 : 0;
+  svg.querySelector('.hard').style.opacity = s.hard ? 1 : 0;
+}
+
+/** Space: the station, and three gauges in the control room. Under each gauge is what it showed in the last hours: two go
+ *  up and down and come back, the air pressure only goes down. Nothing says where the air leaks. */
+export const DIALS = { heat: [36, 300, 296, 276], power: [352, 300, 296, 276], air: [668, 300, 296, 276] };
+export function dialsScene(uid, t) {
+  const id = s => `${uid}-${s}`, names = t.scenes.space.find(r => r.mode === 'quiz').choices;
+  const ang = f => (-120 + f * 240) * Math.PI / 180, on = (f, q) => `${(Math.sin(ang(f)) * q).toFixed(1)} ${(-Math.cos(ang(f)) * q).toFixed(1)}`;
+  const arc = (a, b, q) => `M${on(a, q)} A${q} ${q} 0 ${b - a > .75 ? 1 : 0} 1 ${on(b, q)}`;
+  const past = { heat: x => Math.sin(x * 9) * 11, power: x => Math.sin(x * 14 + 1) * 9, air: x => -14 + x * 34 };
+  const turn = { heat: '-14;10;-6;12;-14', power: '8;-12;4;-9;8', air: '6;-62' };
+  const dial = (key, i) => { const [x, y, w] = DIALS[key];
+    return `<g class="dial dial-${key}" transform="translate(${x} ${y})"><rect width="${w}" height="276" rx="24" fill="#07172d" stroke="#4beeff" stroke-opacity=".5" stroke-width="3" class="fr"/>
+<text x="${w / 2}" y="42" text-anchor="middle" font-size="27" font-weight="700" fill="#eaf6ff">${names[i]}</text>
+<g transform="translate(${w / 2} 142)"><path d="${arc(0, 1, 78)}" stroke="#2c4a70" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${arc(.34, .68, 78)}" stroke="#4FE0C0" stroke-width="13" fill="none"/>
+<g><animateTransform attributeName="transform" type="rotate" values="${turn[key]}" dur="${key === 'air' ? '4s' : `${7 + i}s`}" ${key === 'air' ? 'fill="freeze"' : 'repeatCount="indefinite"'}/><path d="M-6 6 L0 -66 L6 6Z" fill="#fff"/></g><circle r="10" fill="#fff"/></g>
+<path d="${Array.from({ length: 41 }, (_, j) => `${j ? 'L' : 'M'}${28 + j * 6} ${(236 + past[key](j / 40)).toFixed(1)}`).join(' ')}" fill="none" stroke="#ffe27a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`; };
+  return k.svg('0 0 1000 608', t.alt.dials || '', `${k.spaceDefs(id)}
+${k.img(k.asset('shared', 'space-earth-horizon'), 0, 0, 1000, 608, { fit: 'slice', align: 'xMidYMax' })}
+${k.img(k.asset('shared', 'space-station'), 270, 12, 460, 274)}
+${['heat', 'power', 'air'].map(dial).join('')}`, 'dials');
+}
+export function dialsUpdate(svg, s) {
+  svg.querySelector('.dial-air .fr').setAttribute('stroke', s.found ? '#FFC45C' : '#4beeff');
+  svg.querySelector('.dial-air .fr').setAttribute('stroke-width', s.found ? 8 : 3);
+  svg.querySelector('.dial-air .fr').setAttribute('stroke-opacity', s.found ? 1 : .5);
 }
 
 /** Morning card: the path seen from above at the same spot, with a stain of a given size. */

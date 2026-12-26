@@ -6,6 +6,7 @@ const noon = { win: 'noon', done: ['noon'], phase: 'empty', all: false };   // t
 
 export default {
   article: 'observe-nest.html',
+  source: 'https://landsat.gsfc.nasa.gov/',
   hero: 'boy-01',
   image: 'images/challenges/observe/nest.png',
   // beats: one per text segment. state = the scene behind it; play = short steps shown before the segment, [state, ms]

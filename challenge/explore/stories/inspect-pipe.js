@@ -3,6 +3,7 @@ import { cutScene, cutUpdate, PIPE, camScene, camUpdate, darkScene, darkUpdate }
 
 export default {
   article: 'inspect-pipe.html',
+  source: 'https://technology.nasa.gov/patent/GSC-TOPS-360',
   hero: 'boy-02',
   image: 'images/challenges/inspect/pipe.png',
   steps: {

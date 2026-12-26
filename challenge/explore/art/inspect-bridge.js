@@ -90,6 +90,7 @@ export function photoScene(uid, t) {
 </g>
 <rect class="warm tr" width="${PHOTO.w}" height="${PHOTO.h}" fill="#ffb25e" opacity="0"/></g></svg>
 <text x="${PHOTO.w / 2 - 0}" y="-24" text-anchor="middle" font-size="29" font-weight="900" fill="#eaf6ff" font-family="${FONT}">${t.labels[cls]}</text>
+${[['place', PHOTO.h + 40], ['time', PHOTO.h + 82]].map(([key, y]) => t.labels[key] ? `<g transform="translate(${PHOTO.w / 2} ${y})"><rect x="-150" y="-19" width="300" height="38" rx="19" fill="#0b1a33" stroke="#4beeff" stroke-opacity=".45"/><text y="8" x="130" text-anchor="start" font-size="23" font-weight="700" fill="#eaf6ff">${t.labels[key]}</text><text class="v-${key}" y="8" x="-130" text-anchor="end" font-size="23" font-weight="700" fill="#ffd36b"></text></g>` : '').join('')}
 </g>`;
   };
   return k.svg('0 0 1000 540', t.alt.photo || '', `${k.defs(id)}
@@ -110,6 +111,9 @@ export function photoUpdate(svg, s) {
     g.querySelector('.longsh').style.opacity = noon ? 0 : .42;
     g.querySelector('.warm').style.opacity = noon ? 0 : .12;
     g.querySelector('.gap').style.opacity = gap;
+    // from where and when each picture was taken: that is what has to be the same to compare them
+    g.querySelector('.v-place').textContent = v + 1;
+    g.querySelector('.v-time').textContent = noon ? '12:00' : '8:00';
   };
   set('old', 0, false, 0);
   // the washed-out soil at the foot: only in the same view and light as last year can it be told apart
@@ -119,7 +123,8 @@ export function photoUpdate(svg, s) {
   m.setAttribute('transform', `translate(${PHOTO.now + PHOTO_X[0]} ${PHOTO.y + PB.foot - 4})`);
 }
 
-/* ---------- Act 2: safe viewpoints on the banks, and what each one shows ---------- */
+/* ---------- Act 2: safe viewpoints on the banks, and what each one shows ----------
+   the frames say "photographed", never "safe": that is for the professionals to decide, so nothing turns green */
 // All four camera icons sit on dry ground: two higher and two lower along the banks.
 export const POINT_AT = { p1: [105, 365], p2: [60, 440], p3: [940, 440], p4: [895, 365] };
 // 72×72 targets, kept inside the scene, cover each camera icon without overlapping the centre of a neighbouring target.
@@ -143,7 +148,7 @@ export function bankScene(uid, t) {
 ${stream(id)}
 <g class="barrier">${k.img(A('bridge-barrier'), BR.x + 18, DECK_TOP + 2 - 72 / RA('bridge-barrier'), 72, 72 / RA('bridge-barrier'))}</g>
 <g class="cones">${Object.keys(SHOWS).map(p => `<path class="cone cone-${p} tr" d="${SHOWS[p].map(part => cone(p, part)).join(' ')}" fill="#ffe08a" opacity="0"/>`).join('')}</g>
-${['top', 'l', 'm', 'r'].map(part => `<g class="seen seen-${part} tr" opacity="0">${box(PART[part], '', '#5ee3a1')}</g>`).join('')}
+${['top', 'l', 'm', 'r'].map(part => `<g class="seen seen-${part} tr" opacity="0">${box(PART[part], '', '#7ff0ff')}</g>`).join('')}
 <g class="q-m tr" opacity="0">${box(PART.base, '', '#ffd36b', '10 8')}${k.tag(PX('m'), WATER + 74, '?', { w: 60, bg: '#c2512e', size: 28 })}</g>
 ${Object.entries(POINT_AT).map(([p, [x, y]]) => pt(p, [x, y])).join('')}`, 'bank');
 }
@@ -153,7 +158,7 @@ export function bankUpdate(svg, s) {
   svg.querySelector('.q-m').style.opacity = s.found ? 1 : 0;
   for (const p of Object.keys(POINT_AT)) {
     svg.querySelector(`.cone-${p}`).style.opacity = s.last === p ? .32 : 0;
-    svg.querySelector(`.pt-${p} circle`).style.stroke = s.tried.includes(p) ? '#5ee3a1' : '#4beeff';
+    svg.querySelector(`.pt-${p} circle`).style.stroke = s.tried.includes(p) ? '#fff' : '#4beeff';
   }
 }
 
@@ -205,7 +210,7 @@ export function boomScene(uid, t) {
   return k.svg('0 0 1000 540', t.alt.boom || '', `${k.spaceDefs(id)}
 ${k.img(k.asset('shared', 'space-earth-horizon'), 0, -60, 1000, 680, { fit: 'slice' })}
 ${k.img(A('space-shuttle-underside'), SH.x, SH.y, SH.w, SH.w / RA('space-shuttle-underside'))}
-<g class="ding"><path d="M${cellAt(CHANGED, 0)[0] - 6} ${cellAt(CHANGED, 0)[1] - 4} l7 -3 l6 4 l-3 6 l-8 1z" fill="#d9d2c4" opacity=".85"/></g>
+<g class="ding tr" opacity="0"><path d="M${cellAt(CHANGED, 0)[0] - 6} ${cellAt(CHANGED, 0)[1] - 4} l7 -3 l6 4 l-3 6 l-8 1z" fill="#d9d2c4" opacity=".85"/></g>
 <g class="now-cells">${Array.from({ length: TILES }, (_, i) => `<g class="pc pc-${i}">${[0, 1, 2].map(p => cell(cellAt(i, p), `cl cl-${p} tr-fast`, 'fill="#4beeff" fill-opacity=".22" stroke="#4beeff" stroke-width="2.5" opacity="0"')).join('')}</g>`).join('')}</g>
 <g class="ghost tr" opacity="0">${Array.from({ length: TILES }, (_, i) => cell(cellAt(i, 0), `gh gh-${i}`, 'fill="none" stroke="#ffd36b" stroke-width="3" stroke-dasharray="6 5"')).join('')}</g>
 <g class="arm tr" style="transform-origin:${BOOM.x}px ${BOOM.y}px">
@@ -242,4 +247,5 @@ export function boomUpdate(svg, s) {
     c.setAttribute('fill-opacity', hit ? '.55' : '.22');
   }));
   svg.querySelector('.ghost').style.opacity = s.msg ? 1 : 0;
+  svg.querySelector('.ding').style.opacity = s.scanned.length ? 1 : 0;   // nobody knows about it before the scan
 }

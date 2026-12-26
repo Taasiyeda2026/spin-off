@@ -78,6 +78,7 @@ function demoPlay(m) {
 }
 
 // Games on the new screen: five scenes, the same rows in both languages, and one scene state for every segment.
+const { segmentsOf, pagesOf, sentences } = await import(pathToFileURL(join(root, 'challenge/explore/engine/story.js')));
 const storiesDir = join(root, 'challenge/explore/stories');
 const stories = readdirSync(storiesDir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
 const storyProblems = [];
@@ -93,10 +94,18 @@ for (const id of stories) {
     for (const r of he.scenes[n]) if (r.choices && (!['action', 'predict', 'quiz', 'all', 'pick'].includes(r.mode) || (r.mode === 'quiz' && !(r.correct in r.choices)))) bad(`${n}: buttons without a valid mode`);
     if (!story.steps[n]) continue;
     const rows = he.scenes[n], beats = story.steps[n].beats;
-    if (beats[0].rows) {   // every approved row is shown, once
-      const used = beats.flatMap(b => [...b.rows, ...Object.values(b.tap?.say || {}), ...(b.tap?.go === undefined ? [] : [b.tap.go])]).sort((a, b) => a - b).join();
-      if (used !== [...rows.keys()].join()) bad(`${n}: rows shown are ${used}, of ${rows.length}`);
-      for (const c of [he, ar]) for (const k of beats.flatMap(b => Object.keys(b.tap?.at || {}))) if (!c.names?.[k]) bad(`${n}: no name for the place "${k}"`);
+    // the same screens in both languages
+    const screens = c => segmentsOf(c.scenes[n], beats, '>').map(s => s.lines.length ? pagesOf(s).length : 1).join();
+    if (screens(he) !== screens(ar)) bad(`${n}: screens in Hebrew ${screens(he)}, in Arabic ${screens(ar)}`);
+    if (beats[0].rows) {   // every approved row is shown, once; a row may be shared out by its sentences
+      for (const c of [he, ar]) {
+        const all = c.scenes[n], units = i => all[i].text ? sentences(all[i].text).map((_, j) => `${i}.${j}`) : [`${i}.0`];
+        const refs = beats.flatMap(b => [...b.rows, ...Object.values(b.tap?.say || {}), ...[b.tap?.go, b.tap?.names].filter(x => x !== undefined),
+          ...(b.each?.say ? all[b.rows.find(i => all[i]?.choices)].choices.map((_, i) => b.each.say(i, i + 1)).filter(x => x !== undefined) : [])]);
+        const used = refs.flatMap(r => Array.isArray(r) ? units(r[0]).slice(r[1], r[2]) : units(r)).sort((a, b) => a - b).join(' '), want = [...all.keys()].flatMap(units).sort((a, b) => a - b).join(' ');
+        if (used !== want) bad(`${n}: shown ${used}, of ${want}`);
+      }
+      for (const c of [he, ar]) for (const k of beats.flatMap(b => b.tap && b.tap.names === undefined ? Object.keys(b.tap.at) : [])) if (!c.names?.[k]) bad(`${n}: no name for the place "${k}"`);
     } else {
       const segs = rows.filter(r => r.choices).length + (rows.at(-1).choices ? 0 : 1);
       if (beats.length !== segs) bad(`${n}: ${segs} segments, ${beats.length} scene states`);

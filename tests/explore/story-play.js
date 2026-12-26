@@ -8,12 +8,62 @@ const { pathToFileURL } = require('url');
 const EX = path.join(__dirname, '..', '..', 'challenge', 'explore');
 const isStory = id => fs.existsSync(path.join(EX, 'stories', `${id}.js`));
 const DOTS = [0, 1, 1, 2, 3];
+const plain = s => s.replace(/\s+/g, ' ').trim();
+
+// what one game shows beyond its words; called on the cards named here, in both plays (still = reduced motion)
+const EXTRA = {
+  // the three stations: the sun, the shade and the wind from the start, nothing that tells the answer before the measurement;
+  // then the shade that moves with the time, and the range that moves it by hand
+  async 'cool-comfort'(p, where, fail, still) {
+    const wind = () => p.evaluate(() => ['.flag', '.branch', '.wind path', '.leaves path'].map(s => { const e = document.querySelector(`.g-view ${s}`); return e.getAttribute('d')?.slice(0, 60) + e.getAttribute('transform') + e.getAttribute('stroke-dashoffset'); }));
+    const yard = () => p.evaluate(() => { const o = s => +getComputedStyle(document.querySelector(`.g-view ${s}`)).opacity, seen = s => Math.max(...[...document.querySelectorAll(`.g-view ${s}`)].map(e => +getComputedStyle(e).opacity)), v = document.querySelector('.g-view svg');
+      return { therm: ['a', 'b', 'c'].map(k => o(`.therm-${k}`)), text: [...document.querySelectorAll('.g-view .th-text')].map(e => e.textContent).join(), sweat: seen('.drop'), rest: document.querySelector('.kid-b').getAttribute('transform'), cold: o('.shiver'), felt: v.felt.join(), lines: seen('.wind path'), flag: document.querySelector('.flag').getBBox().width }; });
+    if (/^experiment1 1[^,]*$/.test(where)) {
+      const y = await yard(), w1 = await wind();
+      if (y.sweat || y.cold || !/rotate\((-?)0 /.test(y.rest)) fail(`${where}: a child reacts before anyone listened to them`);
+      if (y.therm.some(Boolean) || y.text !== ',,') fail(`${where}: thermometers before the measurement`);
+      if (y.flag < 70 || !y.lines) fail(`${where}: the wind at station C is not seen`);
+      await p.waitForTimeout(300);
+      const w2 = await wind(), moved = w1.map((x, i) => x !== w2[i]);
+      if (still ? moved.some(Boolean) : !moved.every(Boolean)) fail(`${where}: wind ${still ? 'moves with reduced motion' : 'does not move'} (flag, branch, lines, leaves: ${moved})`);
+      const at = await p.evaluate(() => { const x = s => { const r = [...document.querySelectorAll(`.g-view ${s}`)].map(e => e.getBoundingClientRect()); return Math.min(...r.map(b => b.left)); }; return Math.min(x('.wind path'), x('.flag'), x('.branch')) - document.querySelector('.st-c').getBoundingClientRect().left; });
+      if (at < -30) fail(`${where}: a sign of wind outside station C`);
+    }
+    if (/^experiment1 1.*, [abc]$/.test(where) && (await yard()).therm.some(Boolean)) fail(`${where}: thermometers before the measurement`);
+    if (/^experiment1 2/.test(where) && (await yard()).therm.some(Boolean)) fail(`${where}: thermometers before the choice`);
+    if (/^experiment1 3/.test(where)) { const y = await yard(); if (y.text !== '24°,23°,23°' || y.therm.some(o => o < 1)) fail(`${where}: the thermometers show ${y.text}`); }
+    const shadow = () => p.evaluate(() => {
+      const box = s => document.querySelector(`.g-view ${s}`).getBBox(), over = (s, x, w) => { const b = box(s); return Math.max(0, Math.min(b.x + b.width, x + w) - Math.max(b.x, x)) / w; };
+      return { wall: over('.sh-wall', 450, 190), tree: over('.sh-tree', 765, 190), clock: document.querySelector('.clock-t').textContent, shown: +getComputedStyle(document.querySelector('.g-view .sh')).opacity, sun: document.querySelector('.sun-g').getAttribute('transform'), ghost: document.querySelector('.ghost').getAttribute('opacity') };
+    });
+    const morning = s => s.clock === '9:00' && s.wall > .9 && s.tree < .3, noon = s => s.clock === '12:00' && s.wall < .2 && s.tree > .9;
+    if (/^experiment2 1[^,]*$/.test(where) && !morning(await shadow())) fail(`${where}: at 9:00 the shade is not on the middle bench: ${JSON.stringify(await shadow())}`);
+    if (/^experiment2 2/.test(where)) { const s = await shadow(); if (s.clock !== '12:00' || s.shown) fail(`${where}: the shadows tell the answer of the guess`); }
+    if (/^experiment2 3[^,]*$/.test(where)) { const s = await shadow(); if (!noon(s) || s.shown !== 1 || s.ghost === '0') fail(`${where}: at 12:00 the shade is not on the bench by the tree: ${JSON.stringify(s)}`); }
+    if (/^experiment2 4/.test(where)) {
+      const r = p.locator('.g-time input'), seen = [await shadow()];
+      await r.focus();
+      await p.keyboard.press('Home'); seen.push(await shadow());
+      for (let i = 0; i < 30; i++) await p.keyboard.press('ArrowRight');
+      seen.push(await shadow());
+      if (!noon(seen[0]) || !morning(seen[1]) || new Set(seen.map(s => s.clock)).size !== 3 || new Set(seen.map(s => s.sun)).size !== 3 || new Set(seen.map(s => s.wall)).size !== 3) fail(`${where}: the range does not move the clock, the sun and the shade together: ${JSON.stringify(seen)}`);
+      if (await r.getAttribute('aria-valuetext') !== seen[2].clock) fail(`${where}: the range does not say the time`);
+      await p.keyboard.press('End');
+    }
+  },
+  // the four cameras stand on the banks, not in the water
+  async 'inspect-bridge'(p, where, fail) {
+    if (!/^experiment2 1[^,]*$/.test(where)) return;
+    const { p1, p2, p3, p4 } = (await import(pathToFileURL(path.join(EX, 'art/inspect-bridge.js')))).POINT_AT;
+    if (!(p1[0] <= 120 && p1[1] <= 380 && p2[0] <= 80 && p2[1] >= 390 && p2[1] <= 440 && p3[0] >= 920 && p3[1] >= 390 && p3[1] <= 440 && p4[0] >= 880 && p4[1] <= 380)) fail('a camera is not on dry ground on the banks');
+  }
+};
 async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }) {
   console.log(`— ${id} ${lang} ${W}x${H}`);
   const load = async p => (await import(pathToFileURL(path.join(EX, p)))).default;
   const t = await load(`content/${lang}/ui.js`);
   const words = await load(`content/${lang}/${id}.js`), story = await load(`stories/${id}.js`);
-  const { segmentsOf } = await import(pathToFileURL(path.join(EX, 'engine/story.js')));
+  const { segmentsOf, pagesOf, piece, sentences, FOUND } = await import(pathToFileURL(path.join(EX, 'engine/story.js')));
   const ctx = await b.newContext({ viewport: { width: W, height: H } });
   const p = await ctx.newPage();
   const errs = [];
@@ -29,10 +79,10 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
   await p.locator('.g-btn').first().waitFor();
   const kept = await p.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]));
 
-  let shot = 0;
+  let shot = 0, still = false;
   async function check(where) {
     await p.waitForFunction(() => [...document.images].every(i => i.complete && i.naturalWidth));
-    await p.waitForTimeout(550);   // the scene's fades end, so contrast and pictures are the final ones
+    await p.waitForTimeout(still ? 60 : 550);   // the scene's fades end, so contrast and pictures are the final ones
     if (OUT) await p.screenshot({ path: `${OUT}/${name}-${id}-${lang}-${String(++shot).padStart(2, '0')}.png` });
     for (const m of await p.evaluate(() => {
       const out = [], R = e => e.getBoundingClientRect(), card = R(document.querySelector('.g-card')), view = R(document.querySelector('.g-view'));
@@ -58,6 +108,18 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
       if (document.querySelector('.g-dot.is-now') !== document.querySelectorAll('.g-dot')[document.querySelectorAll('.g-dot.is-done').length]) out.push('progress dots');
       return out;
     })) fail(`${where}: ${m}`);
+    // numbers are isolated, and the bold line is one or two short sentences; "what did we find out?" stands alone
+    const text = await p.evaluate(() => {
+      const out = [], w = document.createTreeWalker(document.querySelector('.g-app'), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const e = w.currentNode.parentElement; if (/\d/.test(w.currentNode.data) && !e.closest('svg, bdi, .g-time')) out.push(`number without isolation: ${w.currentNode.data}`); }
+      for (const b of document.querySelectorAll('bdi')) if (getComputedStyle(b).unicodeBidi !== 'isolate' || !/^\d/.test(b.textContent)) out.push(`number: ${b.textContent}`);
+      const h1 = document.querySelector('h1'), lines = Math.round(h1.offsetHeight / parseFloat(getComputedStyle(h1).lineHeight));
+      return { out, head: h1.textContent, lines, regular: h1.className === 'is-text' };
+    });
+    text.out.forEach(m => fail(`${where}: ${m}`));
+    if (!text.regular && text.lines > 4) fail(`${where}: the bold line has ${text.lines} lines`);
+    if (sentences(text.head).length > 2 || (sentences(text.head).length > 1 && sentences(text.head).some(x => FOUND.test(x)))) fail(`${where}: too much in the bold line: ${text.head}`);
+    await EXTRA[id]?.(p, where, fail, still);
     if (lang === 'ar') { const he = await p.evaluate(() => (document.body.innerText + [...document.querySelectorAll('[alt], [aria-label]')].map(e => (e.alt || '') + (e.getAttribute('aria-label') || '')).join(' ')).match(/[א-ת][^\n]*/)?.[0]); if (he) fail(`${where}: Hebrew on the Arabic page: ${he}`); }
     if (axeSource) {
       await p.evaluate(axeSource);
@@ -74,11 +136,14 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
     if (!ring) fail(`keyboard: no clear focus ring on "${await btn.getAttribute('aria-label') || await btn.innerText()}"`);
     await p.keyboard.press('Enter');
   }
+  const asked = () => p.evaluate(() => [...document.querySelectorAll('.g-words h1, .g-words p:not(.g-said, .g-retry)')].map(e => e.textContent).join(' '));
   const idle = () => p.waitForFunction(() => !document.querySelector('.is-busy'));
   // a press in the scene: every wrong place first (only wrongRetry, nothing moves), then the right ones, each with its own line
   async function pressScene(tap, rows, first, where, keys) {
-    const at = Object.keys(tap.at), hit = k => p.locator(`.g-hit[aria-label="${words.names[k]}"]`);
+    const at = Object.keys(tap.at), hit = k => p.locator(`.g-hit[aria-label="${tap.names === undefined ? words.names[k] : rows[tap.names].choices[at.indexOf(k)]}"]`);
     if (await p.locator('.g-hit').count() !== at.length) fail(`${where}: ${await p.locator('.g-hit').count()} places to press, ${at.length} expected`);
+    const blocked = await p.evaluate(() => [...document.querySelectorAll('.g-hit')].filter(b => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== b; }).map(b => b.ariaLabel));
+    if (blocked.length) fail(`${where}: covered places: ${blocked}`);
     const need = tap.right ? [tap.right] : tap.order || (keys ? [...tap.all].reverse() : tap.all);
     let said = [];
     for (const [n, k] of need.entries()) {
@@ -86,7 +151,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
         if (!(await hit(other).count())) continue;
         await press(hit(other), keys);
         same(await p.locator('.g-retry').innerText(), t.wrongRetry, `${where}, wrong place`);
-        if (await p.locator('.g-words h1').innerText() !== first) fail(`${where}: the question changed after a wrong press`);
+        if (plain(await asked()) !== first) fail(`${where}: the question changed after a wrong press`);
         if (!n) await check(`${where}, after a wrong press`);
       }
       const last = n === need.length - 1, before = await p.locator('.g-card').innerText();
@@ -94,7 +159,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
       if (tap.go !== undefined) { same((await labels()).join('|'), rows[tap.go].choices[0], where); await press(0, keys); await p.waitForTimeout(100); }
       if (tap.say) {
         await idle();
-        said = tap.go === undefined ? [...said, rows[tap.say[k]].text] : [rows[tap.say[k]].text];
+        said = tap.go === undefined ? [...said, piece(rows, tap.say[k])] : [piece(rows, tap.say[k])];
         const got = await p.locator('.g-said').allInnerTexts();
         same(got.join(' '), said.slice(-got.length).join(' '), `${where}, ${k}`);
         if (!got.length) fail(`${where}: no line after pressing ${k}`);
@@ -114,7 +179,6 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
         const { choices, beat } = row, tap = beat?.tap;
         const want = row.lines.length ? row.lines : segs[k - 1].lines;   // buttons without a line of their own stay under the last question
         const where = `${step} ${k + 1}${keys ? ' (keyboard)' : ''}`;
-        let got = '';
         if (step === 'ending') {
           await p.locator('.g-tiles').waitFor();
           await check(where);
@@ -122,29 +186,58 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
           same((await labels()).join('|'), [...choices, t.replay].join('|'), where);
           return;
         }
-        for (let part = 0; part < 4; part++) {
-          await check(where);
-          if (await p.locator('.g-dot.is-done').count() !== DOTS[si]) fail(`${where}: wrong progress dot`);
-          got += ' ' + await p.evaluate(() => [...document.querySelectorAll('.g-words h1, .g-words p')].map(e => e.textContent).join(' '));
-          const now = (await labels()).join('|');
-          const done = got.replace(/\s/g, '').length >= want.join('').replace(/^[^:״«"]{1,30}: (?=[״«"])/, '').replace(/\s/g, '').length - 6;
-          if (done) { same(now, tap?.go === undefined ? choices.join('|') : rows[tap.go].choices[0], where); break; }
-          if (now !== t.next) { fail(`${where}: "${now}" before the whole text was shown`); break; }
-          await press(0, keys); await p.waitForTimeout(100);
-        }
         // the speaker's name moves to the character row
         const said = want[0].match(/^([^:״«"]{1,30}): ([״«"].*)$/s);
+        const pages = row.lines.length ? pagesOf(row) : [segs[k - 1].lines];
+        if (said) pages[0][0] = said[2];
+        for (const [n, page] of pages.entries()) {   // the same screens in both languages (explore-budget.mjs compares their number)
+          const last = n === pages.length - 1, spot = pages.length > 1 ? `${where}, screen ${n + 1}` : where;
+          await check(spot);
+          if (await p.locator('.g-dot.is-done').count() !== DOTS[si]) fail(`${spot}: wrong progress dot`);
+          same(await asked(), page.join(' '), spot);
+          same((await labels()).join('|'), !last ? t.next : tap ? (tap.go === undefined ? '' : rows[tap.go].choices[0]) : choices.join('|'), spot);
+          if (!last) { await press(0, keys); await p.waitForTimeout(100); }
+        }
         if (said) same(await p.locator('.g-name').innerText(), said[1], where);
-        const first = said ? said[2] : want[0];
-        same(got, [first, ...want.slice(1)].join(' '), where);
-        if (step === 'space' && k === segs.length - 1) same(await p.locator('.g-source').innerText(), `${t.source}: ${words.source}`, where);
+        const first = plain(pages.at(-1).join(' '));
+        if (step === 'space' && k === segs.length - 1) {
+          same(await p.locator('.g-source').innerText(), `${t.source}: ${words.source}`, where);
+          if (story.source && await p.locator('.g-source a').getAttribute('href') !== story.source) fail(`${where}: the source is not linked`);
+        }
         const hint = p.locator('.g-hint');
         if (step === 'opening') { if (await hint.isVisible()) fail('opening: no hint is needed'); }
         else if (!keys) { same(await hint.innerText(), t.hint, where); await hint.click(); if (!(await p.locator('.is-lit').count())) fail(`${where}: the hint lights nothing`); }
+        if (beat?.drag) {   // the line moves the picture, by mouse or by the arrow keys
+          const r = p.locator('.g-range'), cut = () => p.evaluate(() => document.querySelector('.g-view svg').innerHTML.match(/class="cut" x="([\d.]+)/)?.[1]), before = await cut();
+          if (await r.getAttribute('aria-label') !== words.names.line) fail(`${where}: the line has no name`);
+          if (keys) { await r.focus(); for (let i = 0; i < 20; i++) await p.keyboard.press('ArrowRight'); }
+          else { const b = await r.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + 200); await p.mouse.down(); await p.mouse.move(b.x + b.width * .8, b.y + 200, { steps: 5 }); await p.mouse.up(); }
+          if (await cut() === before) fail(`${where}: the line does not move`);
+          await check(`${where}, line moved`);
+        }
+        if (beat?.each) {   // each button once, in any order; its own line, and only then on
+          const { need = choices.length, say } = beat.each, order = keys ? [...choices.keys()].reverse() : [...choices.keys()], said = [];
+          let before;
+          for (let n = 1; n <= need; n++) {
+            const i = order[n - 1], ref = say?.(i, n);
+            before = await p.locator('.g-card').innerText();
+            await press(i, keys);
+            if (n === need && ref === undefined) break;
+            await idle();
+            if (ref !== undefined) said.push(piece(rows, ref));
+            same((await p.locator('.g-said').allInnerTexts()).join(' '), said.join(' '), `${where}, ${choices[i]}`);
+            if (plain(await asked()) !== first) fail(`${where}: went on too early`);
+            if (n < need && !(await p.locator('.g-btn').nth(i).isDisabled())) fail(`${where}: "${choices[i]}" can be pressed again`);
+            await check(`${where}, ${choices[i]}`);
+            if (n === need) { same((await labels()).join('|'), t.next, where); await press(0, keys); }
+          }
+          await p.waitForFunction(b => !document.querySelector('.is-busy') && document.querySelector('.g-card').innerText !== b, before);
+          continue;
+        }
         if (tap) { await pressScene(tap, rows, first, where, keys); continue; }
         const open = [...choices.keys()].filter(i => !beat?.stay?.[i]);
         let pick = open[keys ? open.length - 1 : 0];
-        const stays = async i => { await press(i, keys); await p.waitForTimeout(200); await idle(); if (await p.locator('.g-words h1').innerText() !== first) fail(`${where}: went on too early`); };
+        const stays = async i => { await press(i, keys); await p.waitForTimeout(200); await idle(); if (plain(await asked()) !== first) fail(`${where}: went on too early`); };
         for (const i of Object.keys(beat?.stay || {})) await stays(+i);
         for (let n = 1; n < (beat?.repeat?.length || 1); n++) await stays(0);
         if (row.mode === 'quiz') {   // every wrong answer first: only wrongRetry shows, the question stays
@@ -153,7 +246,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
             await press(i, keys);
             same(await p.locator('.g-retry').innerText(), t.wrongRetry, where);
             if (!(await p.locator('.g-btn').nth(i).isDisabled())) fail(`${where}: the wrong answer stays open`);
-            if (await p.locator('.g-words h1').innerText() !== first) fail(`${where}: the question changed after a wrong answer`);
+            if (plain(await asked()) !== first) fail(`${where}: the question changed after a wrong answer`);
           }
           await check(`${where}, after wrong answers`);
           if (!(await p.locator('.g-btn').nth(row.correct).evaluate(e => e.classList.contains('is-answer')))) fail(`${where}: the last answer left is not marked`);
@@ -166,6 +259,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
     }
   }
   await play(false);
+  still = true;
   await press(1, false);                       // play again
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.keyboard.press('Tab');               // from the mouse to the keyboard: the ring shows from here
