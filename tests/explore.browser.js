@@ -6,6 +6,7 @@
 // Env: BASE (server URL), OUT (screenshot folder, optional), AXE=1 to audit every step with axe-core,
 //      MISSIONS=leak-water,cool-drink to play only some missions (default: all).
 // Checks per mission: entry from the article, every step played, wrong-path feedback, the space moment,
+// (Games already on the new screen are played by tests/explore/story-play.js; the list below is the earlier screen.)
 // 4 discoveries in the summary, replay empties the file, restart dialog, back to the article, RTL,
 // no horizontal overflow, touch targets (controls >= 44px, in-scene targets >= 24px), axe WCAG 2 AA,
 // no storage/cookie/IndexedDB writes, no console errors. Exits non-zero on any failure.
@@ -23,7 +24,14 @@ const problems = [];
 let axeSource = null;
 if (process.env.AXE) { try { axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { console.log('  (axe-core not installed: accessibility audit skipped)'); } }
 
+// games on the new screen (engine/story.js) have their own play, in Hebrew and in Arabic: tests/explore/story-play.js
+const { isStory, playStory } = require('./explore/story-play.js');
+
 async function runMission(b, id) {
+  if (isStory(id)) {
+    for (const lang of ['he', 'ar']) await playStory(b, { id, lang, name, W: +W, H: +H, BASE, OUT, axeSource, fail: msg => { problems.push(`${id} ${lang}: ${msg}`); console.log('  ✗ ' + msg); } });
+    return;
+  }
   const custom = path.join(__dirname, 'explore', `${id}.js`);
   const mission = (await import(pathToFileURL(path.join(MISSIONS_DIR, `${id}.js`)))).default;
   const play = fs.existsSync(custom) ? require(custom) : autoPlay(mission);

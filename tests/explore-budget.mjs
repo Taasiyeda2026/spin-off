@@ -77,9 +77,28 @@ function demoPlay(m) {
   return { actions: actions + 2, waitSec: Math.round(waitMs / 1000) };
 }
 
+// Games on the new screen: five scenes, the same rows in both languages, and one scene state for every segment.
+const storiesDir = join(root, 'challenge/explore/stories');
+const stories = readdirSync(storiesDir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+const storyProblems = [];
+for (const id of stories) {
+  const story = (await import(pathToFileURL(join(storiesDir, `${id}.js`)))).default;
+  const [he, ar] = await Promise.all(['he', 'ar'].map(async l => (await import(pathToFileURL(join(root, `challenge/explore/content/${l}/${id}.js`)))).default));
+  const names = Object.keys(he.scenes);
+  const bad = m => storyProblems.push(`${id}: ${m}`);
+  if (names.join() !== 'opening,experiment1,experiment2,space,ending') bad(`scenes are ${names}`);
+  for (const n of names) {
+    const shape = c => (c.scenes[n] || []).map(r => r.choices ? `c${r.choices.length}` : 't').join(' ');
+    if (shape(he) !== shape(ar)) bad(`${n}: Hebrew (${shape(he)}) and Arabic (${shape(ar)}) differ in structure`);
+    const rows = he.scenes[n], segs = rows.filter(r => r.choices).length + (rows.at(-1).choices ? 0 : 1);
+    if (story.steps[n] && story.steps[n].beats.length !== segs) bad(`${n}: ${segs} segments, ${story.steps[n].beats.length} scene states`);
+  }
+}
+
 const rows = [];
 for (const f of readdirSync(missionsDir).filter(f => f.endsWith('.js')).sort()) {
   const id = f.replace(/\.js$/, '');
+  if (stories.includes(id)) continue;
   const m = (await import(pathToFileURL(join(missionsDir, f)))).default;
   const text = collect(m.stages, '', { main: 0, hint: 0, label: 0 });
   text.main = Math.round(text.main);
@@ -98,7 +117,7 @@ for (const f of readdirSync(missionsDir).filter(f => f.endsWith('.js')).sort()) 
 if (process.argv.includes('--json')) { console.log(JSON.stringify(rows, null, 2)); process.exit(0); }
 
 const mean = k => rows.reduce((a, r) => a + r[k], 0) / rows.length;
-const problems = [];
+const problems = [...storyProblems];
 for (const r of rows) {
   if (r.discoveries !== 4) problems.push(`${r.id}: ${r.discoveries} discoveries (the standard is 4)`);
   if (r.stages !== 6) problems.push(`${r.id}: ${r.stages} stages (the standard is 6)`);
@@ -116,4 +135,4 @@ console.log('mission                 stages words(+hints) labels actions anim  ~
 for (const r of rows) console.log(`${r.id.padEnd(23)} ${String(r.stages).padEnd(6)} ${`${r.words}(+${r.hintWords})`.padEnd(13)} ${String(r.labelWords).padEnd(6)} ${String(r.actions).padEnd(7)} ${`${r.animSec}s`.padEnd(5)} ${`${r.minutes} (${r.slowMinutes})`.padEnd(11)} ${r.mechanics.split(' · ').slice(1, 3).join(' + ')} / ${r.console}`);
 console.log(`(estimate: sentences at ${WPM.typical} words/min (slow reader ${WPM.slow}), labels within the action time, ${SEC_PER_ACTION}s per action, ${SEC_PER_STAGE}s per screen, plus animations)`);
 if (problems.length) { console.log('\nOUT OF BUDGET:\n  ' + [...new Set(problems)].join('\n  ')); process.exit(1); }
-console.log('budget OK');
+console.log(`budget OK (${rows.length} games on the earlier screen); structure OK: ${stories.join(', ')} (Hebrew and Arabic)`);

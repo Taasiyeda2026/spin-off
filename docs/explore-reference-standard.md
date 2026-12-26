@@ -1,5 +1,7 @@
 # SPIN-OFF — Explore reference acceptance standard
 
+> **Superseded for games on the new screen** (those with a file in `challenge/explore/stories/`): five scenes under four progress dots, one 370px card beside a full scene, approved Hebrew and Arabic texts, no discoveries, hints without text, 1366×657 and 1920×969 only. See the first part of `challenge/explore/README.md`. The rules below hold only for games still on the earlier screen.
+
 Reference: inspect-pipe, approved PR #72; merge commit c8c6f132ef6814f58a0671962de80bb9bcea0887.
 
 ## Pedagogy

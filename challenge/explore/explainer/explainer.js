@@ -4,7 +4,7 @@
 import { h, svgFrom } from '../engine/dom.js';
 
 const base = new URL('../', import.meta.url);
-const BACK = () => { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return t.content.firstChild; };
+const BACK = () => { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return t.content.firstChild; };
 const src = p => new URL(p, base).href;
 
 const FX_SVG = {
@@ -51,7 +51,7 @@ const FX_SVG = {
 };
 
 export function runExplainer(cfg, { root }) {
-  if (!document.querySelector('link[data-xp]')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('explainer.css?v=20261219', import.meta.url).href, 'data-xp': '' }));
+  if (!document.querySelector('link[data-xp]')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('explainer.css?v=20261226', import.meta.url).href, 'data-xp': '' }));
   root.classList.add('xp-app', `xp-${cfg.id}`);
   const seen = new Set();
   let at = null, swapView = 'before', tabIdx = 0;

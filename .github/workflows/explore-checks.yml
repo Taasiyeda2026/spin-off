@@ -1,5 +1,5 @@
 name: Exploration space checks
-# Game checks: a browser playthrough on four screen sizes of only the games a change touches
+# Game checks: a browser playthrough on two computer screens (games on the new screen: Hebrew and Arabic) of only the games a change touches
 # (tests/explore-affected.mjs builds the matrix from the changed files). One game's code or pictures: that game.
 # Shared code (engine, kit, mechanics, styles, the page): every game. Documents and a cache-busting stamp alone: none.
 # Runs once per change: on the pull request; on main only for commits that did not come through a pull request.
@@ -16,6 +16,7 @@ on:
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
       - 'challenge/*.html'
+      - 'challenge/ar/*.html'
       # documents need no browser run
       - '!challenge/explore/asset-corrections/**'
       - '!**/*.md'
@@ -32,6 +33,7 @@ on:
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
       - 'challenge/*.html'
+      - 'challenge/ar/*.html'
       # documents need no browser run
       - '!challenge/explore/asset-corrections/**'
       - '!**/*.md'
@@ -97,14 +99,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Laptop, desktop and tablet in both orientations; sizes are the browser's visible area at 100% zoom.
-        view: [laptop, desktop, tablet-landscape, tablet-portrait]
+        # Laptop and desktop only (the games are for computers); sizes are the browser's visible area at 100% zoom.
+        view: [laptop, desktop]
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
         include:
           - { view: laptop, size: '1366 657', device: '' }
           - { view: desktop, size: '1920 969', device: '' }
-          - { view: tablet-landscape, size: '1024 768', device: '' }
-          - { view: tablet-portrait, size: '768 1024', device: '' }
     name: Playthrough (${{ matrix.view }}, ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v4

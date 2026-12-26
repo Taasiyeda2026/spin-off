@@ -93,3 +93,34 @@
   .xp-mark, .xp-flow, .xp-scanline, .xp-ping, .xp-wind-line { animation: none; }
   .xp-area, .xp-img, .xp-shot img { transition: none; }
 }
+
+/* The colours, fonts and top bar of the game screen (shell.css): night frame, one paper card, raspberry main button. */
+.app.xp-app { --bg: #0B1238; --panel: #22306B; --panel2: #fff; --line: #3A4A8C; --cyan: #4FE0C0; --warn: #FFE08A; --good: #4FE0C0; --text: #fff; --muted: #D5DBF2; padding: 0 20px 16px; font-family: var(--body); }
+.xp-hud.hud { position: static; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.xp-hud .hud-row { height: 68px; min-height: 0; padding: 0; }
+.xp-hud .hud-back { width: 260px; min-height: 44px; padding: 0; justify-content: flex-start; border: 0; background: none; color: #fff; font: 700 20px var(--body); }
+.xp-hud .hud-title { text-align: center; }
+.xp-hud .hud-domain { color: var(--cyan); }
+.xp-hud-spacer { width: 260px; }
+.xp-head { margin-top: 0; }
+.xp-title { font: 600 1.6rem/1.2 var(--head); }
+.xp-count { border-color: transparent; }
+.xp-figure { border: 0; border-radius: 28px; }
+.xp-mark { background: #0B1238; }
+.xp-mark:hover, .xp-mark[aria-pressed="true"] { background: #22306B; }
+.xp-side { padding: 18px; border-radius: 28px; background: #FFFBF2; color: #14213D; }
+.xp-card, .xp-done { padding: 0; border: 0; background: none; }
+.xp-done { padding-top: 10px; border-top: 2px solid #E9DFC8; border-radius: 0; }
+.xp-card-t { color: #14213D; font: 600 1.4rem/1.25 var(--head); }
+.xp-start, .xp-shot figcaption { color: #3C4964; }
+.xp-start-step { background: #fff; border-color: #E9DFC8; color: #14213D; }
+.xp-start-n { background: #14213D; color: #fff; }
+.xp-shot { background: #EAF6FB; }
+.xp-metric { background: #EAF6FB; border-color: #14213D; color: #14213D; }
+.xp-sw, .xp-tab { min-height: 44px; border: 2px solid #14213D; border-radius: 22px; background: #fff; color: #14213D; }
+.xp-sw[aria-pressed="true"], .xp-tab[aria-pressed="true"] { border-color: #14213D; background: #14213D; color: #fff; }
+.xp-done-kicker { color: #0B6B55; }
+.xp-q { color: #14213D; }
+.xp-actions .btn { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 3px solid #14213D; border-radius: 24px; background: #fff; color: #14213D; font: 600 1rem/1.2 var(--head); box-shadow: none; }
+.xp-actions .btn-primary { border-color: #C20D5C; background: #C20D5C; color: #fff; }
+.xp-side :focus-visible { outline-color: #14213D; }
