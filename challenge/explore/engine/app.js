@@ -5,6 +5,11 @@ import { STRINGS } from './strings.js';
 
 // Games on the new screen (engine/story.js): what the scene does, and the words of one language only.
 const STORIES = {
+  'cool-comfort': () => import('../stories/cool-comfort.js'),
+  'cool-drink': () => import('../stories/cool-drink.js'),
+  'cool-food': () => import('../stories/cool-food.js'),
+  'inspect-bridge': () => import('../stories/inspect-bridge.js'),
+  'inspect-pipe': () => import('../stories/inspect-pipe.js'),
   'observe-nest': () => import('../stories/observe-nest.js')
 };
 
@@ -12,11 +17,6 @@ const STORIES = {
 const MISSIONS = {
   'leak-water': () => import('../missions/he/leak-water.js'),
   'navigation-equipment': () => import('../missions/he/navigation-equipment.js'),
-  'cool-drink': () => import('../missions/he/cool-drink.js'),
-  'cool-comfort': () => import('../missions/he/cool-comfort.js'),
-  'cool-food': () => import('../missions/he/cool-food.js'),
-  'inspect-bridge': () => import('../missions/he/inspect-bridge.js'),
-  'inspect-pipe': () => import('../missions/he/inspect-pipe.js'),
   'inspect-pole': () => import('../missions/he/inspect-pole.js'),
   'leak-door': () => import('../missions/he/leak-door.js'),
   'leak-light': () => import('../missions/he/leak-light.js'),
@@ -49,7 +49,7 @@ async function boot() {
     document.title = `${words.default.title} | SPIN-OFF`;
     // the card measures its text, so the fonts come first (a font that fails to load does not stop the game)
     const sample = words.default.scenes.opening[0].text;
-    await Promise.all(['600 35px Fredoka', '400 22px Assistant', '400 22px "Noto Sans Arabic"'].map(f => document.fonts.load(f, `${sample} 10`).catch(() => {})));
+    await Promise.all(['600 35px Fredoka', '400 22px Assistant', '700 29px "Noto Sans Arabic"'].map(f => document.fonts.load(f, `${sample} 10`).catch(() => {})));
     runStory(story.default, words.default, { root, lang, ui: ui.default, startAt });
     return;
   }

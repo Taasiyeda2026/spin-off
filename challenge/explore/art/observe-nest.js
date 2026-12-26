@@ -105,7 +105,7 @@ export function sightScene(uid, t) {
   const spot = (key, p) => `<g class="spot spot-${key}" transform="translate(${p.x} 515)">${pill(key, false)}${pill(key, true)}</g>`;
   const line = (key, p) => fade(`ln ln-${key}`, `<path d="M${p.x} 490 L${BIRD[0]} ${BIRD[1]}" stroke="${key === 'a' ? '#ff8a7a' : '#5ee3a1'}" stroke-width="5" stroke-dasharray="14 10"/>`);
   return k.svg('0 0 1000 560', t.alt.sight || '', `${k.defs(id)}
-${k.backdrop(A('tree-canopy-background'), 1000, 560)}<rect width="1000" height="560" fill="#04101f" opacity=".18"/>
+${k.backdrop(A('tree-canopy-background'), 1000, 560)}
 ${k.box(P('nesting-branch'), 280, 310, 460)}
 ${k.box(P('nest-empty'), 420, 270, 150)}
 <g class="bird-in tr" style="transition:transform .9s ease-out,opacity .3s" opacity="0">${k.box(P('adult-bird-flying'), 520, 240, 150)}</g>
@@ -136,7 +136,7 @@ export function dayScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const band = (key, w) => `<rect class="band band-${key}" x="${TX(w.from)}" y="440" width="${Math.max(10, TX(w.to) - TX(w.from))}" height="52" rx="4" fill="#ffd36b" opacity=".25"/>`;
   return k.svg('0 0 1000 560', t.alt.day || '', `${k.defs(id)}
-${k.backdrop(A('tree-canopy-background'), 1000, 560)}<rect width="1000" height="560" fill="#04101f" opacity=".3"/>
+${k.backdrop(A('tree-canopy-background'), 1000, 560)}
 ${k.box(P('nesting-branch'), 120, 250, 420)}
 ${k.box(P('nest-with-chicks'), 258, 228, 150)}
 ${fade('feed', k.box(P('adult-bird-feeding'), 355, 168, 130))}
@@ -145,6 +145,7 @@ ${fade('perch', k.box(P('adult-bird-perched'), 470, 170, 100), 1)}
 ${k.box(P('wildlife-camera'), 732, 248, 82)}
 <rect x="100" y="440" width="800" height="52" rx="10" fill="#081a33" opacity=".92" stroke="#4beeff" stroke-opacity=".5"/>
 ${Object.entries(WINDOWS).map(([key, w]) => band(key, w)).join('')}
+<g transform="translate(${TX(WINDOWS.noon.from + 1 / 12)} 414)"><circle r="21" fill="#0B1238"/><g fill="none" stroke="#fff" stroke-width="2.6"><path d="M-13 0 Q0 -16 13 0 Q0 16 -13 0Z"/><circle r="3.6"/></g></g>
 ${[8, 10, 12, 14, 16, 18].map(h => `<path d="M${TX(h)} 492 V502" stroke="#cfe6ff" stroke-width="2"/>${txt(TX(h), 524, `${String(h).padStart(2, '0')}:00`, 18, { fill: '#cfe6ff', weight: 700 })}`).join('')}
 ${VISITS.map((t, i) => `<circle class="v v-${i}" cx="${TX(t)}" cy="466" r="9" fill="#5ee3a1" stroke="#04101f" stroke-width="2" opacity="0"/>`).join('')}`, 'on-day');
 }
@@ -165,13 +166,13 @@ export function dayUpdate(svg, s) {
 // ---------- Act 5 (space console): a camera in orbit over the land ----------
 export function orbitScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  const puffs = (fill, list) => `<g fill="${fill}">${list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
   return k.svg('0 0 1000 560', t.alt.sky || '', `${k.defs(id)}
-<filter id="${id('soft')}"><feGaussianBlur stdDeviation="8"/></filter>
 ${k.backdrop(A('earth-observation-landscape'), 1000, 560)}
-<g class="clouds" style="transition:transform 1.6s ease" filter="url(#${id('soft')})"><g transform="translate(170 70) scale(1.2)">${puffs('#D9E3EC', [[150, 245, 72], [300, 285, 88], [455, 262, 82], [560, 215, 48]])}${puffs('#fff', [[110, 205, 62], [190, 165, 86], [310, 195, 112], [400, 130, 74], [470, 200, 88], [250, 255, 68], [545, 180, 50]])}</g></g>
+<g class="clouds" style="transition:transform 1.6s ease">${k.backdrop(A('satellite-cloud'), 1000, 560)}</g>
 ${k.box('shared/satellite', 95, 25, 290)}`, 'on-orbit');
 }
 export function orbitUpdate(svg, s) {
-  svg.querySelector('.clouds').style.transform = s.cloud ? 'none' : 'translateX(1000px)';
+  const c = svg.querySelector('.clouds');
+  c.style.transform = s.cloud ? 'none' : 'translateX(1000px)';
+  c.style.opacity = !s.cloud && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
 }

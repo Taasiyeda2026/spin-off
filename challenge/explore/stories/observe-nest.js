@@ -19,7 +19,7 @@ export default {
     experiment2: { scene: dayScene, update: dayUpdate, beats: [
       { state: noon }, { state: noon }, { state: { ...noon, phase: 'feed', all: true } }
     ] },
-    space: { scene: orbitScene, update: orbitUpdate, source: 'NASA, Landsat', beats: [
+    space: { scene: orbitScene, update: orbitUpdate, beats: [
       { state: { cloud: true } },
       { play: [[{ cloud: false }, 1600]], state: { cloud: false } }
     ] }

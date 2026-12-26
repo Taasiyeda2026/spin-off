@@ -2,7 +2,8 @@
 @font-face { font-family: Fredoka; src: url(../reading/fonts/fredoka-hebrew-latin-wght-normal.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: Assistant; src: url(../reading/fonts/assistant-hebrew-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0590-05FF, U+200C-200F, U+20AA, U+25CC, U+FB1D-FB4F; }
 @font-face { font-family: Assistant; src: url(../reading/fonts/assistant-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F, U+2212; }
-@font-face { font-family: "Noto Sans Arabic"; src: url(../reading/fonts/noto-sans-arabic-arabic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Noto Sans Arabic"; src: url(../reading/fonts/noto-sans-arabic-arabic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0020, U+00A0, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Noto Sans Arabic"; src: url(../reading/fonts/noto-sans-arabic-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0021-007E, U+00A1-00FF, U+2010-2027, U+2030-205E, U+2212; }
 
 :root {
   --night: #0B1238; --night-soft: #22306B; --paper: #FFFBF2; --ink: #14213D;
@@ -32,12 +33,14 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 .g-main { flex: 1; min-height: 0; display: flex; gap: 20px; }
 .g-card { flex: none; width: 370px; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 26px; border-radius: 28px; background: var(--paper); color: var(--ink); }
 .g-who { flex: none; display: flex; align-items: center; gap: 14px; }
-.g-face { width: 72px; height: 72px; border-radius: 50%; background: #C9EEFF; object-fit: contain; }
-.g-face.is-astronaut { object-fit: cover; object-position: top; }
+/* face and shoulders of the full figure */
+.g-face { flex: none; position: relative; width: 72px; height: 72px; overflow: hidden; border-radius: 50%; background: #C9EEFF; }
+.g-face img { position: absolute; top: 5px; left: 50%; height: 270px; transform: translateX(-50%); }
+.g-face .is-astronaut { top: 3px; height: 200px; }
 .g-name { font-size: 21px; }
 .g-words { flex: none; }
 .g-words h1 { margin: 20px 0 12px; font: 600 35px/1.2 var(--head); text-wrap: balance; }
-.g-words p { margin: 0; font-size: 22px; line-height: 1.5; }
+.g-words p { margin: 0; text-wrap: pretty; font-size: 22px; line-height: 1.5; }
 .g-words p + p { margin-top: 10px; }
 .g-words .g-retry { min-height: 33px; margin-top: 10px; font-weight: 700; color: var(--accent); }
 .g-source { display: block; margin-top: 8px; font-size: 18px; color: #4A5670; }
@@ -51,14 +54,26 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 .is-busy .g-btn { opacity: .55; cursor: default; }
 .g-btn.is-lit { animation: g-lit .7s ease-in-out 4; }
 @keyframes g-lit { 50% { box-shadow: 0 0 0 10px #FFB400; } }
-:lang(ar) .g-words h1 { font-size: 31px; line-height: 1.4; }
-:lang(ar) .g-words p { font-size: 20px; line-height: 1.6; }
-:lang(ar) .g-btn { font-size: 21px; }
+:lang(ar) .g-words h1 { font-size: 29px; font-weight: 700; line-height: 1.4; }
+:lang(ar) .g-btn { font-size: 21px; font-weight: 700; }
+:lang(ar) .g-tiles strong { font-weight: 700; }
 
 .g-view { flex: 1; min-width: 0; position: relative; overflow: hidden; border-radius: 28px; background: var(--ink); }
 .g-view > svg, .g-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .g-photo { object-fit: cover; }
 .g-view svg text { font-family: var(--head); }
+/* a place to press in the scene */
+.g-hit { position: absolute; padding: 0; border: 4px dashed #fff; border-radius: 22px; background: transparent; box-shadow: 0 0 0 3px rgba(11, 18, 56, .55), inset 0 0 0 3px rgba(11, 18, 56, .35); cursor: pointer; animation: g-call 1.8s ease-in-out infinite; }
+.g-hit:hover { background: rgba(255, 224, 138, .22); }
+.g-hit.is-on { border: 5px solid var(--mint); animation: none; }
+.g-app .g-hit:focus-visible { outline: 5px solid var(--glow); outline-offset: 2px; }
+.g-hit.is-lit { animation: g-lit .7s ease-in-out 4; }
+@keyframes g-call { 50% { border-color: var(--glow); } }
+.g-view .tr-slow, .g-view .ip-tr { transition: transform 1.4s cubic-bezier(.4, .1, .2, 1), opacity .8s, fill 1.2s; transform-box: view-box; }
+.g-view .tr-fast, .g-view .ip-tr-fast { transition: transform .35s, opacity .25s, fill .3s; transform-box: view-box; }
+.g-view .in-shade .bench-surface { filter: var(--bench-shade); }
+.g-view .flag { transform-box: fill-box; transform-origin: 100% 50%; animation: g-flag 1.15s ease-in-out infinite; }
+@keyframes g-flag { 25% { transform: skewY(5deg) scaleX(.96); } 75% { transform: skewY(-5deg) scaleX(.98); } }
 .g-view .tr { transition: transform .9s cubic-bezier(.2, .8, .2, 1), opacity .5s; transform-box: view-box; }
 .g-view-ending { display: flex; align-items: center; gap: 40px; padding: 48px 56px; background: var(--sun); color: var(--ink); }
 .g-tiles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
@@ -77,7 +92,8 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 }
 @media (prefers-reduced-motion: reduce) {
   .g-app *, .g-app .g-view g { transition: none !important; }
-  .g-btn.is-lit { animation: none; box-shadow: 0 0 0 8px #FFB400; }
+  .g-hit, .g-view .flag { animation: none; }
+  .g-btn.is-lit, .g-hit.is-lit { animation: none; box-shadow: 0 0 0 8px #FFB400; }
 }
 
 /* words drawn in the scenes of every game: local fonts only */

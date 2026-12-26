@@ -91,8 +91,16 @@ for (const id of stories) {
     const shape = c => (c.scenes[n] || []).map(r => r.choices ? `${r.mode}${r.choices.length}${r.mode === 'quiz' ? `=${r.correct}` : ''}` : 't').join(' ');
     if (shape(he) !== shape(ar)) bad(`${n}: Hebrew (${shape(he)}) and Arabic (${shape(ar)}) differ in structure`);
     for (const r of he.scenes[n]) if (r.choices && (!['action', 'predict', 'quiz', 'all', 'pick'].includes(r.mode) || (r.mode === 'quiz' && !(r.correct in r.choices)))) bad(`${n}: buttons without a valid mode`);
-    const rows = he.scenes[n], segs = rows.filter(r => r.choices).length + (rows.at(-1).choices ? 0 : 1);
-    if (story.steps[n] && story.steps[n].beats.length !== segs) bad(`${n}: ${segs} segments, ${story.steps[n].beats.length} scene states`);
+    if (!story.steps[n]) continue;
+    const rows = he.scenes[n], beats = story.steps[n].beats;
+    if (beats[0].rows) {   // every approved row is shown, once
+      const used = beats.flatMap(b => [...b.rows, ...Object.values(b.tap?.say || {}), ...(b.tap?.go === undefined ? [] : [b.tap.go])]).sort((a, b) => a - b).join();
+      if (used !== [...rows.keys()].join()) bad(`${n}: rows shown are ${used}, of ${rows.length}`);
+      for (const c of [he, ar]) for (const k of beats.flatMap(b => Object.keys(b.tap?.at || {}))) if (!c.names?.[k]) bad(`${n}: no name for the place "${k}"`);
+    } else {
+      const segs = rows.filter(r => r.choices).length + (rows.at(-1).choices ? 0 : 1);
+      if (beats.length !== segs) bad(`${n}: ${segs} segments, ${beats.length} scene states`);
+    }
   }
 }
 

@@ -41,29 +41,46 @@ ${o.drops ? '<g fill="#eef9ff" opacity=".9"><circle cx="58" cy="96" r="2.6"/><ci
 </g>`;
 }
 
+const badge = (x, y, text) => `<g transform="translate(${x} ${y})"><circle r="20" fill="#0b1238" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">${text}</text></g>`;
+
 /** Act 1: the rest stop. Two bottles on the rock in the tree's shade, the bare rock in the sun, two thermometers. */
 export const TOUCH = { a: [262, 186, 76, 186], b: [424, 186, 76, 186], rock: [736, 340, 186, 128], w: 1000, h: 520 };
 const BS = .74; // bottles on the rock, about a hand and a half tall
 const onRock = r => ({ x: r[0] + r[2] / 2 - 45 * BS, y: r[1] + r[3] - 232 * BS });
-export function restScene(uid) {
+export function restScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const therm = (k2, x) => `<g class="therm therm-${k2}" transform="translate(${x} 190)"><rect x="-13" y="0" width="26" height="190" rx="13" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><circle cx="0" cy="196" r="22" fill="#f4f7fa" stroke="#9aa8b6" stroke-width="2"/><rect class="th-fill" x="-6" y="150" width="12" height="46" rx="6" fill="#e2503c"/><circle cx="0" cy="196" r="14" fill="#e2503c"/><g stroke="#9aa8b6" stroke-width="2">${Array.from({ length: 8 }, (_, i) => `<path d="M13 ${20 + i * 20} h-7"/>`).join('')}</g><g class="th-tag"><rect x="-42" y="-48" width="84" height="38" rx="19" fill="#0b1a33"/><text x="0" y="-22" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Heebo, sans-serif" class="th-text">—</text></g></g>`;
   const c = r => [r[0] + r[2] / 2, r[1] + r[3] / 2];
   const [ax, ay] = c(TOUCH.a), [bx, by] = c(TOUCH.b);
-  return `<svg class="rest" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="עצירה בשביל: שני בקבוקים על סלע בצל העץ, וסלע חשוף בשמש">
-<defs><radialGradient id="${id('sun')}" cx=".95" cy=".05" r=".5"><stop offset="0" stop-color="#fff6cf" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe9a3" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient></defs>
+  return `<svg viewBox="0 0 1000 520" role="img" aria-label="${t.alt.rest || ''}">
+<defs><filter id="${id('blur')}"><feGaussianBlur stdDeviation="16"/></filter><radialGradient id="${id('sun')}" cx=".95" cy=".05" r=".5"><stop offset="0" stop-color="#fff6cf" stop-opacity=".8"/><stop offset=".35" stop-color="#ffe9a3" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient></defs>
 ${k.img(k.asset('cool-drink', 'trail-rest-background'), 0, 0, 1000, 520, { fit: 'slice' })}
 <rect width="1000" height="520" fill="url(#${id('sun')})"/>
-<g class="hot-rock"><g class="heat" stroke="#ffb36b" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"><path d="M780 336 q10 -14 0 -28 t0 -28"/><path d="M830 326 q10 -14 0 -28 t0 -28"/><path d="M880 340 q10 -14 0 -28 t0 -28"/></g></g>
-<g class="feel feel-a" transform="translate(${ax} ${ay})"><circle r="70" class="halo"/></g>
-<g class="feel feel-b" transform="translate(${bx} ${by})"><circle r="70" class="halo"/></g>
+<ellipse class="rock-hot tr" cx="829" cy="404" rx="96" ry="60" fill="#ff7a3c" opacity="0" filter="url(#${id('blur')})"/><g class="hot-rock"><g class="heat" stroke="#ffb36b" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"><path d="M780 336 q10 -14 0 -28 t0 -28"/><path d="M830 326 q10 -14 0 -28 t0 -28"/><path d="M880 340 q10 -14 0 -28 t0 -28"/></g></g>
+${[['a', ax, ay], ['b', bx, by]].map(([key, x, y]) => `<circle class="halo halo-${key} tr" cx="${x}" cy="${y}" r="76" opacity="0"/>`).join('')}
 ${bottle(id('A'), { tint: 'dark', level: .72, s: BS, ...onRock(TOUCH.a) })}
 ${bottle(id('B'), { tint: 'light', level: .95, s: BS, drops: true, ...onRock(TOUCH.b) })}
-<g class="bubble bubble-a" transform="translate(${ax} ${TOUCH.a[1] - 30})"><rect x="-70" y="-26" width="140" height="48" rx="24"/><path d="M-10 22 L0 36 L10 22Z"/><text y="8" text-anchor="middle" font-size="24" font-weight="900" font-family="Heebo, sans-serif">—</text></g>
-<g class="bubble bubble-b" transform="translate(${bx} ${TOUCH.b[1] - 30})"><rect x="-70" y="-26" width="140" height="48" rx="24"/><path d="M-10 22 L0 36 L10 22Z"/><text y="8" text-anchor="middle" font-size="24" font-weight="900" font-family="Heebo, sans-serif">—</text></g>
-<g class="hand" transform="translate(830 300)"><circle r="48" class="hand-glow"/><path d="M-14 16 V-22 a7 7 0 0 1 14 0 V-4 m0 -8 a7 7 0 0 1 14 0 V-2 m0 -6 a7 7 0 0 1 14 0 v18 a28 28 0 0 1 -28 26 a22 22 0 0 1 -20 -12 l-12 -18 a7 7 0 0 1 11 -8 l7 8" fill="#f3c9a3" stroke="#8a5a3a" stroke-width="3" stroke-linejoin="round" transform="scale(1.3)"/></g>
-${therm('a', 236)}${therm('b', 580)}
+${[['a', ax], ['b', bx]].map(([key, x]) => `${badge(x, TOUCH.a[1] + TOUCH.a[3] + 26, t.labels[key])}<g class="feel feel-${key} tr" opacity="0" data-warm="${t.labels.warm}" data-cool="${t.labels.cool}" transform="translate(${x} ${TOUCH.a[1] - 34})"><rect x="-76" y="-24" width="152" height="46" rx="23"/><text y="7" text-anchor="middle" font-size="22" font-weight="700" fill="#fff"></text></g>`).join('')}
+${therm('a', 200)}${therm('b', 562)}
 </svg>`;
+}
+// felt: the bottles touched so far. again: bottle A after the hot rock, so the same bottle feels cool.
+export function restUpdate(svg, s) {
+  for (const key of ['a', 'b']) {
+    const g = svg.querySelector(`.feel-${key}`), on = !!s.felt?.includes(key) || (key === 'a' && !!s.again), warm = key === 'a' && !s.again;
+    g.style.opacity = on ? 1 : 0;
+    if (on) g.querySelector('text').textContent = g.dataset[warm ? 'warm' : 'cool'];
+    if (on) g.querySelector('rect').setAttribute('fill', warm ? '#b0451f' : '#1f63a0');
+    const h = svg.querySelector(`.halo-${key}`);
+    h.style.opacity = on ? .38 : 0;
+    if (on) h.setAttribute('fill', warm ? '#ff8c46' : '#6ec8ff');
+    const th = svg.querySelector(`.therm-${key}`), deg = { a: 28, b: 20 }[key], len = 20 + deg * 4;
+    th.style.opacity = s.measured ? 1 : 0;
+    th.querySelector('.th-text').textContent = `${deg}°C`;
+    th.querySelector('.th-fill').setAttribute('y', 196 - len);
+    th.querySelector('.th-fill').setAttribute('height', len);
+  }
+  svg.querySelector('.rock-hot').style.opacity = s.hot ? .5 : 0;
 }
 
 /** Act 2: the trail strip, with sun and shade along the way and a backpack walking it. */
@@ -105,6 +122,67 @@ ${layer('backpack-mesh-pocket')}
 </svg>`;
 }
 
+/** Act 2: two bottles and the place of each in the backpack; only one thing differs in every test. */
+export const FACTORS = { place: [688, 492, 250, 56], color: [396, 492, 208, 56], water: [62, 492, 250, 56] };
+const FP = { x: 398, y: 118, h: 350 }; FP.w = FP.h * k.R['cool-drink/backpack'];
+const fp = (u, v) => [FP.x + u / 746 * FP.w, FP.y + v / 1057 * FP.h];
+export function fairScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  const layer = n => k.img(k.asset('cool-drink', n), FP.x, FP.y, FP.w, FP.h);
+  const [pocketX, pocketY] = fp(630, 640), [topX, topY] = fp(373, 120);
+  const S = 1.12, kinds = [['dark', .5], ['light', .95], ['dark', .95], ['light', .5]];
+  const stand = (key, x) => `<g class="fb fb-${key}">${kinds.map(([tint, level]) => `<g class="kind ${tint}-${level * 100}" style="opacity:0">${bottle(id(`${key}${tint}${level * 100}`), { tint, level, s: S, x: x - 45 * S, y: 462 - 232 * S })}</g>`).join('')}
+${badge(x - 78, 440, t.labels[key])}<g class="deg deg-${key}" transform="translate(${x} 160)"><rect x="-54" y="-27" width="108" height="54" rx="27" fill="#0b1238"/><text y="10" text-anchor="middle" font-size="29" font-weight="700" fill="#fff"></text></g></g>`;
+  const wire = (cls, x0, x, y) => `<g class="${cls} tr" opacity="0"><path d="M${x0} 330 L${x} ${y}" stroke="#fff" stroke-width="4" stroke-dasharray="4 12" stroke-linecap="round" fill="none"/><circle cx="${x}" cy="${y}" r="13" fill="#FFE08A" stroke="#0b1238" stroke-width="4"/></g>`;
+  return `<svg viewBox="0 0 1000 560" role="img" aria-label="${t.alt.pack || ''}">
+<defs><filter id="${id('far')}"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+<g filter="url(#${id('far')})">${k.img(k.asset('cool-drink', 'trail-panorama'), -20, -20, 1040, 600, { fit: 'slice', align: 'xMidYMax' })}</g>
+<ellipse cx="${FP.x + FP.w / 2}" cy="${FP.y + FP.h - 6}" rx="${FP.w * .52}" ry="16" fill="#2b1d0e" opacity=".35"/>
+${layer('backpack')}
+${stand('b', 215)}${stand('a', 795)}
+${wire('w-a-pocket', 750, pocketX, pocketY)}${wire('w-a-top', 750, topX + 26, topY)}${wire('w-b-top', 262, topX - 26, topY)}
+<g class="picks tr" opacity="0">${Object.entries(FACTORS).map(([key, [x, y, w, h]]) => `<g class="fp fp-${key}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="#0B1238"/><text x="${x + w / 2}" y="${y + 36}" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">${t.labels[key]}</text></g>`).join('')}</g>
+</svg>`;
+}
+// each test starts from B (light, full, inside the pack) and changes one thing in A; degrees after an hour of walking
+const TEST = { '': ['dark-50', 'pocket', 28], place: ['light-95', 'pocket', 24], color: ['dark-95', 'top', 20.5], water: ['light-50', 'top', 22] };
+export function fairUpdate(svg, s) {
+  const [kind, where, deg] = TEST[s.factor], start = s.picks && !s.factor;
+  svg.querySelectorAll('.fb-a .kind').forEach(g => { g.style.opacity = g.classList.contains(start ? 'light-95' : kind) ? 1 : 0; });
+  svg.querySelectorAll('.fb-b .kind').forEach(g => { g.style.opacity = g.classList.contains('light-95') ? 1 : 0; });
+  svg.querySelector('.w-a-pocket').style.opacity = !start && where === 'pocket' ? 1 : 0;
+  svg.querySelector('.w-a-top').style.opacity = start || where === 'top' ? 1 : 0;
+  svg.querySelector('.w-b-top').style.opacity = 1;
+  for (const [key, d] of [['a', deg], ['b', 20]]) {
+    svg.querySelector(`.deg-${key} text`).textContent = `${s.walked ? d : 18}°`;
+    svg.querySelector(`.deg-${key} rect`).setAttribute('fill', s.walked && d > 21 ? '#b0451f' : '#0b1238');
+  }
+  svg.querySelector('.picks').style.opacity = s.picks ? 1 : 0;
+  for (const key of Object.keys(FACTORS)) {
+    const on = s.factor === key, g = svg.querySelector(`.fp-${key}`);
+    g.querySelector('rect').setAttribute('fill', on ? '#4FE0C0' : s.done?.includes(key) ? '#22306B' : '#0B1238');
+    g.querySelector('text').setAttribute('fill', on ? '#0B1238' : '#fff');
+  }
+}
+
+/** Space: the station in the sun, and in the shadow of the Earth. */
+export const SIDES = { sun: [650, 170, 280, 210], shade: [70, 170, 280, 210] };
+export function sidesScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  const ship = (key, x) => `<g class="ship ship-${key}" transform="translate(${x} 275)">${k.img(k.asset('shared', 'space-station'), -120, -73, 240, 146, key === 'shade' ? { style: 'filter:brightness(.38) saturate(.6)' } : {})}
+<g class="t-${key} tr" opacity="0" transform="translate(0 -138)"><rect x="-86" y="-27" width="172" height="54" rx="27" fill="${key === 'sun' ? '#b0451f' : '#1f63a0'}"/><text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" direction="ltr">${key === 'sun' ? '&gt; 100°' : '&lt; −100°'}</text></g></g>`;
+  return `<svg viewBox="0 0 1000 560" role="img" aria-label="${t.alt.orbit || ''}">
+<defs><radialGradient id="${id('sun')}" cx="1" cy=".5" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".2" stop-color="#ffe17a" stop-opacity=".9"/><stop offset=".55" stop-color="#ffb43b" stop-opacity=".25"/><stop offset="1" stop-color="#ffb43b" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('night')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset=".42" stop-color="#000" stop-opacity=".55"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+${k.img(k.asset('shared', 'deep-space'), 0, 0, 1000, 560, { fit: 'slice' })}
+<rect width="1000" height="560" fill="url(#${id('sun')})"/>
+${k.img(k.asset('cool-drink', 'earth-orbit'), 366, 142, 268, 268 / k.R['cool-drink/earth-orbit'])}<circle cx="500" cy="276" r="132" fill="url(#${id('night')})"/>
+${ship('shade', 210)}${ship('sun', 790)}
+</svg>`;
+}
+export function sidesUpdate(svg, s) {
+  for (const key of ['sun', 'shade']) svg.querySelector(`.t-${key}`).style.opacity = s.seen.includes(key) ? 1 : 0;
+}
 /** Space console: the station's orbit around Earth, with the Sun on one side and Earth's shadow on the other. */
 export const ORBIT = { cx: 380, cy: 230, rx: 250, ry: 120 };
 export function orbitScene(uid) {

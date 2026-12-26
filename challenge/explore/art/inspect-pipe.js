@@ -477,13 +477,12 @@ export const PIPE = {
   open: [120, 250, 130, 140]
 };
 
-export function cutScene(uid) {
-  initTheme();
+export function cutScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const pipeCutH = 790 / R('drain-pipe-cutaway');
   const leafLipH = 165 / R('pipe-leaf-blockage');
   const smallLeafH = 82 / R('pipe-leaf-blockage');
-  return k.svg('0 0 1000 540', 'מבט מגובה העיניים אל תוך פתח צינור ניקוז חשוך עם פנייה, וחתך האדמה לאחר הגילוי', `${k.defs(id)}
+  return k.svg('0 0 1000 540', t.alt.cut || '', `${k.defs(id)}
 <defs>
   <!-- Natural darkness mask: white = dark shadow, black = lit pipe surface revealed -->
   <radialGradient id="${id('mask-mouth-rim')}" cx=".5" cy=".96" r=".62">
@@ -549,11 +548,8 @@ export function cutScene(uid) {
     <stop offset=".68" stop-color="#ffe49c" stop-opacity=".55"/>
     <stop offset="1" stop-color="#ffd67a" stop-opacity=".12"/>
   </linearGradient>
-  <linearGradient id="${id('cut-dark')}" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#030508" stop-opacity="0"/>
-    <stop offset=".24" stop-color="#030508" stop-opacity=".94"/>
-    <stop offset="1" stop-color="#020407" stop-opacity=".98"/>
-  </linearGradient>
+  <linearGradient id="${id('fade-in')}" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="760" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <mask id="${id('past-bend')}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="540"><rect width="1000" height="540" fill="url(#${id('fade-in')})"/></mask>
   <filter id="${id('trench')}" x="-10%" y="-15%" width="120%" height="140%">
     <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#140a04" flood-opacity=".85"/>
   </filter>
@@ -576,8 +572,8 @@ export function cutScene(uid) {
   </g>
   <path class="beam ip-tr-fast" d="M180 325 L520 301 L520 349Z" fill="url(#${id('cut-beam')})" opacity="0"/>
   <g class="dark ip-tr">
-    <path d="M685 282 H800 Q896 282 896 392 V540 H824 V396 Q824 358 786 358 H685Z" fill="url(#${id('cut-dark')})"/>
-    <g transform="translate(860 456)">
+    ${k.img(A('drain-pipe-cutaway'), 156, 276, 790, pipeCutH, { style: `filter:brightness(.1);mask:url(#${id('past-bend')})` })}
+    <g transform="translate(833 462)">
       <g class="ip-pulse">
         <circle r="24" fill="#c74e2b" stroke="#ffd166" stroke-width="2.5"/>
         <text y="9" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="${FONT}">?</text>
@@ -634,10 +630,6 @@ export function cutUpdate(svg, s) {
   cutaway.style.opacity = s.bend ? 1 : 0;
   mouth.style.opacity = s.bend ? 0 : 1;
 
-  // Update stage heading when transitioning from mouth view to cutaway view
-  const titleEl = svg.closest('.sim-act')?.querySelector('.step-title');
-  if (titleEl) titleEl.textContent = s.bend ? 'מבט בחתך: איפה האור נעצר?' : 'מה רואים מהפתח?';
-
   // Natural masked illumination from the viewer's direction (swapping static mask avoids SVG repaint bugs)
   const shade = svg.querySelector('.mouth-shade');
   const uid = shade.dataset.uid;
@@ -655,11 +647,10 @@ export function cutUpdate(svg, s) {
 }
 
 // ---------- Stage 3: Inspection camera moving inside the pipe ----------
-export function camScene(uid) {
-  initTheme();
+export function camScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const leafRatio = R('pipe-leaf-blockage');
-  return k.svg('0 0 1000 520', 'מצלמת צינור נעה קדימה לאורך טבעות החיבור אל ערמת העלים', `${k.defs(id)}
+  return k.svg('0 0 1000 520', t.alt.cam || '', `${k.defs(id)}
 <defs>
   <clipPath id="${id('cam-clip')}"><rect x="0" y="0" width="1000" height="520"/></clipPath>
   <radialGradient id="${id('cam-lamp')}" cx=".5" cy=".54" r=".52">
@@ -708,17 +699,6 @@ export function camScene(uid) {
   <path d="M484 260 H494 M506 260 H516 M500 244 V254 M500 266 V276" stroke-opacity=".35" stroke-width="1.8"/>
 </g>
 
-<!-- Top camera HUD pills (positioned clear of the top-right model tag) -->
-<g transform="translate(808 38)">
-  <rect x="-82" y="-17" width="164" height="34" rx="17" fill="#050e1c" fill-opacity=".84" stroke="#4beeff" stroke-opacity=".38"/>
-  <circle cx="56" cy="0" r="5" fill="#5ee3a1"/>
-  <text x="-8" y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#e6f5ff" font-family="${FONT}">מצלמת צינור</text>
-</g>
-<g transform="translate(106 38)">
-  <rect x="-74" y="-17" width="148" height="34" rx="17" fill="#050e1c" fill-opacity=".84" stroke="#ffd166" stroke-opacity=".48"/>
-  <text y="6" text-anchor="middle" font-size="18" font-weight="900" fill="#ffd166" font-family="${FONT}" class="depth-t">0 מ׳</text>
-</g>
-
 <!-- Integrated bottom cable distance ruler (0 to 5 meters) -->
 <g class="distance-track" transform="translate(0 -400)">
   <rect x="255" y="446" width="490" height="52" rx="26" fill="#040c18" fill-opacity=".86" stroke="#4beeff" stroke-opacity=".3"/>
@@ -760,7 +740,6 @@ export function camUpdate(svg, s) {
   svg.querySelector('.cam-lamp-glow').setAttribute('opacity', String((0.62 + depth * 0.12).toFixed(2)));
 
   // Depth readout & cable progress ruler
-  svg.querySelector('.depth-t').textContent = `${depth} מ׳`;
   svg.querySelector('.meter-bar').setAttribute('x2', String(310 + depth * 76));
   for (let i = 0; i <= 5; i++) {
     const c = svg.querySelector(`.meter-${i}`);
@@ -856,12 +835,11 @@ const PANEL = { x: MOD.x + MOD.w * .15, y: MOD.y + 62, w: MOD.w * .26, h: 108 };
 const ARM = { x: 896, y: 146, w: 452 };
 const ARM_H = ARM.w / R('station-camera-light-arm');
 
-export function darkScene(uid) {
-  initTheme();
+export function darkScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const solW = 370;
   const solH = solW / R('station-solar-array-edge');
-  return k.svg('0 0 1000 480', 'מודול של תחנת החלל: זרוע מצלמת בדיקה מכוונת אל לוח שירות באזור מוסתר', `${k.spaceDefs(id)}
+  return k.svg('0 0 1000 480', t.alt.dark || '', `${k.spaceDefs(id)}
 <defs>
   <radialGradient id="${id('sun-core')}" cx=".5" cy=".5" r=".5">
     <stop offset="0" stop-color="#ffffff"/>
@@ -906,9 +884,7 @@ export function darkScene(uid) {
 </defs>
 
 <!-- Deep space starfield + subtle orbital Earth horizon glow -->
-${k.spaceBg(id, 1000, 480, 31)}
-<rect x="0" y="340" width="1000" height="140" fill="url(#${id('earth-glow')})"/>
-<path d="M-40 486 Q500 416 1040 486" fill="none" stroke="#62ccff" stroke-width="3" opacity=".55" filter="url(#${id('lamp-blur')})"/>
+${k.img(k.asset('shared', 'space-earth-horizon'), 0, -90, 1000, 680, { fit: 'slice' })}
 
 <!-- Orbital Sun (upper-left) -->
 <circle cx="84" cy="64" r="76" fill="url(#${id('sun-core')})"/>
@@ -939,7 +915,7 @@ ${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD_H)}
 </g>
 
 <!-- Solar array edge structurally blocking sunlight from upper-left -->
-<g role="img" aria-label="לוח סולרי חוסם חלק מאור השמש">
+<g>
   <!-- Structural mounting strut tying the solar wing to the station -->
   <path d="M365 148 L435 174" stroke="#8f9ca6" stroke-width="7" stroke-linecap="round"/>
   <path d="M365 148 L435 174" stroke="#d9e2e8" stroke-width="2" stroke-linecap="round"/>
@@ -955,12 +931,7 @@ ${k.img(A('station-inspection-module'), MOD.x, MOD.y, MOD.w, MOD_H)}
   <circle class="arm-led ip-tr-fast" cx="${ARM.w - 20}" cy="24" r="14" fill="#fff9db" opacity="0" filter="url(#${id('lamp-blur')})"/>
   <circle class="arm-led-core ip-tr-fast" cx="${ARM.w - 20}" cy="24" r="6" fill="#ffffff" opacity="0"/>
 </g>
-
-<!-- Clean minimal status indicator in bottom-right corner -->
-<g transform="translate(886 446)">
-  <rect x="-92" y="-16" width="184" height="32" rx="16" fill="#040c18" fill-opacity=".82" stroke="#4beeff" stroke-opacity=".35"/>
-  <text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#d9efff" font-family="${FONT}" class="space-status">לוח השירות מוסתר</text>
-</g>`, 'dark');
+`, 'dark');
 }
 
 export function darkUpdate(svg, s) {
@@ -969,6 +940,4 @@ export function darkUpdate(svg, s) {
   svg.querySelector('.crack').style.opacity = s.lamp ? 1 : 0;
   svg.querySelector('.arm-led').style.opacity = s.lamp ? .95 : 0;
   svg.querySelector('.arm-led-core').style.opacity = s.lamp ? 1 : 0;
-  const st = svg.querySelector('.space-status');
-  if (st) st.textContent = s.lamp ? 'הלוח מואר — נמצא סדק' : 'לוח השירות מוסתר';
 }
