@@ -1,11 +1,9 @@
-// המחשה אינטראקטיבית: תמונה גדולה אחת, נקודות גילוי אינטראקטיביות על התמונה, שכבות תגובה חזותית
-// בסצנה, פעולות השוואה/תקריב קצרות בצד וכרטיס סיום בולט לשאלה הפתוחה.
-// לא משחק חקר: אין שלבים, אין ניקוד, אין שאלון ואין יד מכוונת. רכיב משותף לכל ההמחשות.
+// הסבר אינטראקטיבי: תמונה אחת עם ארבעה סימנים, וכרטיס אחד לכל הטקסט. המסך עצמו (סרגל, כרטיס, כפתורים) הוא של המשחקים: shell.css.
+// לא משחק: אין שלבים, אין ניקוד ואין רמז. התמונה, הסימנים והתקריבים ב־explainers/<id>.js; הטקסטים ב־explainers/<lang>/<id>.js.
 import { h, svgFrom } from '../engine/dom.js';
+import { ARROW, heading, line, spell } from '../engine/story.js';
 
-const base = new URL('../', import.meta.url);
-const BACK = () => { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return t.content.firstChild; };
-const src = p => new URL(p, base).href;
+const src = p => new URL(`../${p}`, import.meta.url).href;
 
 const FX_SVG = {
   sun: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -50,136 +48,104 @@ const FX_SVG = {
   </svg>`
 };
 
-export function runExplainer(cfg, { root }) {
-  if (!document.querySelector('link[data-xp]')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('explainer.css?v=20261219', import.meta.url).href, 'data-xp': '' }));
-  root.classList.add('xp-app', `xp-${cfg.id}`);
+/** cfg: the picture and its points; words: the approved texts, in the order of the points; ui: the fixed texts of the screen. */
+export async function runExplainer(cfg, words, { root, lang, ui, id }) {
+  // the marks and the card are measured, so the styles come first
+  await new Promise(done => document.head.append(h('link', { rel: 'stylesheet', href: src('explainer/explainer.css?v=20270101'), onload: done, onerror: done })));
+  const points = cfg.points.map((p, i) => ({ ...p, words: words.points[i] }));
   const seen = new Set();
-  let at = null, swapView = 'before', tabIdx = 0;
+  let at = null, tab = 0;
 
-  // Single back link in HUD (no duplicate "more topics" in HUD; end card provides full navigation)
-  const back = h('a', { class: 'hud-btn hud-back', href: cfg.article }, BACK(), h('span', {}, cfg.back));
-  const hud = h('header', { class: 'hud xp-hud' }, h('div', { class: 'hud-row' }, back,
-    h('div', { class: 'hud-title' }, h('span', { class: 'hud-domain' }, cfg.domainName), h('strong', {}, 'המחשה אינטראקטיבית')),
-    h('span', { class: 'xp-hud-spacer', 'aria-hidden': 'true' })));
-
-  // Head: title, permanent instruction, and status counter
+  const backHref = `${id}.html?lang=${lang}`;
   const count = h('span', { class: 'xp-count', role: 'status' });
-  const instr = h('p', { class: 'xp-instr', id: 'xp-instr' }, cfg.instruction);
-  const head = h('div', { class: 'xp-head' }, h('div', {}, h('h1', { class: 'xp-title' }, cfg.title), instr), count);
-
-  // Central large picture with highlighted area, visual FX layer, and interactive markers
   const area = h('div', { class: 'xp-area', hidden: true });
   const fxLayer = h('div', { class: 'xp-fx', 'aria-hidden': 'true' });
-  const marks = cfg.points.map((p, i) => h('button', {
-    type: 'button', class: `xp-mark xp-arrow-${p.arrow || 'down'}`, 'data-k': p.id, 'aria-pressed': 'false',
-    style: { left: `${p.at[0]}%`, top: `${p.at[1]}%` }, onclick: () => pick(p.id)
-  }, h('span', { class: 'xp-mark-n', 'aria-hidden': 'true' }, String(i + 1)),
-  p.icon === 'wind' ? h('span', { class: 'xp-mark-glyph xp-mark-wind', 'aria-hidden': 'true' },
-    svgFrom('<svg viewBox="0 0 28 24" focusable="false" aria-hidden="true"><path class="xp-wind-line" d="M2 7h13c5 0 5-6 1-6M2 13h21m-5-4 5 4-5 4M2 19h12c4 0 4 5 0 5"/></svg>')) : null,
-  h('span', { class: 'xp-mark-label' }, p.label)));
-  const figure = h('figure', { class: 'xp-figure' },
-    h('img', { class: 'xp-img', src: src(cfg.image.src), alt: cfg.image.alt, width: 1600, height: 900 }),
-    fxLayer, area, ...marks);
+  const marks = points.map((p, i) => h('button', { type: 'button', class: `xp-mark xp-arrow-${p.arrow}`, 'data-k': p.id, onclick: () => pick(p) },
+    h('span', { class: 'xp-mark-n', 'aria-hidden': 'true' }, String(i + 1)),
+    p.icon === 'wind' ? h('span', { class: 'xp-mark-glyph', 'aria-hidden': 'true' },
+      svgFrom('<svg viewBox="0 0 28 24" focusable="false" aria-hidden="true"><path class="xp-wind-line" d="M2 7h13c5 0 5-6 1-6M2 13h21m-5-4 5 4-5 4M2 19h12c4 0 4 5 0 5"/></svg>')) : null,
+    h('span', {}, p.words.title)));
+  const view = h('div', { class: 'g-view' }, h('img', { class: 'g-photo', src: src(cfg.image), alt: words.image }), fxLayer, area, marks);
+  const text = h('div', { class: 'g-words' });
+  const buttons = h('div', { class: 'g-buttons' });
+  const card = h('section', { class: 'g-card', 'aria-live': 'polite' }, text, buttons);
+  root.className = 'g-app xp-app';
+  root.replaceChildren(
+    h('header', { class: 'g-bar' }, h('a', { class: 'g-back', href: backHref }, line(ARROW), ui.back), count),
+    h('main', { class: 'g-main' }, card, view));
 
-  // Side panel: compact progress strip (non-duplicate status dots) + active card + prominent end card
-  const card = h('section', { class: 'xp-card', 'aria-live': 'polite' });
-  const doneCard = h('section', { class: 'xp-done', hidden: true, 'aria-live': 'polite' },
-    h('div', { class: 'xp-done-kicker' }, cfg.done),
-    h('p', { class: 'xp-q' }, cfg.open),
-    h('div', { class: 'xp-actions' },
-      h('a', { class: 'btn btn-primary', href: cfg.article }, cfg.back),
-      h('a', { class: 'btn', href: `${cfg.domainHub}?lang=he` }, cfg.more)));
-  const side = h('aside', { class: 'xp-side' }, card, doneCard);
-  const body = h('main', { class: 'xp-body' }, figure, side);
-  root.replaceChildren(hud, head, body);
-
-  function shotEl(s) {
-    const imgStyle = s.lens ? { objectPosition: s.lens.pos || '50% 50%', transform: `scale(${s.lens.zoom || 1})`, transformOrigin: s.lens.origin || s.lens.pos || '50% 50%' } : null;
-    return h('figure', { class: `xp-shot${s.lens ? ' is-lens' : ''}` },
-      h('div', { class: 'xp-shot-frame' }, h('img', { src: src(s.src), alt: s.alt, style: imgStyle })),
-      s.cap ? h('figcaption', {}, s.cap) : null);
-  }
-  function shots(list) {
-    return h('div', { class: `xp-shots n${list.length}` }, list.map(shotEl));
-  }
-  function swapper(p) {
-    const b = v => h('button', { type: 'button', class: 'xp-sw', 'data-v': v, 'aria-pressed': String(swapView === v), onclick: () => { swapView = v; render(); } }, p.swap[v].cap);
-    return h('div', { class: 'xp-swap', role: 'group', 'aria-label': 'לפני ואחרי' }, b('before'), b('after'));
-  }
-  function tabber(p) {
-    return h('div', { class: 'xp-tabs', role: 'group', 'aria-label': p.tabsLabel || 'השוואה' },
-      p.tabs.map((t, i) => h('button', {
-        type: 'button', class: 'xp-tab', 'data-i': String(i), 'aria-pressed': String(tabIdx === i),
-        onclick: () => { tabIdx = i; render(); }
-      }, t.label)));
-  }
+  const para = (x, cls) => h('p', { class: cls }, ...spell(x));
+  const title = x => h('h1', {}, ...spell(x));
+  // a close-up; its description is the name of the tab, or of the mark
+  const shot = ({ src: file, lens }, alt) => h('div', { class: `xp-shot${lens ? ' is-lens' : ''}` },
+    h('img', { src: src(file), alt, style: lens && { objectPosition: lens.pos, transform: `scale(${lens.zoom})`, transformOrigin: lens.pos } }));
 
   function render() {
-    const p = cfg.points.find(x => x.id === at);
-    for (const el of marks) {
-      el.setAttribute('aria-pressed', String(el.dataset.k === at));
-      el.classList.toggle('is-seen', seen.has(el.dataset.k));
+    marks.forEach((m, i) => { m.setAttribute('aria-pressed', points[i] === at); m.classList.toggle('is-seen', seen.has(points[i])); });
+    count.replaceChildren(...spell(ui.found.replace('{n}', seen.size).replace('{total}', points.length)));
+    area.hidden = !at;
+    fxLayer.replaceChildren();
+    if (!at) {
+      if (seen.size < points.length) { text.replaceChildren(title(words.opening.title), para(words.opening.text)); buttons.replaceChildren(); return; }
+      const { head, rest } = heading(words.ending.found);
+      text.replaceChildren(title(head), para(rest), para(words.ending.question, 'xp-question'));
+      buttons.replaceChildren(h('a', { class: 'g-btn', href: backHref }, ui.back));
+      return;
     }
-    const all = seen.size === cfg.points.length;
-    root.classList.toggle('is-all-found', all);
-    count.textContent = all ? cfg.done : cfg.found(seen.size, cfg.points.length);
-    count.classList.toggle('is-all', all);
-    doneCard.hidden = !all;
+    const [x, y, w, d] = at.area, cur = at.tabs?.[tab], name = at.words.title;
+    Object.assign(area.style, { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${d}%` });
+    // a point's own overlay (fxSvg, in a 0–100 box) or a shared one (fx), and pictures laid into the scene
+    const own = cur?.fxSvg || at.fxSvg;
+    fxLayer.innerHTML = own ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${own(lang)}</svg>` : FX_SVG[at.fx] || '';
+    for (const l of at.layers || []) fxLayer.append(h('img', { class: 'xp-layer', src: src(l.src), alt: '', style: { left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%` } }));
 
-    if (p) {
-      area.hidden = false;
-      Object.assign(area.style, { left: `${p.area[0]}%`, top: `${p.area[1]}%`, width: `${p.area[2]}%`, height: `${p.area[3]}%` });
-      const curTab = p.tabs ? (p.tabs[tabIdx] || p.tabs[0]) : null;
-      const activeFxSvg = curTab?.fxSvg ?? p.fxSvg;
-      const activeFx = curTab?.fx ?? p.fx;
-      figure.dataset.fx = activeFx || (activeFxSvg || p.layers ? 'custom' : '');
-      // a point's own overlay (fxSvg, in a 0–100 box) or a shared one (fx), and pictures laid into the scene
-      fxLayer.innerHTML = activeFxSvg ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${activeFxSvg}</svg>` : FX_SVG[activeFx] || '';
-      for (const l of p.layers || []) fxLayer.append(h('img', { class: 'xp-layer', src: src(l.src), alt: '', style: { left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%` } }));
-
-      const nodes = [h('h2', { class: 'xp-card-t' }, p.label)];
-      if (p.swap) {
-        nodes.push(swapper(p), shots([p.swap[swapView]]));
-        nodes.push(h('p', { class: 'xp-text' }, p.text));
-      } else if (p.tabs) {
-        const cur = p.tabs[tabIdx] || p.tabs[0];
-        nodes.push(tabber(p));
-        if (cur.shot) nodes.push(shots([cur.shot]));
-        if (cur.badge) nodes.push(h('div', { class: 'xp-metric' }, cur.badge));
-        nodes.push(h('p', { class: 'xp-text' }, cur.text || p.text));
-      } else {
-        if (p.shots?.length) nodes.push(shots(p.shots));
-        nodes.push(h('p', { class: 'xp-text' }, p.text));
-      }
-      card.replaceChildren(...nodes);
-    } else {
-      figure.dataset.fx = '';
-      fxLayer.innerHTML = '';
-      const dots = h('div', { class: 'xp-start-steps', 'aria-hidden': 'true' },
-        cfg.points.map((pt, i) => h('div', { class: 'xp-start-step' },
-          h('span', { class: 'xp-start-n' }, String(i + 1)),
-          h('span', {}, pt.label))));
-      card.replaceChildren(
-        h('h2', { class: 'xp-card-t' }, 'מה מגלים בתמונה?'),
-        h('p', { class: 'xp-start' }, cfg.start),
-        dots);
-    }
+    // two pictures without names of their own are before and after
+    const labels = at.tabs?.map((_, i) => at.words.tabs ? at.words.tabs[i].label : [ui.before, ui.after][i]);
+    const shots = cur ? [cur.shot].filter(Boolean) : at.shots;
+    text.replaceChildren(...[
+      title(name),
+      labels && h('div', { class: 'xp-tabs', role: 'group', 'aria-label': name }, labels.map((label, i) => h('button', {
+        type: 'button', class: 'xp-tab', 'aria-pressed': String(i === tab), onclick: () => { tab = i; render(); text.querySelectorAll('.xp-tab')[i].focus({ preventScroll: true }); }
+      }, label))),
+      shots.length && h('div', { class: 'xp-shots' }, shots.map(s => shot(s, labels ? labels[tab] : name))),
+      at.words.tabs && para(at.words.tabs[tab].text),
+      at.words.text && para(at.words.text)
+    ].filter(Boolean));
+    buttons.replaceChildren(h('button', { type: 'button', class: 'g-btn', onclick: whole }, ui.more));
   }
-
-  function pick(id) {
-    if (at !== id) { swapView = 'before'; tabIdx = 0; }
-    at = id;
-    seen.add(id);
+  function pick(p) {
+    if (at !== p) tab = 0;
+    at = p;
+    seen.add(p);
     render();
   }
+  /** Back to the whole picture: to the next mark, or, once all were opened, to the ending. */
+  function whole() {
+    at = null;
+    render();
+    (marks.find(m => !m.classList.contains('is-seen')) || buttons.querySelector('.g-btn')).focus({ preventScroll: true });
+  }
 
-  // Keyboard arrow navigation between markers on the image
-  figure.addEventListener('keydown', e => {
-    const idx = marks.indexOf(document.activeElement);
-    if (idx < 0) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); marks[(idx + 1) % marks.length].focus(); }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); marks[(idx - 1 + marks.length) % marks.length].focus(); }
+  // the arrow keys move between the marks, like Tab
+  view.addEventListener('keydown', e => {
+    const i = marks.indexOf(document.activeElement), step = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key];
+    if (i < 0 || !step) return;
+    e.preventDefault();
+    marks[(i + step + marks.length) % marks.length].focus();
   });
 
+  /** A mark stands in its place, moved only as far as its words need to stay inside the picture; its tail keeps pointing at the place. */
+  function place() {
+    marks.forEach((m, i) => {
+      const x = points[i].at[0] / 100 * view.clientWidth, half = m.offsetWidth / 2 + 8;
+      const left = Math.max(half, Math.min(view.clientWidth - half, x));
+      m.style.left = `${left}px`;
+      m.style.top = `${points[i].at[1]}%`;
+      m.style.setProperty('--tail', `${x - left}px`);
+    });
+  }
+  const sizes = new ResizeObserver(place);
+  [view, ...marks].forEach(e => sizes.observe(e));
   render();
+  place();
 }

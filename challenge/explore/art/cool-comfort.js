@@ -2,7 +2,6 @@
 import * as k from './kit.js';
 
 const FONT = k.FONT;
-const bubble = (key, x, y) => `<g class="bubble bubble-${key} tr" transform="translate(${x} ${y})" opacity="0"><rect x="-74" y="-28" width="148" height="50" rx="25" fill="#0b1a33"/><path d="M-10 21 L0 36 L10 21Z" fill="#0b1a33"/><text y="9" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g>`;
 
 // Painted layers: bench, kids and canopy stand on the paving with their feet on the ground line; every shadow
 // is drawn here, never taken from a picture, so it can follow the sun.
@@ -11,67 +10,129 @@ const BENCH_W = 230, benchH = w => w / k.R['cool-comfort/bench'];
 const seated = (key, x, ground, bw) => k.put(key, x, ground + 12, benchH(bw) * 1.3); // feet forward of the bench
 const benchAt = (x, ground, w = BENCH_W) => k.img(k.asset('cool-comfort', 'bench'), x - w / 2, ground - benchH(w) + 4, w, benchH(w));
 
-/** Act 1: three waiting stations that look almost the same. A in the sun, B in the shade, C in the wind. */
-export const STATIONS = { a: [70, 250, 260, 270], b: [370, 250, 260, 270], c: [670, 250, 280, 270] };
-export function yardScene(uid) {
+/** Act 1: three waiting stations. A is the one to compare with: sun, no wind. In B only the sun is different (shade), in C
+ *  only the wind. The sun, the shade and the wind are there from the first moment; a child reacts only after the player
+ *  listened to them, and the thermometers come only with the measurement: nothing hints before it that the air at A is hot. */
+export const STATIONS = { a: [56, 262, 284, 286], b: [356, 262, 284, 286], c: [656, 262, 284, 286] };
+const G = 476, TEMP = { a: [292, 24], b: [592, 23], c: [892, 23] };   // the stations' ground line; thermometer x, degrees
+const SLANT = .15;                                                    // how far the light moves right for every unit it falls
+export function yardScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  const G = 476; // the stations' ground line
-  const station = (key, x, kidLayer, o = {}) => `<g class="st st-${key}">
-  ${o.shade ? `<path d="M${x - 150} ${G + 10} L${x + 150} ${G + 10} L${x + 128} ${G - 26} L${x - 128} ${G - 26}Z" fill="#26323a" opacity=".26"/>` : `<ellipse cx="${x + 14}" cy="${G + 2}" rx="${BENCH_W * .55}" ry="13" fill="#26323a" opacity=".3"/>`}
-  ${benchAt(x, G)}
-  ${kidLayer}
-  ${o.shade ? k.img(k.asset('cool-comfort', 'shade-canopy'), x - 160, G - 300, 320, 300 / 1, { fit: 'meet', align: 'xMidYMax' }) : ''}
-  <g class="therm-g therm-${key} tr" opacity="0">${k.thermo(x + 92, 452, .62)}<g transform="translate(${x + 92} 330)"><rect x="-38" y="-22" width="76" height="40" rx="20" fill="#0b1a33"/><text class="th-text" y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>
-  ${bubble(key, x - 30, 270)}
-  <g class="station-marker" transform="translate(${x - 112} ${G + 40})"><circle r="19" fill="#0b1a33" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${{ a: 'א', b: 'ב', c: 'ג' }[key]}</text></g>
-</g>`;
-  return k.svg('0 0 1000 560', 'חצר בית הספר ביום ספורט: שלוש תחנות המתנה עם ספסלים', `${k.defs(id)}
-<linearGradient id="${id('beam')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25e" stop-opacity=".3"/></linearGradient>
-${k.img(k.asset('cool-comfort', 'schoolyard-background'), 0, 0, 1000, 560, { fit: 'slice' })}
-${k.sun(id, 92, 64, 34)}
-<g class="sunrays-a tr" opacity="0"><path d="M92 64 L${200 - 150} ${G + 8} L${200 + 150} ${G + 8}Z" fill="url(#${id('beam')})"/><g class="heat" stroke="#ff9a5a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M92 ${G - 30} q8 -12 0 -24 t0 -24"/><path d="M118 ${G - 52} q8 -12 0 -24 t0 -24"/><path d="M262 ${G - 52} q8 -12 0 -24 t0 -24"/></g></g>
-<g class="flagpole"><ellipse cx="934" cy="${G}" rx="16" ry="5" fill="#26323a" opacity=".35"/><path d="M930 ${G} V250" stroke="#8a949c" stroke-width="7"/><circle cx="930" cy="248" r="6" fill="#c9d1d7"/><path class="flag tr" d="M930 254 Q890 262 850 252 Q870 272 850 292 Q890 300 930 292Z" fill="#2f83ff"/></g>
-<g class="wind-c tr" opacity="0" stroke="#e8f4ff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M990 330 H760 q-30 0 -30 -24"/><path d="M990 380 H720"/><path d="M990 420 H780 q-26 0 -26 22"/><g fill="#7aa85a" stroke="none"><ellipse cx="740" cy="352" rx="10" ry="5" transform="rotate(-30 740 352)"/><ellipse cx="700" cy="398" rx="9" ry="4" transform="rotate(20 700 398)"/></g></g>
-${station('a', 200, seated('shared/boy-sitting', 170, G, BENCH_W))}
-${station('b', 500, seated('shared/girl-sitting', 470, G, BENCH_W), { shade: true })}
-${station('c', 800, `<ellipse cx="${756}" cy="${G + 2}" rx="26" ry="6" fill="#26323a" opacity=".3"/>${k.put('shared/boy-01', 750, G + 2, 196)}`)}`, 'yard');
+  const soft = (x, rx, ry = 11) => `<ellipse cx="${x}" cy="${G + 4}" rx="${rx}" ry="${ry}" fill="#1c2733" opacity=".36" filter="url(#${id('b3')})"/>`;
+  // parallel light down to the ground, behind the benches and the children; over station B it stops at the roof
+  const rays = Array.from({ length: 13 }, (_, i) => {
+    const x = -10 + i * 79, w = 38 + (i * 7 % 3) * 13, roof = x + 280 * SLANT > 338 && x + 280 * SLANT < 655, y = roof ? 287 : G + 44;
+    return `<path class="ray" data-i="${i}" d="M${x} 0h${w}L${x + w + y * SLANT} ${y}h${-w}Z" fill="url(#${id(roof ? 'ray-roof' : 'ray')})"/>`;
+  }).join('');
+  const light = (name, end) => `<linearGradient id="${id(name)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6" stop-opacity="0"/><stop offset=".4" stop-color="#fff8d6" stop-opacity=".12"/><stop offset=".72" stop-color="#fff4c4" stop-opacity=".5"/><stop offset=".86" stop-color="#fff1b8" stop-opacity=".55"/><stop offset="1" stop-color="#fff1b8" stop-opacity="${end}"/></linearGradient>`;
+  const drop = (x, y, i) => `<path class="drop" data-i="${i}" data-x="${x}" data-y="${y}" d="M0 -7Q5 0 5 3.4A5 5 0 0 1 -5 3.4Q-5 0 0 -7Z" fill="#8fdcff" stroke="#2b8fc4" stroke-width="1.2" opacity="0"/>`;
+  const thermo = key => `<g class="therm-${key} tr" opacity="0">${k.thermo(TEMP[key][0], 452, .62)}<g class="pill tr" transform="translate(${TEMP[key][0]} 330)"><rect x="-38" y="-22" width="76" height="40" rx="20" fill="#0b1a33"/><text class="th-text" y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="${FONT}"></text></g></g>`;
+  const mark = (key, x) => `<g class="st-mark st-${key}" transform="translate(${x} ${G + 40})"><circle r="19" fill="#0b1a33" stroke="#fff" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="${FONT}">${t.labels[key]}</text></g>`;
+  return k.svg('0 0 1000 560', t.alt.yard || '', `${k.defs(id)}
+<filter id="${id('b3')}"><feGaussianBlur stdDeviation="3"/></filter><filter id="${id('rb')}"><feGaussianBlur stdDeviation="7 1.5"/></filter><filter id="${id('b1')}"><feGaussianBlur stdDeviation=".7"/></filter>
+<filter id="${id('shade')}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".62"/><feFuncG type="linear" slope=".7"/><feFuncB type="linear" slope=".82"/></feComponentTransfer></filter>
+${light('ray', 0)}${light('ray-roof', .6)}
+<linearGradient id="${id('cloth')}" x1="1" x2="0"><stop offset="0" stop-color="#2a6fe0"/><stop offset=".3" stop-color="#4b93ff"/><stop offset=".55" stop-color="#2466d2"/><stop offset=".8" stop-color="#4b93ff"/><stop offset="1" stop-color="#2a6fe0"/></linearGradient>
+${k.img(k.asset('cool-comfort', 'schoolyard-no-branch'), 0, 0, 1000, 560, { fit: 'slice' })}
+<g class="branch">${k.img(k.asset('cool-comfort', 'yard-branch'), 835, -6, 178, 178 / k.R['cool-comfort/yard-branch'])}</g>
+${k.sun(id, 92, 58, 34)}
+<g filter="url(#${id('rb')})"><g style="mix-blend-mode:soft-light">${rays}</g><g opacity=".34">${rays}</g></g>
+<path class="roof-shade" d="M350 452H664L700 506H372Z" fill="#141f33" opacity=".56" filter="url(#${id('b3')})"/>
+${soft(215, 128)}${benchAt(200, G)}<g class="kid-a">${seated('shared/boy-sitting', 170, G, BENCH_W)}</g>
+<g filter="url(#${id('shade')})">${benchAt(500, G)}<g class="kid-b">${seated('shared/girl-sitting', 470, G, BENCH_W)}</g></g>
+${k.img(k.asset('cool-comfort', 'shade-canopy'), 340, G - 198, 320, 198)}
+${soft(815, 128)}${benchAt(800, G)}${soft(760, 30, 7)}<g class="kid-c">${k.put('shared/boy-01', 750, G + 2, 196)}<g class="shiver" opacity="0" stroke="#e9f6ff" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M712 322q-6 7 0 14t0 14"/><path d="M790 322q6 7 0 14t0 14"/></g></g>
+<ellipse cx="934" cy="${G}" rx="17" ry="5" fill="#1c2733" opacity=".4"/><path d="M930 ${G}V226" stroke="#8f9aa3" stroke-width="7"/><circle cx="930" cy="224" r="6" fill="#d5dce1"/><path class="flag" fill="url(#${id('cloth')})"/>
+<g class="wind" fill="none" stroke="#fff" stroke-linecap="round" filter="url(#${id('b1')})">${[[306, 5, 0], [340, 4, .4], [376, 6, .75], [412, 4.5, .2], [446, 4, .55]].map(([y, w, p]) => `<path data-p="${p}" stroke-width="${w}" pathLength="100" stroke-dasharray="34 200" d="M1010 ${y - 6}C950 ${y - 22} 890 ${y + 16} 820 ${y}S716 ${y - 12} 676 ${y + 4}"/>`).join('')}</g>
+<g class="leaves">${[0, .45, .8].map(p => `<path data-p="${p}" d="M-9 0Q0 -7 9 0Q0 7 -9 0Z" fill="#7ea83c" stroke="#55782a"/>`).join('')}</g>
+${drop(156, 341, 0)}${drop(184, 346, 1)}
+${Object.keys(TEMP).map(thermo).join('')}${mark('a', 88)}${mark('b', 388)}${mark('c', 688)}`, 'yard');
 }
+/** s: { felt: the children heard so far, measured: 0 no thermometers … 1 the column has risen to the measured temperature } */
+export function yardUpdate(svg, s) {
+  svg.felt = s.felt;
+  for (const key of ['a', 'b', 'c']) {
+    const m = svg.querySelector(`.st-${key}`), f = s.felt.includes(key), th = svg.querySelector(`.therm-${key}`);
+    m.querySelector('circle').setAttribute('fill', f ? '#4FE0C0' : '#0b1a33');
+    m.querySelector('text').setAttribute('fill', f ? '#0b1a33' : '#fff');
+    th.style.opacity = s.measured ? 1 : 0;
+    k.thermoSet(th, (TEMP[key][1] - 10) / 25 * s.measured);
+    th.querySelector('.pill').style.opacity = s.measured === 1 ? 1 : 0;   // the number comes when the column stops
+    th.querySelector('.th-text').textContent = s.measured === 1 ? `${TEMP[key][1]}°` : '';
+  }
+}
+/** The moving yard at second T: the wind at station C, always from right to left, the light, and the children who were heard. */
+export function yardLive(svg, T) {
+  const q = s => svg.querySelector(s), qa = s => svg.querySelectorAll(s), felt = k => svg.felt?.includes(k) ? 1 : 0;
+  const gust = .72 + .28 * Math.sin(T * .9) * Math.sin(T * .37 + 1), pulse = u => Math.sin(Math.PI * u);
+  q('.branch').setAttribute('transform', `translate(1000 168) skewX(${(2.2 * gust + 1.3 * Math.sin(T * 2.3)).toFixed(2)}) rotate(${(-.9 * gust + .7 * Math.sin(T * 1.7)).toFixed(2)}) translate(-1000 -168)`);
+  // the flag: a travelling wave, tied to the pole and wider at the free end
+  const top = [], bottom = [];
+  for (let i = 0; i <= 16; i++) {
+    const u = i / 16, x = 928 - 88 * u * (.94 + .06 * gust), w = Math.sin(u * 7.5 - T * 7) * 8.5 * u * gust + u * 7 * (1 - gust);
+    top.push([x, 234 + w]); bottom.push([x + Math.sin(u * 7.5 - T * 7 + .7) * 2 * u, 280 + w * 1.06]);
+  }
+  q('.flag').setAttribute('d', outline([...top, ...bottom.reverse()]));
+  qa('.wind path').forEach(e => { const u = (T * .55 + +e.dataset.p) % 1; e.setAttribute('stroke-dashoffset', 34 - 134 * u); e.style.opacity = .9 * pulse(u); });
+  qa('.leaves path').forEach((e, i) => { const u = (T * .3 + +e.dataset.p) % 1; e.setAttribute('transform', `translate(${1005 - u * 330} ${[372, 300, 438][i] + Math.sin(u * 9 + i) * 13}) rotate(${u * 620 + i * 70}) scale(${.75 + .25 * Math.sin(u * 14)})`); e.style.opacity = Math.min(1, 6 * pulse(u)); });
+  qa('.ray').forEach(e => { e.style.opacity = .72 + .28 * Math.sin(T * .8 + e.dataset.i * 1.9); });
+  // sweat at A, rest at B, shivers now and then at C
+  qa('.drop').forEach(e => { const u = (T * .42 + e.dataset.i * .5) % 1; e.setAttribute('transform', `translate(${e.dataset.x} ${+e.dataset.y + u * u * 26}) scale(.8)`); e.style.opacity = felt('a') * Math.min(1, 4 * pulse(u)); });
+  q('.kid-a').setAttribute('transform', `translate(0 ${felt('a') * 1.6 * Math.sin(T * 3.4)})`);
+  q('.kid-b').setAttribute('transform', `rotate(${felt('b') * 1.5 * Math.sin(T * 1.5)} 470 ${G})`);
+  const cold = felt('c') * (Math.sin(T * .9) > -.35 ? 1 : 0);
+  q('.kid-c').setAttribute('transform', `translate(${cold * 1.5 * Math.sin(T * 46)} 0)`);
+  q('.shiver').style.opacity = cold * .95;
+}
+const outline = pts => `M${pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}Z`;
 
-/** Act 2: the shade runs away. A wall, a tree and three benches; the sun crosses the sky. */
+/** Act 2: the shade moves. A wall, a tree and three benches; the sun goes from low on the left to high above. */
 export const BENCHES = { wall: [450, 330, 190, 150], tree: [765, 330, 200, 150], east: [140, 330, 190, 150] };
-// the painted yard has sky only in the middle; morning and afternoon suns shine through the corner treetops
-export const SUN = [{ x: 30, y: 52 }, { x: 510, y: 30 }, { x: 968, y: 40 }];
-export function shadowScene(uid) {
-  const id = s => `${uid}-${s}`;
-  const b = (key, x) => `<g class="bn bn-${key}"><g class="bench-surface" style="--bench-shade:url(#${id('bench-shade')})">${benchAt(x, 452, 190)}</g><g class="bn-mark tr" opacity="0" transform="translate(${x} 486)"><rect x="-60" y="-16" width="120" height="30" rx="15" fill="#0b1a33"/><text class="bn-text" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="${FONT}">—</text></g></g>`;
-  // the wall: a section of the painted wall, standing 300 tall at x 380 to 460
-  const WH = 304 / 345 * 529, WW = WH * k.R['cool-comfort/schoolyard-wall'];
-  return k.svg('0 0 1000 520', 'חצר עם קיר, עץ ושלושה ספסלים. השמש עוברת בשמים', `${k.defs(id)}
-<filter id="${id('bench-shade')}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".61"/><feFuncG type="linear" slope=".68"/><feFuncB type="linear" slope=".78"/></feComponentTransfer></filter>
-<clipPath id="${id('wc')}"><rect x="380" y="136" width="80" height="304"/></clipPath>
-${k.img(k.asset('cool-comfort', 'shadow-yard-background'), 0, 0, 1000, 520)}
-<path d="M30 52 Q510 -12 968 40" stroke="#fff" stroke-width="3" stroke-dasharray="6 10" fill="none" opacity=".6"/>
-<rect class="daylight tr-slow" width="1000" height="520" fill="#ffb15a" opacity=".14" style="mix-blend-mode:multiply"/>
-<g class="sun-g tr-slow">${k.sun(id, 0, 0, 52)}</g>
-<g class="chalk" stroke="#fff" stroke-width="3" stroke-dasharray="8 6" fill="none" opacity=".8"><rect x="462" y="420" width="166" height="40" rx="4"/></g>
-<path class="sh sh-wall tr-slow" d="" fill="#26323c" opacity=".52" filter="url(#${id('soft')})"/>
-<path class="sh sh-tree tr-slow" d="" fill="#26323c" opacity=".52" filter="url(#${id('soft')})"/>
-<g><g clip-path="url(#${id('wc')})">${k.img(k.asset('cool-comfort', 'schoolyard-wall'), 460 - WW * .985, 136, WW, WH)}</g><path d="M380 440 H460" stroke="#5d564a" stroke-width="3" opacity=".5"/></g>
-${k.put('shared/tree-01', 900, 446, 300)}
-${b('east', 235)}${b('wall', 545)}${b('tree', 860)}
-
-<g class="clock" transform="translate(62 470)"><circle r="40" fill="#0b1a33" stroke="#4beeff" stroke-width="3"/><text class="clock-t" y="9" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="${FONT}">9:00</text></g>`, 'shadow');
+/** The one function of time (0 = 9:00, 1 = 12:00): the sun, the clock and both shadows, so they always agree. */
+export function shade(t) {
+  const mix = (a, b, u = t) => a + (b - a) * u, m = Math.round(t * 18) * 10;
+  const r = 470 + 250 * (1 - t) ** 1.25;   // how far the wall's shadow reaches on the ground
+  return {
+    sun: [mix(185, 510), 64 - 34 * Math.sin(Math.PI * t / 2)],
+    clock: `${9 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`,
+    wall: [[mix(460, 384, t ** 3), mix(392, 432)], [r + 25 * (1 - t), mix(392, 432)], [r + 60 * (1 - t) - 14 * t, mix(480, 470)], [mix(462, 376, t ** 3), mix(480, 470)]],
+    edge: r + 42 * (1 - t) - 26 * t,        // where the shadow ends on the bench by the wall
+    tree: 900 + 215 * (1 - t) ** 1.1        // the middle of the tree's shadow
+  };
 }
-/** Shadow polygons for time t (0 morning, 1 noon, 2 afternoon). The sun is low on one side, then high. */
-export function shadows(t) {
-  const len = [260, 30, 260][t], dir = [1, 0, -1][t];
-  // the wall's shadow lies on the ground strip where the benches stand, on the side away from the sun
-  const wall = dir > 0 ? `M460 390 L${460 + len + 25} 390 L${490 + len + 35} 478 L460 478Z`
-    : dir < 0 ? `M380 390 L${380 - len - 25} 390 L${350 - len - 35} 478 L380 478Z`
-      : `M372 430 H468 V470 H372Z`;
-  const tx = 900 + dir * 200;
-  const tree = `M${tx - 145} 470 Q${tx} 360 ${tx + 145} 470 Q${tx + 95} 515 ${tx} 510 Q${tx - 95} 515 ${tx - 145} 470Z`;
-  return { wall, tree };
+export function shadowScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  const bench = key => benchAt(BENCHES[key][0] + 95, 452, 190), dark = key => `<g mask="url(#${id(`mask-${key}`)})"><g filter="url(#${id('shade')})">${bench(key)}</g></g>`;
+  // the wall: a section of the painted wall, standing 304 tall at x 380 to 460
+  const WH = 304 / 345 * 529, WW = WH * k.R['cool-comfort/schoolyard-wall'];
+  const mask = name => `<mask id="${id(`mask-${name}`)}" maskUnits="userSpaceOnUse" x="0" y="280" width="1300" height="220"><rect class="mask-${name}" x="440" y="300" height="200" width="0" fill="url(#${id('edge')})"/></mask>`;
+  return k.svg('0 0 1000 520', t.alt.shadow || '', `${k.defs(id)}
+<filter id="${id('s4')}" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><linearGradient id="${id('edge')}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".05" stop-color="#fff"/><stop offset=".95" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="${id('shade')}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".52"/><feFuncG type="linear" slope=".59"/><feFuncB type="linear" slope=".72"/></feComponentTransfer></filter>
+<clipPath id="${id('wc')}"><rect x="380" y="136" width="80" height="304"/></clipPath>${mask('wall')}${mask('tree')}
+${k.img(k.asset('cool-comfort', 'shadow-yard-background'), 0, 0, 1000, 520, { fit: 'slice' })}
+<rect class="daylight" width="1000" height="520" fill="#ffb469" style="mix-blend-mode:multiply"/>
+<path d="${Array.from({ length: 21 }, (_, i) => `${i ? 'L' : 'M'}${shade(i / 20).sun.map(v => v.toFixed(1)).join(' ')}`).join('')}" stroke="#fff" stroke-width="3" stroke-dasharray="5 11" stroke-linecap="round" fill="none" opacity=".75"/>
+<g class="sun-g">${k.sun(id, 0, 0, 40)}</g>
+<g class="sh"><path class="sh-wall" fill="#141f33" opacity=".62" filter="url(#${id('s4')})"/><path class="sh-tree" fill="#141f33" opacity=".62" filter="url(#${id('s4')})"/></g>
+<path class="ghost" d="${outline(shade(0).wall)}" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="9 8" opacity="0"/>
+<g clip-path="url(#${id('wc')})">${k.img(k.asset('cool-comfort', 'schoolyard-wall'), 460 - WW * .985, 136, WW, WH)}</g>
+${k.put('shared/tree-01', 900, 446, 300)}
+${bench('east')}${bench('wall')}${bench('tree')}<g class="sh">${dark('wall')}${dark('tree')}</g>
+<g class="clock" transform="translate(660 74)"><circle r="46" fill="#0b1a33" stroke="#4FE0C0" stroke-width="3"/><text class="clock-t" y="9" text-anchor="middle" font-size="27" font-weight="700" fill="#fff" font-family="${FONT}"></text></g>`, 'shadow');
+}
+/** s: { t, shown: how much the shadows are seen (they are away while the player guesses), ghost: where the shade was at 9:00 } */
+export function shadowUpdate(svg, { t, shown = 1, ghost = false }) {
+  const s = shade(t), x = s.tree, set = (c, o) => { for (const [a, v] of Object.entries(o)) svg.querySelector(c).setAttribute(a, v); };
+  set('.sun-g', { transform: `translate(${s.sun.map(v => v.toFixed(1)).join(' ')})` });
+  set('.sh-wall', { d: outline(s.wall) });
+  set('.sh-tree', { d: `M${x - 150} 474Q${x - 90} 432 ${x} 430Q${x + 100} 432 ${x + 150} 474Q${x + 95} 512 ${x} 508Q${x - 95} 512 ${x - 150} 474Z` });
+  set('.mask-wall', { x: 430, width: Math.max(0, s.edge - 430 > 25 ? s.edge - 422 : 0) });
+  set('.mask-tree', { x: x - 158, width: 420 });
+  set('.daylight', { opacity: .2 * (1 - t) });
+  set('.ghost', { opacity: ghost ? .95 : 0 });
+  svg.querySelector('.clock-t').textContent = s.clock;
+  svg.querySelectorAll('.sh').forEach(e => { e.style.opacity = shown; });
 }
 
 /** "What matters": the group starts in direct sun; a real canopy and its cast shadow are visible at the alternative station. */
@@ -96,57 +157,20 @@ ${[220, 520, 820].map(x => `<ellipse cx="${x + 10}" cy="402" rx="110" ry="11" fi
 }
 
 /** Space console: an astronaut on a spacewalk, the station's sun and shadow, and the heat inside the suit. */
-export function suitScene(uid) {
+export function suitScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  return k.svg('0 0 800 400', 'אסטרונאוט בהליכת חלל ליד תחנת החלל', `${k.spaceDefs(id)}
+  return k.svg('0 0 800 400', t.alt.suit || '', `${k.spaceDefs(id)}
+<radialGradient id="${id('sunlight')}"><stop offset=".15" stop-color="#fff6c9" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient><radialGradient id="${id('warm')}"><stop offset=".2" stop-color="#ff7a4a" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a4a" stop-opacity="0"/></radialGradient>
 ${k.img(k.asset('shared', 'space-earth-horizon'), 0, 0, 800, 400, { fit: 'slice', align: 'xMidYMax' })}
 <g class="night tr" opacity="0"><rect width="800" height="400" fill="#000" opacity=".75"/></g>
-<g class="sunlight tr"><circle cx="760" cy="40" r="90" fill="#fff6c9" opacity=".25" filter="url(#${id('glow')})"/><circle cx="760" cy="40" r="26" fill="#fffbe6"/></g>
+<g class="sunlight tr"><circle cx="650" cy="60" r="110" fill="url(#${id('sunlight')})"/><circle cx="650" cy="60" r="22" fill="#fffbe6"/></g>
 <rect x="0" y="250" width="800" height="18" fill="url(#${id('metal')})"/><path d="${Array.from({ length: 41 }, (_, i) => `M${i * 20} 250 l10 18 l10 -18`).join('')}" stroke="#6d7880" stroke-width="1.4" fill="none"/>
 <g transform="translate(420 140)"><g class="astro float">
-  <g class="body-heat tr" opacity="0"><ellipse cx="0" cy="-10" rx="80" ry="110" fill="#ff7a4a" opacity=".35" filter="url(#${id('glow')})"/></g>
+  <g class="body-heat tr" opacity="0"><ellipse cx="0" cy="-10" rx="125" ry="165" fill="url(#${id('warm')})"/></g>
   <g class="suit">${k.img(k.asset('shared', 'astronaut'), -74, -130, 148, 259)}</g>
   <g class="tubes tr" opacity="0" stroke="#4fb4ff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-24 -50 Q-8 -40 -24 -28 Q-8 -16 -24 -4 Q-8 8 -24 16"/><path d="M14 -50 Q-2 -40 14 -28 Q-2 -16 14 -4 Q-2 8 14 16"/></g>
-  <g class="tool tr" opacity="0"><rect x="64" y="-10" width="16" height="44" rx="4" fill="#9aa6b0" transform="rotate(30 72 12)"/></g>
-</g></g>
-<g transform="translate(120 70)"><rect x="-95" y="-30" width="190" height="56" rx="12" fill="#0b1a33" stroke="#4beeff" opacity=".9"/><text y="-8" text-anchor="middle" font-size="15" fill="#b9d3e5" font-family="${FONT}">משטחים בחוץ</text><text class="out-t" y="16" text-anchor="middle" font-size="19" font-weight="900" fill="#ffd36b" font-family="${FONT}">—</text></g>
-<g transform="translate(120 150)"><rect x="-95" y="-30" width="190" height="56" rx="12" fill="#0b1a33" stroke="#4beeff" opacity=".9"/><text y="-8" text-anchor="middle" font-size="15" fill="#b9d3e5" font-family="${FONT}">בתוך החליפה</text><text class="in-t" y="16" text-anchor="middle" font-size="22" font-weight="900" fill="#5ee3a1" font-family="${FONT}">—</text></g>`, 'suit');
+</g></g>`, 'suit');
 }
-
-// ---------- scene updates (state → picture) ----------
-const TEMP = { a: 24, b: 23, c: 23 };
-export function yardUpdate(svg, s) {
-  for (const key of ['a', 'b', 'c']) {
-    const b = svg.querySelector(`.bubble-${key}`), f = s.felt.includes(key);
-    b.style.opacity = f ? 1 : 0;
-    if (f) { b.querySelector('text').textContent = s.words[key]; b.querySelector('rect').style.fill = b.querySelector('path').style.fill = { a: '#c2512e', b: '#2a8a5c', c: '#1f6fb4' }[key]; }
-    const th = svg.querySelector(`.therm-${key}`);
-    th.style.opacity = s.measured ? 1 : 0;
-    k.thermoSet(th, s.measured ? (TEMP[key] - 10) / 25 : 0);
-    th.querySelector('.th-text').textContent = s.measured ? `${TEMP[key]}°` : '—';
-  }
-  svg.querySelector('.sunrays-a').style.opacity = s.look.includes('a') ? 1 : 0;
-  svg.querySelector('.wind-c').style.opacity = s.sel === 'c' || s.look.includes('c') ? 1 : 0;
-}
-
-const GOOD = ['wall', 'tree', 'east'], CLOCK = ['9:00', '12:00', '15:00'];
-export function shadowUpdate(svg, s) {
-  const { wall, tree } = shadows(s.t);
-  const op = s.shown === false ? 0 : .74;
-  for (const [c, d] of [['.sh-wall', wall], ['.sh-tree', tree]]) { const e = svg.querySelector(c); e.setAttribute('d', d); e.style.opacity = op; }
-  const p = SUN[s.t];
-  svg.querySelector('.sun-g').style.transform = `translate(${p.x}px, ${p.y}px)`;
-  svg.querySelector('.clock-t').textContent = CLOCK[s.t];
-  const light = svg.querySelector('.daylight'); // low warm light in the morning and afternoon, none at noon
-  light.style.opacity = [.14, 0, .2][s.t]; light.style.fill = ['#ffc27a', '#ffb15a', '#ff9a4a'][s.t];
-  for (const key of GOOD) {
-    const i = GOOD.indexOf(key), m = svg.querySelector(`.bn-${key} .bn-mark`);
-    svg.querySelector(`.bn-${key}`).classList.toggle('in-shade', s.shown !== false && key === GOOD[s.t]);
-    m.style.opacity = s.picked[i] ? 1 : 0;
-    m.querySelector('.bn-text').textContent = `בצל ב־${CLOCK[i]}`;
-  }
-}
-export const shadeAt = t => GOOD[t];
 
 export function groupUpdate(svg, effect) {
   svg.querySelector('.sun-big').style.opacity = effect === 'stay' ? 1 : 0;
@@ -159,10 +183,6 @@ export function groupUpdate(svg, effect) {
 export function suitUpdate(svg, s) {
   svg.querySelector('.night').style.opacity = s.sun ? 0 : 1;
   svg.querySelector('.sunlight').style.opacity = s.sun ? 1 : 0;
-  svg.querySelector('.out-t').textContent = s.sun ? 'מעל 100°' : 'פחות ממינוס 100°';
-  svg.querySelector('.in-t').textContent = s.work ? 'מתחמם!' : 'נוח';
-  svg.querySelector('.in-t').style.fill = s.work ? '#ff8a7a' : '#5ee3a1';
   svg.querySelector('.body-heat').style.opacity = s.work ? 1 : 0;
-  svg.querySelector('.tubes').style.opacity = s.work ? 1 : 0;
-  svg.querySelector('.tool').style.opacity = s.work ? 1 : 0;
+  svg.querySelector('.tubes').style.opacity = s.tubes ? 1 : 0;
 }

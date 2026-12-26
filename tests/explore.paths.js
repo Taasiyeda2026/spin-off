@@ -14,7 +14,8 @@ const { pathToFileURL } = require('url');
 const BASE = process.env.BASE || 'http://localhost:8123';
 const OUT = process.env.OUT || '';
 const MISSIONS_DIR = path.join(__dirname, '..', 'challenge', 'explore', 'missions', 'he');
-const ALL = fs.readdirSync(MISSIONS_DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
+const { isStory } = require('./explore/story-play.js');   // on the new screen every answer goes on; its own play checks both
+const ALL = fs.readdirSync(MISSIONS_DIR).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).filter(id => !isStory(id)).sort();
 const ONLY = (process.env.MISSIONS || '').split(',').filter(Boolean);
 const problems = [];
 let count = 0;

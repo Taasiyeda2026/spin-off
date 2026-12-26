@@ -21,9 +21,9 @@ const shadowAt = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx
 const standArt = h => `${shadowAt(0, -2, h * .3)}${k.img(A('library-display-stand'), -h * .257, -h, h * .514, h)}<g class="flaps"><path d="M${h * .24} ${-h * .9} q30 10 40 -4 M${h * .24} ${-h * .72} q34 8 44 -6" stroke="#e2503c" stroke-width="6" fill="none"/></g>`;
 
 /** Act 1: the library entrance. A sliding glass door, the motion sensor above it and its zone, a display stand. */
-export function doorScene(uid) {
+export function doorScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  return k.svg('0 0 1000 500', 'כניסה לספרייה: דלת זכוכית אוטומטית, חיישן מעליה, ותצוגת ספרים', `${k.defs(id)}
+  return k.svg('88 0 824 500', t.alt.door || '', `${k.defs(id)}
 ${k.img(A('library-entrance-background'), 0, -31.5, 1000, 563)}
 <g class="who-far"></g>
 ${k.put('leak-door/librarian', 676, 400, 172)}
@@ -31,9 +31,8 @@ ${k.put('leak-door/librarian', 676, 400, 172)}
 ${doorway(id, D1)}
 ${sensor(500, 14, 84)}
 <g class="stand tr">${standArt(230)}</g>
-<g class="wind tr" opacity="0" stroke="#7fb5d6" stroke-width="6" stroke-linecap="round" fill="none"><path d="M60 250 H260 q30 0 30 -24"/><path d="M40 300 H230"/><path d="M80 350 H250 q24 0 24 20"/></g>
 <g class="who tr" opacity="0"><g class="who-in"></g></g>
-<g transform="translate(858 40)"><rect x="-136" y="-24" width="272" height="56" rx="12" fill="#0b1a33"/><text class="timer" y="12" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" font-family="${FONT}">סגורה</text></g>`, 'door');
+<g class="time tr" opacity="0" transform="translate(${D1.x1 + 62} 46)"><rect x="-90" y="-30" width="180" height="60" rx="30" fill="#0b1a33"/><g transform="translate(58 0)" stroke="#4beeff" stroke-width="3.5" fill="none" stroke-linecap="round"><circle r="15"/><path d="M0 -8 V0 H6"/></g><text class="timer" x="34" y="9" text-anchor="start" font-size="25" font-weight="700" fill="#fff" data-t='${JSON.stringify(t.labels.secs)}'></text></g>`, 'door');
 }
 // who comes in: drawn with their feet at 0,0 and about life size at the threshold
 const WHO = {
@@ -58,39 +57,49 @@ export function doorUpdate(svg, s) {
   w.style.transition = `transform ${s.who === 'slow' ? 3 : 1.6}s linear, opacity .3s`;
   const p = STEPS[s.walk] || STEPS[0];
   w.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.s})`;
-  svg.querySelector('.stand').style.transform = `translate(${s.windy ? 360 : 150}px, 486px)`;
-  svg.querySelector('.stand').style.transition = 'transform 1.2s ease';
-  svg.querySelector('.wind').style.opacity = s.windy ? 1 : 0;
-  svg.querySelector('.flaps').style.opacity = s.windy ? 1 : 0;
-  svg.querySelector('.timer').textContent = open ? (s.secs ? `פתוחה ${s.secs} שנ׳` : 'נפתחת…') : s.last ? `הייתה פתוחה ${s.last} שנ׳` : 'סגורה';
+  svg.querySelector('.stand').style.transform = `translate(180px, 486px)`;
+  svg.querySelector('.flaps').style.opacity = 0;
+  // how long the door stayed open, once it is known
+  const tm = svg.querySelector('.timer');
+  svg.querySelector('.time').style.opacity = s.last ? 1 : 0;
+  if (s.last) tm.textContent = JSON.parse(tm.dataset.t)[s.last];
 }
 
-/** Act 2: the librarian's log, one row per event. Columns appear when the player chooses to note them. */
+/** Act 2: the librarian's log, one row for every opening. The hour and the seconds are there from the start; a column is
+ *  added for each detail the player chooses to write down. Who, wind and stand are pictures, so they need no words. */
 export const ROWS = [
   // the same visitors as in act 1, with the same times; the long ones happen morning and afternoon alike
-  { time: 'א׳ 9:10', secs: 5, people: 'ילד ממהר', wind: false, stand: false },
-  { time: 'א׳ 15:40', secs: 40, people: 'אין', wind: true, stand: true },
-  { time: 'ב׳ 9:30', secs: 38, people: 'אין', wind: true, stand: true },
-  { time: 'ב׳ 10:05', secs: 26, people: 'קבוצה', wind: false, stand: false },
-  { time: 'ג׳ 11:30', secs: 14, people: 'כיסא גלגלים', wind: false, stand: false },
-  { time: 'ג׳ 17:00', secs: 42, people: 'אין', wind: true, stand: true }
+  { time: '9:10', secs: 5, who: 'fast', both: false },
+  { time: '9:30', secs: 38, who: '', both: true },
+  { time: '10:05', secs: 26, who: 'group', both: false },
+  { time: '11:30', secs: 14, who: 'slow', both: false },
+  { time: '15:40', secs: 40, who: '', both: true },
+  { time: '17:00', secs: 42, who: '', both: true }
 ];
-export function logScene(uid) {
+export function logScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  const col = (key, x, head) => `<g class="col col-${key} tr" opacity="0"><text x="${x}" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">${head}</text>${ROWS.map((r, i) => `<text x="${x}" y="${116 + i * 62}" text-anchor="middle" font-size="24" font-weight="700" fill="#ecf8ff" font-family="${FONT}" class="cell">${key === 'people' ? r.people : key === 'wind' ? (r.wind ? 'רוח חזקה' : '—') : (r.stand ? 'ליד הדלת' : '—')}</text>`).join('')}</g>`;
-  return k.svg('0 0 1000 520', 'יומן האירועים של הספרנית', `${k.defs(id)}
-<rect width="1000" height="520" rx="18" fill="#07172d"/>
-<g class="hl"></g>
-<text x="900" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">מתי</text>
-<text x="740" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#4beeff" font-family="${FONT}">כמה שניות</text>
-${ROWS.map((r, i) => `<path d="M30 ${80 + i * 62} H970" stroke="#1d3a5a"/><text x="900" y="${116 + i * 62}" text-anchor="middle" font-size="24" fill="#ecf8ff" font-family="${FONT}">${r.time}</text><g transform="translate(740 ${108 + i * 62})"><rect x="-84" y="-17" width="${Math.min(120, r.secs * 2.8)}" height="18" rx="8" fill="${r.secs > 30 ? '#ff8a7a' : '#5ee3a1'}"/><text x="46" y="0" direction="ltr" font-size="22" font-weight="800" fill="#ecf8ff" font-family="${FONT}" text-anchor="start">${r.secs}</text></g>`).join('')}
-${col('people', 560, 'מי היה שם')}${col('wind', 380, 'רוח')}${col('stand', 180, 'תצוגה')}
-<g class="nofaces tr" opacity="0">${k.tag(500, 488, 'לא מצלמים פנים', { w: 230, bg: '#c2512e' })}</g>`, 'log');
+  const Y = i => 116 + i * 78, none = (x, y) => `<path d="M${x - 14} ${y + 34} h28" stroke="#7f97b0" stroke-width="5" stroke-linecap="round"/>`;
+  const pic = {
+    fast: (x, y) => k.put('shared/boy-01', x, y + 70, 66),
+    slow: (x, y) => k.put('leak-door/library-visitor-wheelchair', x, y + 70, 66),
+    group: (x, y) => [[-30, 'shared/girl-01'], [0, 'shared/boy-02'], [30, 'shared/girl-03']].map(([d, key]) => k.put(key, x + d, y + 70, 66)).join('')
+  };
+  const wind = (x, y) => `<g transform="translate(${x} ${y + 36})" stroke="#8fd0ff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-34 -8 H16 q16 0 16 -10 q0 -9 -10 -9"/><path d="M-34 6 H30 q12 0 12 10 q0 9 -10 9"/><path d="M-26 20 H8"/></g>`;
+  const stand = (x, y) => k.img(A('library-display-stand'), x - 18, y + 3, 35, 68);
+  const X = { people: 545, wind: 350, stand: 132 };
+  const cell = { people: (row, i) => row.who ? pic[row.who](X.people, Y(i)) : none(X.people, Y(i)), wind: (row, i) => (row.both ? wind : none)(X.wind, Y(i)), stand: (row, i) => (row.both ? stand : none)(X.stand, Y(i)) };
+  const col = key => `<g class="col col-${key} tr" opacity="0"><text x="${X[key]}" y="72" text-anchor="middle" font-size="21" font-weight="700" fill="#4beeff">${t.labels[key]}</text>${ROWS.map(cell[key]).join('')}</g>`;
+  return k.svg('0 0 1000 608', t.alt.log || '', `
+<rect width="1000" height="608" fill="#07172d"/>
+<g class="hl tr" opacity="0">${ROWS.map((row, i) => row.both ? `<rect x="18" y="${Y(i) + 3}" width="964" height="72" rx="12" fill="#ffd36b" opacity=".17"/>` : '').join('')}</g>
+<g transform="translate(908 64)" stroke="#4beeff" stroke-width="4" fill="none" stroke-linecap="round"><circle r="19"/><path d="M0 -11 V0 H8"/></g>
+<g transform="translate(748 64)" stroke="#4beeff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-24" y="-20" width="48" height="40" rx="4"/><path d="M-7 -20 V20 M7 -20 V20 M-12 0 H-19 M12 0 H19"/></g>
+${ROWS.map((row, i) => `<path d="M18 ${Y(i)} H982" stroke="#1d3a5a" stroke-width="2"/><text x="908" y="${Y(i) + 47}" text-anchor="middle" font-size="25" fill="#ecf8ff">${row.time}</text><rect x="${842 - row.secs * 3}" y="${Y(i) + 52}" width="${row.secs * 3}" height="10" rx="5" fill="${row.secs > 30 ? '#ff9a7a' : '#5ee3a1'}"/><text x="842" y="${Y(i) + 40}" text-anchor="start" font-size="24" font-weight="700" fill="#ecf8ff">${t.labels.secs[row.secs] || `${row.secs}${t.labels.sec ? ` ${t.labels.sec}` : ''}`}</text>`).join('')}
+${col('people')}${col('wind')}${col('stand')}`, 'log');
 }
 export function logUpdate(svg, s) {
   for (const c of ['people', 'wind', 'stand']) svg.querySelector(`.col-${c}`).style.opacity = s.cols.includes(c) ? 1 : 0;
-  svg.querySelector('.nofaces').style.opacity = s.faces ? 1 : 0;
-  svg.querySelector('.hl').innerHTML = s.cols.includes('wind') ? ROWS.map((r, i) => r.wind ? `<rect x="30" y="${82 + i * 62}" width="940" height="58" rx="8" fill="#ffd36b" opacity=".16"/>` : '').join('') : '';
+  svg.querySelector('.hl').style.opacity = s.hl ? 1 : 0;
 }
 
 /** What matters: shorten the open time, or keep it. */
@@ -116,27 +125,28 @@ export function entryUpdate(svg, e) {
   svg.querySelector('.slow').style.transform = open ? 'translate(178px, -14px) scale(.94)' : '';
 }
 
-/** Space console: Voyager 1's data, far beyond the planets. One stream of numbers makes no sense. */
-export function voyagerScene(uid) {
+/** Space: Voyager 1 far beyond the planets, and two screens: what it reports about its direction, and the signal that
+ *  reaches the Earth. The beam to the Earth is the explanation, so it is lit only after the question. */
+export const SCREENS = { att: [556, 60, 400, 220], sig: [556, 326, 400, 220] };
+export function voyagerScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  return k.svg('0 0 1000 420', 'החללית וויאג׳ר 1, רחוק מאוד מכדור הארץ, ומסכי הנתונים', `${k.spaceDefs(id)}
-${k.spaceBg(id, 1000, 420, 41)}
-<g transform="translate(220 200)"><g class="vg float">${k.img(A('voyager-1'), -170, -167, 340, 333)}</g></g>
-<path class="beam" d="M260 190 L980 120" stroke="#4beeff" stroke-width="3" stroke-dasharray="10 12" opacity=".6"/>
-<g transform="translate(560 40)">
-  <rect width="420" height="340" rx="16" fill="#07172d" stroke="#4beeff" stroke-opacity=".4"/>
-  <g class="tile-sig"><rect x="20" y="20" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="52" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">עוצמת האות</text><path class="sig-line" d="M40 90 H380" stroke="#5ee3a1" stroke-width="5"/></g>
-  <g class="tile-att"><rect x="20" y="126" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="158" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">דיווח הכיוון</text><text class="att-v" x="40" y="196" direction="ltr" text-anchor="start" font-size="26" font-weight="900" fill="#ff8a7a" font-family="monospace">7F 00 ## 3A ??</text></g>
-  <g class="tile-ant"><rect x="20" y="232" width="380" height="90" rx="12" fill="#0b2140"/><text x="380" y="264" text-anchor="start" font-size="20" font-weight="800" fill="#b9d3e5" font-family="${FONT}">האנטנה מכוונת לכדור הארץ?</text><text class="ant-v" x="380" y="302" text-anchor="start" font-size="26" font-weight="900" fill="#ffd36b" font-family="${FONT}">?</text></g>
-</g>`, 'voyager');
+  const [, y0] = SCREENS.att, [, y1] = SCREENS.sig;
+  const frame = (key, y) => `<rect x="556" y="${y}" width="400" height="220" rx="20" fill="#07172d" stroke="#4beeff" stroke-opacity=".5" stroke-width="3"/><text x="932" y="${y + 44}" text-anchor="start" font-size="25" font-weight="700" fill="#eaf6ff">${t.labels[key]}</text><g class="off-${key} tr"><rect x="580" y="${y + 64}" width="352" height="132" rx="10" fill="#0f2544"/><circle cx="756" cy="${y + 130}" r="24" fill="none" stroke="#4beeff" stroke-width="5"/><path d="M756 ${y + 98} V${y + 128}" stroke="#4beeff" stroke-width="6" stroke-linecap="round"/></g>`;
+  // the direction it reports jumps about without any order; the signal stays high and even
+  const jump = [[640, -30], [706, 160], [772, 75], [838, 250], [904, 10]].map(([x, d], i) => `<g transform="translate(${x - 16} ${y0 + (i % 2 ? 158 : 112)}) rotate(${d})"><path d="M0 22 V-20 M-11 -9 L0 -22 L11 -9" stroke="#ff9a7a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('');
+  const wave = Array.from({ length: 45 }, (_, i) => `${i ? 'L' : 'M'}${590 + i * 7.6} ${(y1 + 104 + Math.sin(i * .9) * 26).toFixed(1)}`).join(' ');
+  return k.svg('0 0 1000 608', t.alt.voyager || '', `${k.spaceDefs(id)}
+${k.spaceBg(id, 1000, 608, 41)}
+<g class="beam tr" opacity="0"><path d="M250 262 L78 556" stroke="#5ee3a1" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round"/></g>
+<g><circle cx="70" cy="568" r="17" fill="#4aa3e0"/><path d="M60 560 q8 -8 16 -2 q-2 8 -8 8z" fill="#7cb86a"/><circle cx="70" cy="568" r="24" fill="none" stroke="#8fd0ff" stroke-width="3" opacity=".6"/></g>
+${k.img(A('voyager-1'), 60, 60, 420, 411)}
+${frame('att', y0)}<g class="on-att tr" opacity="0">${jump}</g>
+${frame('sig', y1)}<g class="on-sig tr" opacity="0"><path d="${wave}" fill="none" stroke="#5ee3a1" stroke-width="6" stroke-linejoin="round"/><g fill="#5ee3a1">${[0, 1, 2, 3].map(i => `<rect x="${590 + i * 22}" y="${y1 + 190 - i * 11}" width="15" height="${10 + i * 11}" rx="3"/>`).join('')}</g></g>`, 'voyager');
 }
 export function voyagerUpdate(svg, s) {
-  svg.querySelector('.att-v').textContent = s.noise;
-  const av = svg.querySelector('.ant-v');
-  av.textContent = s.ant ? 'כן: האות חזק' : '?';
-  av.style.fill = s.ant ? '#5ee3a1' : '#ffd36b';
-  svg.querySelector('.tile-att rect').style.stroke = s.seen.includes('att') ? '#ff8a7a' : 'none';
-  svg.querySelector('.tile-sig rect').style.stroke = s.seen.includes('sig') ? '#5ee3a1' : 'none';
-  svg.querySelector('.tile-ant rect').style.stroke = s.ant ? '#5ee3a1' : 'none';
-  svg.querySelectorAll('.tile-att rect, .tile-sig rect, .tile-ant rect').forEach(r => { r.style.strokeWidth = '4px'; });
+  for (const key of ['att', 'sig']) {
+    svg.querySelector(`.on-${key}`).style.opacity = s.seen.includes(key) ? 1 : 0;
+    svg.querySelector(`.off-${key}`).style.opacity = s.seen.includes(key) ? 0 : 1;
+  }
+  svg.querySelector('.beam').style.opacity = s.beam ? 1 : 0;
 }

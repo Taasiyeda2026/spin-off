@@ -161,3 +161,92 @@ ${k.img(A('space-cargo-wall'), 0, 0, 1000, 420)}
 <g opacity=".5" stroke="#8fa3c4" stroke-width="2" fill="none"><path d="M880 300 q20 -30 0 -60 M120 120 q-16 24 0 48"/></g>
 </svg>`;
 }
+
+// ================= The new screen (stories/navigation-equipment.js) =================
+const px = (x, y, s = 1) => `translate(${x}px, ${y}px) scale(${s})`;
+const op = (svg, cls, v) => svg.querySelectorAll(cls).forEach(e => { e.style.opacity = +v; });
+const check = (cls, x, y) => `<g class="${cls} tr" opacity="0" transform="translate(${x} ${y})"><circle r="24" fill="#1d7a4f" stroke="#fff" stroke-width="4"/><path d="M-10 1 l7 8 l14 -17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+
+/** Act 1: where each bag is before and after the training. All the bags look the same; Ori's face marks his.
+ *  s: { moved: after the training, away: the look turns to the court, run: the players cross it (0 → 1), mine: Ori's bag is marked } */
+const STAY = ['r0c0', 'r0c1', 'r0c2', 'r0c3', 'r1c0', 'r1c1', 'r1c2'].map(s => [s, s]);
+const COURT = { ...Object.fromEntries(STAY.map((s, i) => [`s${i}`, s])), p1: ['b0', 'r2c0'], p2: ['b1', 'r2c1'], ori: ['b3', 'r2c2'], p3: ['b2', 'r2c3'], n1: ['', 'b0'], n2: ['', 'b1'], n3: ['', 'b2'], n4: ['', 'b3'] };
+const slotArea = s => { const [x, y] = HALL.slots[s]; return [x - 64, y - 72, 128, 76]; };
+const areas = list => Object.fromEntries(list.map(s => [s, slotArea(s)]));
+export const BENCH_BAGS = areas(['b3', 'b2', 'b1', 'b0']);
+export const LOW_BAGS = areas(['r2c3', 'r2c2', 'r2c1', 'r2c0']);
+const RUN = [['shared/boy-01', 0], ['shared/girl-03', 150], ['shared/boy-02', 330], ['shared/girl-02', 480]];
+export function courtScene(uid, t) {
+  const clip = `${uid}-face`;
+  return k.svg('0 0 1000 608', t.alt.hall, `<defs><clipPath id="${clip}"><circle r="36"/></clipPath></defs>
+<g transform="translate(0 -14)">${k.img(A('sports-hall-background'), 0, 0, 1000, 640, { fit: 'slice' })}
+<g class="nq-run" opacity="0">${RUN.map(([key, x], i) => `<g class="nq-kid" data-i="${i}" data-x="${x}">${k.put(key, 0, 0, 330)}</g>`).join('')}<g class="nq-ball"><circle r="21" fill="#e07a2c" stroke="#3a2413" stroke-width="3"/><path d="M-21 0 H21 M0 -21 V21 M-15 -15 Q-4 0 -15 15 M15 -15 Q4 0 15 15" stroke="#3a2413" stroke-width="2.5" fill="none"/></g></g>
+<g class="nq-store tr"><ellipse cx="96" cy="600" rx="34" ry="7" fill="#000" opacity=".2"/>${k.put('shared/boy-01', 92, 604, 206)}<ellipse cx="176" cy="586" rx="30" ry="6" fill="#000" opacity=".2"/>${k.put('shared/girl-02', 172, 590, 192)}
+<ellipse cx="${SHELF.x + 768 * SHELF.s}" cy="442" rx="380" ry="12" fill="#000" opacity=".18"/>${k.img(A('equipment-shelves'), SHELF.x, SHELF.y, 1536 * SHELF.s, 1024 * SHELF.s)}
+<ellipse cx="660" cy="566" rx="330" ry="16" fill="#000" opacity=".18"/>${bench(330, 466, 660, 94)}
+${Object.keys(COURT).map(key => `<g class="nq-bag" data-key="${key}">${bag()}</g>`).join('')}
+<g class="nq-mine"><path d="M-12 32 L0 52 L12 32Z" fill="#fff"/><circle r="40" fill="#C9EEFF" stroke="#fff" stroke-width="5"/><g clip-path="url(#${clip})">${k.put('shared/boy-01', 0, 366, 400)}</g></g></g></g>`, 'nq-court');
+}
+export function courtUpdate(svg, s) {
+  const n = s.moved ? 1 : 0;
+  for (const g of svg.querySelectorAll('.nq-bag')) {
+    const slot = COURT[g.dataset.key][n];
+    g.style.opacity = slot ? 1 : 0;
+    if (slot) g.style.transform = hallPlace(slot).replace(/;$/, '');
+  }
+  const [x, y] = HALL.slots[COURT.ori[n]], mine = svg.querySelector('.nq-mine');
+  mine.style.transform = px(x, y - 122);
+  mine.style.opacity = s.mine ? 1 : 0;
+  op(svg, '.nq-store', !s.away);
+  const u = s.run || 0;
+  op(svg, '.nq-run', s.away && u > 0 && u < 1);
+  svg.querySelector('.nq-run').style.transform = px(1120 - 1780 * u, 590);
+  svg.querySelectorAll('.nq-kid').forEach(g => { g.style.transform = px(+g.dataset.x, -Math.abs(Math.sin(u * 22 + +g.dataset.i)) * 16); });
+  svg.querySelector('.nq-ball').style.transform = px(75, -22 - Math.abs(Math.sin(u * 17)) * 120);
+}
+
+/** Act 2: a row of bags on the shelf. A bag that was pressed gets a round close-up over it.
+ *  s: { seen: the bags that were pressed, low: the look goes down to the bag under the coat (0 → 1) } */
+const LINE = 480, CX = { plain: 150, coat: 393, bottle: 633, key: 875 }, SEE = { coat: [100, 22], bottle: [176, 58], key: [128, 42] };
+export const CLOSE = Object.fromEntries(['key', 'bottle', 'coat'].map(key => [key, [CX[key] - 104, LINE - 124, 208, 132]]));
+export function closeScene(uid, t) {
+  const w = ROW.bagW, z = 2.2, id = s => `${uid}-${s}`;
+  const what = { plain: bag(), bottle: bag({ bottle: true }), key: bag({ keychain: true }) };
+  what.coat = `${bag()}<g class="nq-hem">${coat('olive')}</g><g class="nq-tip" opacity="0">${tip()}</g>`;
+  const near = { ...what, coat: bag({ coat: 'olive' }) };
+  return k.svg('0 0 1000 608', t.alt.row, `<defs>${Object.keys(SEE).map(key => `<clipPath id="${id(key)}"><circle cx="${CX[key]}" cy="190" r="104"/></clipPath>`).join('')}</defs>
+<g class="nq-cam">${k.img(A('sports-hall-background'), 0, 0, 1000, 640, { fit: 'slice', style: 'filter:blur(2px)' })}
+${k.img(A('equipment-shelves'), ROWSHELF.x, ROWSHELF.y + LINE - ROW.y, 1536 * ROWSHELF.s, 1024 * ROWSHELF.s)}
+${Object.entries(CX).map(([key, x]) => `<g transform="translate(${x - w / 2} ${LINE - w * .55}) scale(${w / 200})">${what[key]}</g>`).join('')}</g>
+${Object.entries(SEE).map(([key, [dx, dy]]) => `<g class="nq-near nq-near-${key} tr" opacity="0"><path d="M${CX[key] - 26} 280 L${CX[key]} 356 L${CX[key] + 26} 280Z" fill="#fff"/><g clip-path="url(#${id(key)})"><rect x="${CX[key] - 104}" y="86" width="208" height="208" fill="#d8cdb8"/><g transform="translate(${CX[key] - dx * z} ${190 - dy * z}) scale(${z})">${near[key]}</g></g><circle cx="${CX[key]}" cy="190" r="104" fill="none" stroke="#fff" stroke-width="8"/></g>`).join('')}`, 'nq-row');
+}
+export function closeUpdate(svg, s) {
+  const u = s.low || 0, z = 1 + 1.1 * u, x = CX.coat + (500 - CX.coat) * u, y = 430 - 130 * u;
+  for (const key of Object.keys(SEE)) op(svg, `.nq-near-${key}`, !!s.seen?.includes(key));
+  svg.querySelector('.nq-cam').style.transform = px(x - CX.coat * z, y - 430 * z, z);
+  svg.querySelector('.nq-hem').style.transform = px(0, -16 * u);   // from below, the edge of the coat is higher
+  op(svg, '.nq-tip', Math.max(0, Math.min(1, u * 2 - .8)));
+}
+
+/** Space: the cargo wall. The place in the register is empty; the bag floats by the side wall.
+ *  s: { open: the place was pressed and is seen empty, out: the bag floats into sight, found } */
+const M = 608 / 420, col = i => MODULE.cols[i] * M - 296, line = i => MODULE.rows[i] * M, CW = MODULE.w * M, CH = MODULE.h * M;
+const cell = (c, r) => [col(c) - CW / 2, line(r) - CH / 2, CW, CH];
+export const CELLS = { top: cell(5, 0), mid: cell(5, 1), low: cell(5, 2), side: cell(1, 1) };
+export const FLOATS = { float: [868, 262, 126, 136], in1: cell(3, 0), in2: cell(2, 2) };
+export function cargoScene(uid, t) {
+  const bagAt = (w, h) => k.img(A('space-cargo-bag'), 0, 0, w, h);
+  // the empty place looks like every other place until it is pressed
+  const at = (c, r) => { const [x, y, w, h] = cell(c, r); return `<g transform="translate(${x} ${y})">${c === 5 && r === 1 ? `<g class="nq-gap tr" opacity="0"><rect width="${w}" height="${h}" rx="12" fill="#0b1426" stroke="#FFC45C" stroke-width="7"/></g><g class="nq-there tr">${bagAt(w, h)}</g>` : bagAt(w, h)}</g>`; };
+  return k.svg('0 0 1000 608', t.alt.module, `<style>.nq-bob{animation:nq-bob 4.6s ease-in-out infinite}@keyframes nq-bob{0%,100%{transform:translateY(-7px) rotate(-5deg)}50%{transform:translateY(7px) rotate(4deg)}}@media (prefers-reduced-motion:reduce){.nq-bob{animation:none}}</style>
+${k.img(A('space-cargo-wall'), -296, 0, 1000 * M, 608)}
+${MODULE.rows.map((_, r) => MODULE.cols.map((_, c) => at(c, r)).join('')).join('')}
+<g class="nq-float tr-slow"><g class="nq-bob"><ellipse cy="58" rx="46" ry="8" fill="#000" opacity=".25"/>${k.img(A('space-cargo-bag'), -57, -49, 114, 98)}</g></g>
+${check('nq-ok', 962, 268)}`, 'nq-module');
+}
+export function cargoUpdate(svg, s) {
+  op(svg, '.nq-gap', !!s.open);
+  op(svg, '.nq-there', !s.open);
+  svg.querySelector('.nq-float').style.transform = px(s.out ? 931 : 1090, s.out ? 330 : 210);
+  op(svg, '.nq-ok', !!s.found);
+}

@@ -35,7 +35,7 @@ let all = false;
 for (const f of files) {
   if (f.endsWith('.md') || f.startsWith('challenge/explore/asset-corrections/')) continue;
   let m;
-  if ((m = f.match(/^challenge\/explore\/(?:art|missions\/he)\/([a-z0-9-]+)\.js$/)) && ALL.includes(m[1])) { picked.add(m[1]); continue; }
+  if ((m = f.match(/^challenge\/explore\/(?:art|missions\/he|stories|content\/(?:he|ar))\/([a-z0-9-]+)\.js$/)) && ALL.includes(m[1])) { picked.add(m[1]); continue; }
   if ((m = f.match(/^tests\/explore\/([a-z0-9-]+)\.js$/)) && ALL.includes(m[1])) { picked.add(m[1]); continue; }
   if ((m = f.match(/^challenge\/explore\/assets\/([a-z0-9-]+)\/(?:game\/)?([^/]+)\.webp$/))) {
     const [, g, n] = m;
@@ -49,10 +49,11 @@ for (const f of files) {
   // the CI wiring itself (workflow, this picker, the picture check) changes no game: one game on every screen size proves the run works
   if (f === '.github/workflows/explore-checks.yml' || f === 'tests/explore-affected.mjs' || f === 'tests/explore-assets.check.py') { picked.add(SMOKE); continue; }
   // checks with a step of their own, run on every pull request here; the playthrough never loads them
+  if (/^challenge\/explore\/explainers?\//.test(f)) continue;   // the interactive illustrations: their own check, never the games
   if (f === 'tests/explore-explainers.browser.js' || f === 'tests/explore-budget.mjs') continue;
-  if ((m = f.match(/^challenge\/([a-z0-9-]+)\.html$/)) && ALL.includes(m[1])) { if (!stampOnly(f)) picked.add(m[1]); continue; }
+  if ((m = f.match(/^challenge\/(?:ar\/)?([a-z0-9-]+)\.html$/)) && ALL.includes(m[1])) { if (!stampOnly(f)) picked.add(m[1]); continue; }
   if (stampOnly(f)) continue;
-  if (f.startsWith('challenge/explore/') || f === 'challenge/explore.html' || f.startsWith('tests/explore')) { all = true; continue; }
+  if (f.startsWith('challenge/explore/') || f === 'challenge/explore.html' || f === 'challenge/ar/explore.html' || f.startsWith('tests/explore')) { all = true; continue; }
 }
 const missions = all ? ALL : ALL.filter(id => picked.has(id));
 const i = process.argv.indexOf('--shards');

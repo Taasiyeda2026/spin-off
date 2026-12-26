@@ -51,7 +51,7 @@ function stream(id) {
   return `<defs><clipPath id="${id('feet')}"><rect x="0" y="${WATER}" width="1000" height="${540 - WATER}"/></clipPath>
 <linearGradient id="${id('haze')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 ${bg()}
-<rect width="1000" height="300" fill="url(#${id('haze')})"/>
+<rect y="-60" width="1000" height="360" fill="url(#${id('haze')})"/>
 <ellipse cx="500" cy="${BR.foot + 4}" rx="480" ry="12" fill="#1b130a" opacity=".22"/>
 <g class="bridge-g">${k.img(A('bridge-full'), BR.x, BR.y, BR.w, BR.h)}</g>
 <g clip-path="url(#${id('feet')})">${bg()}</g>
@@ -73,7 +73,7 @@ const PBG = { h: PHOTO.h, w: PHOTO.h * 2.2727 };
 export const spotArea = v => [PHOTO.now + PHOTO_X[v] - 40, PHOTO.y + PB.cap - 8, 80, 70];
 export const baseArea = v => [PHOTO.now + PHOTO_X[v] - 80, PHOTO.y + PB.foot - 40, 160, 80];
 
-export function photoScene(uid) {
+export function photoScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const photo = cls => {
     const x0 = PHOTO[cls];
@@ -89,18 +89,17 @@ export function photoScene(uid) {
   <g class="spot tr" opacity="0">${shade}</g>
 </g>
 <rect class="warm tr" width="${PHOTO.w}" height="${PHOTO.h}" fill="#ffb25e" opacity="0"/></g></svg>
-<text x="${PHOTO.w / 2 - (cls === 'old' ? 40 : 0)}" y="-24" text-anchor="middle" font-size="29" font-weight="900" fill="#eaf6ff" font-family="${FONT}">${cls === 'old' ? 'בדיקה קודמת' : 'המצלמה עכשיו'}</text>
-<g transform="translate(${PHOTO.w / 2} ${PHOTO.h + 40})"><rect x="-150" y="-22" width="300" height="44" rx="22" fill="#0b1a33" stroke="#4beeff" stroke-opacity=".45"/><text class="meta" y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#ffd36b" font-family="${FONT}">—</text></g>
+<text x="${PHOTO.w / 2 - 0}" y="-24" text-anchor="middle" font-size="29" font-weight="900" fill="#eaf6ff" font-family="${FONT}">${t.labels[cls]}</text>
+${[['place', PHOTO.h + 40], ['time', PHOTO.h + 82]].map(([key, y]) => t.labels[key] ? `<g transform="translate(${PHOTO.w / 2} ${y})"><rect x="-150" y="-19" width="300" height="38" rx="19" fill="#0b1a33" stroke="#4beeff" stroke-opacity=".45"/><text y="8" x="130" text-anchor="start" font-size="23" font-weight="700" fill="#eaf6ff">${t.labels[key]}</text><text class="v-${key}" y="8" x="-130" text-anchor="end" font-size="23" font-weight="700" fill="#ffd36b"></text></g>` : '').join('')}
 </g>`;
   };
-  return k.svg('0 0 1000 540', 'שתי תמונות של התמיכה האמצעית של הגשר: מהבדיקה הקודמת ומהמצלמה עכשיו. מתחת לכל תמונה כתוב מאיפה ומתי צולמה', `${k.defs(id)}
+  return k.svg('0 0 1000 540', t.alt.photo || '', `${k.defs(id)}
 <defs><linearGradient id="${id('shade')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0b08" stop-opacity=".92"/><stop offset="1" stop-color="#1a140c" stop-opacity=".7"/></linearGradient>
 <radialGradient id="${id('desk')}" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#173257"/><stop offset="1" stop-color="#081427"/></radialGradient></defs>
-<rect width="1000" height="540" fill="url(#${id('desk')})"/>
+<rect y="-60" width="1000" height="680" fill="url(#${id('desk')})"/>
 ${photo('old')}${photo('now')}
 <g class="mark tr" opacity="0"><circle r="58" fill="none" stroke="#ffb400" stroke-width="7"/></g>`, 'photo');
 }
-const meta = (v, noon) => `נקודת צילום ${v + 1} · ${noon ? 'צהריים' : 'בוקר'}`;
 export function photoUpdate(svg, s) {
   const set = (cls, v, noon, gap) => {
     const g = svg.querySelector(`.${cls}`), x = PHOTO_X[v];
@@ -112,7 +111,9 @@ export function photoUpdate(svg, s) {
     g.querySelector('.longsh').style.opacity = noon ? 0 : .42;
     g.querySelector('.warm').style.opacity = noon ? 0 : .12;
     g.querySelector('.gap').style.opacity = gap;
-    g.querySelector('.meta').textContent = meta(v, noon);
+    // from where and when each picture was taken: that is what has to be the same to compare them
+    g.querySelector('.v-place').textContent = v + 1;
+    g.querySelector('.v-time').textContent = noon ? '12:00' : '8:00';
   };
   set('old', 0, false, 0);
   // the washed-out soil at the foot: only in the same view and light as last year can it be told apart
@@ -122,32 +123,34 @@ export function photoUpdate(svg, s) {
   m.setAttribute('transform', `translate(${PHOTO.now + PHOTO_X[0]} ${PHOTO.y + PB.foot - 4})`);
 }
 
-/* ---------- Act 2: safe viewpoints on the banks, and what each one shows ---------- */
+/* ---------- Act 2: safe viewpoints on the banks, and what each one shows ----------
+   the frames say "photographed", never "safe": that is for the professionals to decide, so nothing turns green */
 // All four camera icons sit on dry ground: two higher and two lower along the banks.
-export const POINT_AT = { p1: [105, 365], p2: [60, 420], p3: [940, 420], p4: [895, 365] };
-// tap targets about 44 px wide even on a phone; kept inside the scene
-// 84×84 targets cover each camera icon without overlapping the centre of a neighbouring target.
-export const POINTS = Object.fromEntries(Object.entries(POINT_AT).map(([p, [x, y]]) => { const size = 84, x0 = Math.max(0, Math.min(1000 - size, x - size / 2)), y0 = Math.max(0, Math.min(540 - size, y - size / 2)); return [p, [x0, y0, size, size]]; }));
+export const POINT_AT = { p1: [105, 365], p2: [60, 440], p3: [940, 440], p4: [895, 365] };
+// 72×72 targets, kept inside the scene, cover each camera icon without overlapping the centre of a neighbouring target.
+export const POINTS = Object.fromEntries(Object.entries(POINT_AT).map(([p, [x, y]]) => { const size = 72, x0 = Math.max(0, Math.min(1000 - size, x - size / 2)), y0 = Math.max(0, Math.min(540 - size, y - size / 2)); return [p, [x0, y0, size, size]]; }));
 export const SHOWS = { p1: ['top', 'l'], p2: ['l', 'm'], p3: ['m', 'r'], p4: ['top', 'r'] };
 /** every part of the bridge; the base of the middle pier, under the murky water, is never in SHOWS */
 export const PARTS_N = 5;
 export const MID_AREA = [PX('m') - 70, WATER - 14, 140, 74];
+/** where to look for the part that no picture shows: the hidden base, and two parts that were seen */
+export const PARTS = { mid: MID_AREA, top: [330, BR.y - 6, 340, 72], l: [PX('m') - 70, CAP + 4, 140, WATER - 26 - CAP] };
 const cone = (p, part) => {
   const [px, py] = POINT_AT[p], [x, y, w, h] = PART[part];
   const cs = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([cx, cy]) => [Math.atan2(cy - py, cx - px), cx, cy]).sort((a, b) => a[0] - b[0]);
   const [a, b] = [cs[0], cs[3]];
   return `M${px} ${py} L${a[1].toFixed(1)} ${a[2].toFixed(1)} L${b[1].toFixed(1)} ${b[2].toFixed(1)}Z`;
 };
-export function bankScene(uid) {
+export function bankScene(uid, t) {
   const id = s => `${uid}-${s}`;
-  const pt = (key, [x, y]) => `<g class="pt pt-${key}" transform="translate(${x} ${y})"><circle r="33" fill="#0b1a33" stroke="#4beeff" stroke-width="5"/><path d="M-16 -6 h32 v18 h-32z M-7 -13 h14 v7 h-14z" fill="#fff"/><circle cx="0" cy="3" r="6" fill="#0b1a33"/></g>`;
-  return k.svg('0 0 1000 540', 'הגשר מעל הנחל, מבט לאורך הנחל. על שתי הגדות נקודות תצפית בטוחות', `${k.defs(id)}
+  const pt = (key, [x, y]) => `<g class="pt pt-${key}" transform="translate(${x} ${y})"><circle r="30" fill="#0b1a33" stroke="#4beeff" stroke-width="5"/><path d="M-16 -6 h32 v18 h-32z M-7 -13 h14 v7 h-14z" fill="#fff"/><circle cx="0" cy="3" r="6" fill="#0b1a33"/></g>`;
+  return k.svg('0 0 1000 540', t.alt.bank || '', `${k.defs(id)}
 ${stream(id)}
 <g class="barrier">${k.img(A('bridge-barrier'), BR.x + 18, DECK_TOP + 2 - 72 / RA('bridge-barrier'), 72, 72 / RA('bridge-barrier'))}</g>
 <g class="cones">${Object.keys(SHOWS).map(p => `<path class="cone cone-${p} tr" d="${SHOWS[p].map(part => cone(p, part)).join(' ')}" fill="#ffe08a" opacity="0"/>`).join('')}</g>
-${['top', 'l', 'm', 'r'].map(part => `<g class="seen seen-${part} tr" opacity="0">${box(PART[part], '', '#5ee3a1')}</g>`).join('')}
-<g class="q-m tr" opacity="0">${box(PART.base, '', '#ffd36b', '10 8')}${k.tag(PX('m'), WATER + 74, 'מה יש כאן?', { w: 150, bg: '#c2512e', size: 24 })}</g>
-${Object.entries(POINT_AT).map(([p, [x, y]]) => `<g aria-hidden="true"><rect x="${x-43}" y="${y-43}" width="86" height="86" rx="16" fill="#b69b72" stroke="#f4e6c5" stroke-width="3"/><path d="M${x-36} ${y+35}h72" stroke="#72573a" stroke-width="4"/></g>` + pt(p, [x,y])).join('')}`, 'bank');
+${['top', 'l', 'm', 'r'].map(part => `<g class="seen seen-${part} tr" opacity="0">${box(PART[part], '', '#7ff0ff')}</g>`).join('')}
+<g class="q-m tr" opacity="0">${box(PART.base, '', '#ffd36b', '10 8')}${k.tag(PX('m'), WATER + 74, '?', { w: 60, bg: '#c2512e', size: 28 })}</g>
+${Object.entries(POINT_AT).map(([p, [x, y]]) => pt(p, [x, y])).join('')}`, 'bank');
 }
 export function bankUpdate(svg, s) {
   const seen = new Set(s.tried.flatMap(p => SHOWS[p]));
@@ -155,7 +158,7 @@ export function bankUpdate(svg, s) {
   svg.querySelector('.q-m').style.opacity = s.found ? 1 : 0;
   for (const p of Object.keys(POINT_AT)) {
     svg.querySelector(`.cone-${p}`).style.opacity = s.last === p ? .32 : 0;
-    svg.querySelector(`.pt-${p} circle`).style.stroke = s.tried.includes(p) ? '#5ee3a1' : '#4beeff';
+    svg.querySelector(`.pt-${p} circle`).style.stroke = s.tried.includes(p) ? '#fff' : '#4beeff';
   }
 }
 
@@ -200,17 +203,14 @@ export const CHANGED = 5;
 const BOOM = { x: SH.x + 562 * SHS, y: SH.y + 401 * SHS, w: 560 };
 BOOM.h = BOOM.w / RA('shuttle-inspection-boom');
 export const POSE = [0, -9, -18];
-export function boomScene(uid) {
-  initTheme();
+export function boomScene(uid, t) {
   const id = s => `${uid}-${s}`;
   const cam = [BOOM.x + BOOM.w - 22, BOOM.y + BOOM.h * .3];
   const [d0, d1] = [cellAt(0, 0), cellAt(TILES - 1, 0)];
-  const pb = 180 / RA('shuttle-inspection-boom');
-  return k.svg('0 0 1000 540', 'מעבורת חלל במסלול. זרוע ארוכה עם לייזר סורקת את מגן החום בבטן המעבורת', `${k.spaceDefs(id)}
-${k.spaceBg(id, 1000, 540, 23)}
-${k.earthLimb(id, 560, 1780, 1300)}
+  return k.svg('0 0 1000 540', t.alt.boom || '', `${k.spaceDefs(id)}
+${k.img(k.asset('shared', 'space-earth-horizon'), 0, -60, 1000, 680, { fit: 'slice' })}
 ${k.img(A('space-shuttle-underside'), SH.x, SH.y, SH.w, SH.w / RA('space-shuttle-underside'))}
-<g class="ding"><path d="M${cellAt(CHANGED, 0)[0] - 6} ${cellAt(CHANGED, 0)[1] - 4} l7 -3 l6 4 l-3 6 l-8 1z" fill="#d9d2c4" opacity=".85"/></g>
+<g class="ding tr" opacity="0"><path d="M${cellAt(CHANGED, 0)[0] - 6} ${cellAt(CHANGED, 0)[1] - 4} l7 -3 l6 4 l-3 6 l-8 1z" fill="#d9d2c4" opacity=".85"/></g>
 <g class="now-cells">${Array.from({ length: TILES }, (_, i) => `<g class="pc pc-${i}">${[0, 1, 2].map(p => cell(cellAt(i, p), `cl cl-${p} tr-fast`, 'fill="#4beeff" fill-opacity=".22" stroke="#4beeff" stroke-width="2.5" opacity="0"')).join('')}</g>`).join('')}</g>
 <g class="ghost tr" opacity="0">${Array.from({ length: TILES }, (_, i) => cell(cellAt(i, 0), `gh gh-${i}`, 'fill="none" stroke="#ffd36b" stroke-width="3" stroke-dasharray="6 5"')).join('')}</g>
 <g class="arm tr" style="transform-origin:${BOOM.x}px ${BOOM.y}px">
@@ -218,14 +218,9 @@ ${k.img(A('space-shuttle-underside'), SH.x, SH.y, SH.w, SH.w / RA('space-shuttle
   ${k.img(A('shuttle-inspection-boom'), BOOM.x, BOOM.y - BOOM.h / 2, BOOM.w, BOOM.h)}</g>
 <g class="scan-ind tr-fast" opacity="0" transform="translate(150 44)">
   <rect x="-126" y="-24" width="252" height="52" rx="14" fill="#07172d" fill-opacity=".92" stroke="#ff7a6b" stroke-width="1.8"/>
-  <text y="-2" text-anchor="middle" font-size="18" font-weight="800" fill="#ffd9d4" font-family="${FONT}">סורק את מגן החום…</text>
   <rect x="-106" y="10" width="212" height="7" rx="3.5" fill="#172d4a"/>
   <rect class="scan-bar" x="-106" y="10" width="212" height="7" rx="3.5" fill="#ff6a5a" style="transform-origin:106px 13.5px;transform:scaleX(0)"/>
-</g>
-<g class="prev" transform="translate(744 376)"><rect width="240" height="146" rx="14" fill="#07172d" stroke="#ffd36b" stroke-opacity=".75" stroke-width="2"/>
-  <text x="120" y="34" text-anchor="middle" font-size="22" font-weight="900" fill="#ffd36b" font-family="${FONT}">הסריקה הקודמת</text>
-  ${k.img(A('shuttle-inspection-boom'), 30, 64 - pb / 2, 180, pb)}
-  <text x="120" y="126" text-anchor="middle" font-size="22" font-weight="800" fill="#eaf6ff" font-family="${FONT}">תנוחה 1</text></g>`, 'boom');
+</g>`, 'boom');
 }
 export function boomUpdate(svg, s) {
   svg.querySelector('.arm').style.transform = `rotate(${POSE[s.pos]}deg)`;
@@ -252,4 +247,5 @@ export function boomUpdate(svg, s) {
     c.setAttribute('fill-opacity', hit ? '.55' : '.22');
   }));
   svg.querySelector('.ghost').style.opacity = s.msg ? 1 : 0;
+  svg.querySelector('.ding').style.opacity = s.scanned.length ? 1 : 0;   // nobody knows about it before the scan
 }

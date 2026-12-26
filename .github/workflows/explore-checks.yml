@@ -1,5 +1,5 @@
 name: Exploration space checks
-# Game checks: a browser playthrough on four screen sizes of only the games a change touches
+# Game checks: a browser playthrough on two computer screens (games on the new screen: Hebrew and Arabic) of only the games a change touches
 # (tests/explore-affected.mjs builds the matrix from the changed files). One game's code or pictures: that game.
 # Shared code (engine, kit, mechanics, styles, the page): every game. Documents and a cache-busting stamp alone: none.
 # Runs once per change: on the pull request; on main only for commits that did not come through a pull request.
@@ -16,6 +16,7 @@ on:
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
       - 'challenge/*.html'
+      - 'challenge/ar/*.html'
       # documents need no browser run
       - '!challenge/explore/asset-corrections/**'
       - '!**/*.md'
@@ -32,6 +33,7 @@ on:
       - 'tests/explore/**'
       - '.github/workflows/explore-checks.yml'
       - 'challenge/*.html'
+      - 'challenge/ar/*.html'
       # documents need no browser run
       - '!challenge/explore/asset-corrections/**'
       - '!**/*.md'
@@ -59,7 +61,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Play-time budget (no browser)
+      - name: Texts and scenes of the games match (no browser)
         run: node tests/explore-budget.mjs
       - name: Pick the games to play
         id: pick
@@ -97,14 +99,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Laptop, desktop and tablet in both orientations; sizes are the browser's visible area at 100% zoom.
-        view: [laptop, desktop, tablet-landscape, tablet-portrait]
+        # Laptop and desktop only (the games are for computers); sizes are the browser's visible area at 100% zoom.
+        view: [laptop, desktop]
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
         include:
           - { view: laptop, size: '1366 657', device: '' }
           - { view: desktop, size: '1920 969', device: '' }
-          - { view: tablet-landscape, size: '1024 768', device: '' }
-          - { view: tablet-portrait, size: '768 1024', device: '' }
     name: Playthrough (${{ matrix.view }}, ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v4
@@ -132,19 +132,13 @@ jobs:
         run: |
           mkdir -p shots
           node tests/explore.browser.js "$RUN_NAME" $RUN_SIZE "$RUN_DEVICE"
-      - name: Wrong tries, each on its own (laptop only)
-        if: matrix.view == 'laptop'
-        timeout-minutes: 8
-        env:
-          MISSIONS: ${{ matrix.shard }}
-        run: node tests/explore.paths.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: explore-shots-${{ strategy.job-index }}
           path: shots
           retention-days: 7
-  # Interactive illustrations (explainer/explainer.js): every point, closeup and the way back, on both screen sizes
+  # Interactive illustrations (explainer/explainer.js): every mark, tab, close-up and the way back, in Hebrew and Arabic, on both screen sizes
   explainers:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
