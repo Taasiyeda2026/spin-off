@@ -1,7 +1,7 @@
 # מרחבי חקר: התקן המשותף
 
 ## המסך החדש (התקן הקובע)
-משחק שיש לו קובץ ב־`stories/` עובד במסך הזה: `observe-nest`, `cool-comfort`, `cool-drink`, `cool-food`, `inspect-bridge`, `inspect-pipe`, `inspect-pole`, `leak-door`, `leak-light`, `leak-water`, `message-broadcast`, `message-calls`, `message-field`. הקבצים שלהם ב־`missions/he` כבר לא נטענים. שאר המשחקים עוד במסך הקודם, שמתואר מ״המסך הקודם״ והלאה, עד שיומרו. בכל סתירה, החלק הזה קובע.
+משחק שיש לו קובץ ב־`stories/` עובד במסך הזה: `observe-nest`, `cool-comfort`, `cool-drink`, `cool-food`, `inspect-bridge`, `inspect-pipe`, `inspect-pole`, `leak-door`, `leak-light`, `leak-water`, `message-broadcast`, `message-calls`, `message-field`, `navigation-equipment`, `plants-greenhouse`, `reuse-lights`. אלה כל 16 המשחקים. הקבצים ב־`missions/he` והמסך הקודם, שמתואר מ״המסך הקודם״ והלאה, כבר לא נטענים. בכל סתירה, החלק הזה קובע.
 
 - **4 נקודות התקדמות, 5 סצנות:** `opening` (המשימה), `experiment1` ו־`experiment2` (הניסוי), `space` (בחלל), `ending` (הסיום).
 - **כרטיס אחד מימין, 370px,** ובו הטקסט והכפתורים. הסצנה תופסת את שאר המסך ואינה מוחשכת או מכוסה. בסיום שתי שורות הסיכום מוצגות על הרקע הכתום.
@@ -20,7 +20,7 @@
 |---|---|
 | `content/<lang>/<id>.js` | הטקסטים המאושרים, התוויות שבאיור ותיאורי התמונה. נטענים רק המשחק והשפה שמוצגים |
 | `content/<lang>/ui.js` | הטקסטים הקבועים של המסך |
-| `stories/<id>.js` | לכל קטע: השורות שלו (`rows`), מצב הסצנה (`state`, `play`) הלחיצות בסצנה (`tap`), קו לגרירה (`drag`) פס זמן בכרטיס (`time`), הודעה שמרכיבים מכפתורים (`build`) ובחירה אחת מכל שורה (`pair`). ההסבר בראש `engine/story.js` |
+| `stories/<id>.js` | לכל קטע: השורות שלו (`rows`), מצב הסצנה (`state`, `play`) הלחיצות בסצנה (`tap`), קו לגרירה (`drag`) פס זמן בכרטיס (`time`), הודעה שמרכיבים מכפתורים (`build`) ובחירה אחת מכל שורה (`pair`), ומה שרואים מיד בלחיצה על כפתור (`press`). ההסבר בראש `engine/story.js` |
 | `art/<id>.js` | האיורים. התוויות מגיעות מקובץ התוכן: `scene(uid, content)` |
 | `engine/story.js`, `shell.css` | המסך עצמו |
 

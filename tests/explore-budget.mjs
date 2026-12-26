@@ -100,7 +100,7 @@ for (const id of stories) {
     if (beats[0].rows) {   // every approved row is shown, once; a row may be shared out by its sentences
       for (const c of [he, ar]) {
         const all = c.scenes[n], units = i => all[i].text ? sentences(all[i].text).map((_, j) => `${i}.${j}`) : [`${i}.0`];
-        const refs = beats.flatMap(b => [...b.rows, ...Object.values(b.tap?.say || {}), ...[b.tap?.go, b.tap?.names, b.build?.long].filter(x => x !== undefined),
+        const refs = beats.flatMap(b => [...b.rows, ...Object.values(b.tap?.say || {}), ...[b.tap?.go, b.tap?.names, b.build?.long, b.pair?.bad].filter(x => x !== undefined),
           ...(b.each?.say ? all[b.rows.find(i => all[i]?.choices)].choices.map((_, i) => b.each.say(i, i + 1)).filter(x => x !== undefined) : [])]);
         const used = refs.flatMap(r => Array.isArray(r) ? units(r[0]).slice(r[1], r[2]) : units(r)).sort((a, b) => a - b).join(' '), want = [...all.keys()].flatMap(units).sort((a, b) => a - b).join(' ');
         if (used !== want) bad(`${n}: shown ${used}, of ${want}`);

@@ -169,3 +169,75 @@ export function chamberUpdate(svg, s) {
   show(svg, '.drop', s.seen.includes('water'));
   show(svg, '.feed', s.seen.includes('cam'));
 }
+
+// ================= The new screen (stories/plants-greenhouse.js) =================
+const wide = (text, size = 22) => ({ w: Math.max(56, text.length * size * .5 + 40), size });
+const clamp = v => Math.max(0, Math.min(1, v));
+
+/** Act 1: two pots on the table that look the same. The sensor goes down into the soil, and only then the inside is seen.
+ *  s: { done: pots that were measured, going: the pot the sensor enters now, u: how deep (0 → 1), words: the labels } */
+const POT = { a: { x: 290, level: .16, cut: 'soil-dry-cutaway' }, b: { x: 690, level: .74, cut: 'soil-moist-cutaway' } };
+const STAND = 545, RIM = STAND - 192;
+export const POT_AREA = Object.fromEntries(Object.entries(POT).map(([key, p]) => [key, [p.x - 112, RIM - 20, 224, 216]]));
+export function depthScene(uid, t) {
+  const pot1 = ([key, p]) => `<g>${pot('seedling-healthy', p.x, STAND, 400)}
+<g class="pg-cut-${key} tr" opacity="0">${k.box(P(p.cut), p.x - 108.5, RIM - 22, 217)}${key === 'a' ? `<path transform="translate(${p.x} ${RIM + 6})" d="M-80 0 Q0 -8 80 0 L76 20 Q40 30 0 23 Q-40 30 -76 20Z" fill="#33200f" opacity=".82"/>` : ''}</g>
+<clipPath id="${uid}-${key}"><rect class="pg-top-${key}" x="0" y="-100" width="1000" height="${RIM + 122}"/></clipPath>
+<g clip-path="url(#${uid}-${key})"><g class="pg-probe-${key}">${k.box(P('plant-monitoring-sensor'), p.x - 21, 248, 138)}</g></g>
+<g class="pg-level-${key} tr" opacity="0" transform="translate(${p.x + 152} 372)"><rect width="38" height="164" rx="12" fill="#0b2140" stroke="#fff" stroke-width="3"/><rect x="7" y="${157 - 150 * p.level}" width="24" height="${150 * p.level}" rx="6" fill="${key === 'a' ? '#ff9a5a' : '#4beeff'}"/><path d="M19 -36 Q36 -14 19 -8 Q2 -14 19 -36Z" fill="#4beeff" stroke="#0b2140" stroke-width="3"/></g>
+${k.tag(p.x, 574, t.labels[key], wide(t.labels[key], 24))}
+<g class="pg-word tr" opacity="0">${k.tag(p.x, 104, t.labels[key === 'a' ? 'dry' : 'moist'], wide(t.labels[key === 'a' ? 'dry' : 'moist'], 24))}</g></g>`;
+  return k.svg('0 0 1000 608', t.alt.soil, `${k.img(A('greenhouse-interior'), -581, -40, 2162, 1216)}<rect width="1000" height="608" fill="#04101f" opacity=".12"/>
+${Object.entries(POT).map(pot1).join('')}`, 'pg-soil');
+}
+export function depthUpdate(svg, s) {
+  for (const key of ['a', 'b']) {
+    const done = s.done.includes(key), u = done ? 1 : s.going === key ? s.u : 0;
+    svg.querySelector(`.pg-probe-${key}`).style.transform = `translate(0px, ${-155 * (1 - u)}px)`;
+    svg.querySelector(`.pg-top-${key}`).setAttribute('height', done ? 720 : RIM + 122);   // what is in the soil is not seen yet
+    show(svg, `.pg-cut-${key}`, done); show(svg, `.pg-level-${key}`, done);
+  }
+  show(svg, '.pg-word', !!s.words);
+}
+
+/** Act 2: a week on the experiment table. Both start the same; A grows in the light, B stretches in the shade.
+ *  s: { u: of the week (0 → 1), words: the labels of the light } */
+const TABLE_Y = 299, TALL = 170, SOIL_Y = TABLE_Y - .45 * TALL, AX = 270, BX = 735;
+export function weekScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  const plant = (name, cls, x) => `<g transform="translate(${x} ${SOIL_Y})"><g class="${cls}">${k.img(A(name), -TALL * .375, TABLE_Y - TALL - SOIL_Y, TALL * .75, TALL, { style: `clip-path:url(#${id('plant')})` })}</g></g>`;
+  const base = x => k.img(A('seedling-healthy'), x - TALL * .375, TABLE_Y - TALL, TALL * .75, TALL, { style: `clip-path:url(#${id('pot')})` });
+  const day = `<g transform="translate(502 176)"><rect x="-58" y="-56" width="116" height="112" rx="16" fill="#fff" stroke="#14213D" stroke-width="4"/><path d="M-58 -20 V-40 Q-58 -56 -42 -56 H42 Q58 -56 58 -40 V-20Z" fill="#14213D"/>${txt(0, -30, t.labels.day, 22)}<text class="pg-day" y="40" text-anchor="middle" font-size="50" font-weight="700" fill="#14213D">0</text></g>`;
+  return k.svg('0 0 1000 608', t.alt.light, `<defs><clipPath id="${id('plant')}" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.5H.54V.56H.46V.5H0Z"/></clipPath><clipPath id="${id('pot')}" clipPathUnits="objectBoundingBox"><path d="M0 .5H1V1H0Z"/></clipPath></defs>
+${k.backdrop(A('greenhouse-experiment-background'), 1000, 608)}
+<path d="M200 106 H340 L385 303 H150Z" fill="#fff0a8" opacity=".38"/>
+<path d="M650 60 L850 60 L888 303 H640Z" fill="#071a33" opacity=".42"/>${k.box(P('greenhouse-shade-screen'), 632, 4, 230)}
+${base(AX)}${plant('seedling-healthy', 'pg-a', AX)}${base(BX)}${plant('seedling-healthy', 'pg-b', BX)}${plant('seedling-tall-weak', 'pg-tall', BX)}
+${day}${k.tag(AX, 334, t.labels.a, wide(t.labels.a, 24))}${k.tag(BX, 334, t.labels.b, wide(t.labels.b, 24))}
+<g class="pg-word tr" opacity="0">${k.tag(AX, 384, t.labels.normal, wide(t.labels.normal))}${k.tag(BX, 384, t.labels.shade, wide(t.labels.shade))}</g>`, 'pg-week');
+}
+export function weekUpdate(svg, s) {
+  const u = s.u || 0, set = (cls, x, y, turn, on = 1) => { const e = svg.querySelector(cls); e.style.transform = `rotate(${turn}deg) scale(${x}, ${y})`; e.style.opacity = on; };
+  set('.pg-a', .78 + .37 * u, .78 + .37 * u, 0);
+  set('.pg-b', .78 * (1 - .4 * u), .78 + .5 * u, -8 * u, 1 - clamp((u - .3) / .3));
+  set('.pg-tall', .6 + .5 * u, .7 + .8 * u, -12 * u, clamp((u - .2) / .25));   // it leans to the light, on the side of A
+  svg.querySelector('.pg-day').textContent = Math.round(7 * u);
+  show(svg, '.pg-word', !!s.words);
+}
+
+/** Space: the growth chamber. s: { seen: 'led' the light, 'water' the wicks to the roots, 'cam' the camera and the sensors } */
+const GX = f => 430 + 520 * f, GY = f => 96 + 416 * f;   // places on the painted chamber
+const CUBES = [.36, .495, .635, .77];
+export const GROW = { led: [GX(.3), GY(.11), 276, 48], cam: [GX(.29), GY(.26), 80, 58], water: [GX(.3), GY(.66), 280, 76] };
+export function growScene(uid, t) {
+  return k.svg('0 0 1000 608', t.alt.chamber, `${k.backdrop(A('space-greenhouse-interior'), 1000, 608)}<rect width="1000" height="608" fill="#020918" opacity=".25"/>
+${k.put('shared/astronaut', 210, 580, 410)}${k.box(P('space-plant-growth-chamber'), 430, 96, 520)}
+${fade('pg-led', `<path d="M${GX(.32)} ${GY(.21)} H${GX(.8)} L${GX(.87)} ${GY(.72)} H${GX(.3)}Z" fill="#ffd9f6" opacity=".5"/>`)}
+${fade('pg-water', `<rect x="${GX(.32)}" y="${GY(.79)}" width="${520 * .53}" height="16" rx="8" fill="#2a8fc4" stroke="#8fe9ff" stroke-width="3"/>${CUBES.map(x => `<path d="M${GX(x)} ${GY(.79)} V${GY(.68)}" stroke="#8fe9ff" stroke-width="8" stroke-linecap="round"/><path d="M${GX(x)} ${GY(.6)} q14 20 0 26 q-14 -6 0 -26Z" fill="#4beeff" stroke="#0b2140" stroke-width="2.5"/>`).join('')}`)}
+${fade('pg-cam', `<path d="M${GX(.38)} ${GY(.32)} L${GX(.86)} ${GY(.4)} V${GY(.7)} H${GX(.42)}Z" fill="#5ee3a1" opacity=".28" stroke="#5ee3a1" stroke-width="3" stroke-dasharray="9 7"/>`)}
+<g transform="translate(${GX(.355)} ${GY(.315)})"><rect x="-25" y="-16" width="42" height="32" rx="7" fill="#14213D" stroke="#fff" stroke-width="3"/><circle cx="17" r="11" fill="#2b3f5c" stroke="#fff" stroke-width="3"/><circle class="pg-lamp" cx="-14" cy="-5" r="4.5" fill="#7d8ea6"/></g>`, 'pg-chamber');
+}
+export function growUpdate(svg, s) {
+  for (const key of ['led', 'water', 'cam']) show(svg, `.pg-${key}`, s.seen.includes(key));
+  svg.querySelector('.pg-lamp').setAttribute('fill', s.seen.includes('cam') ? '#5ee3a1' : '#7d8ea6');
+}

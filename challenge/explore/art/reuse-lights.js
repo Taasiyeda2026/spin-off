@@ -154,3 +154,72 @@ export function stationUpdate(svg, s) {
   show(svg, '.solar', s.solar);
   show(svg, '.win-cue', !s.solar);
 }
+
+// ================= The new screen (stories/reuse-lights.js) =================
+const wide = (text, size = 22) => ({ w: Math.max(64, text.length * size * .5 + 40), size });
+
+/** Act 1: the same lamps, not the same light. s: { seen: the places that were measured, words: the labels } */
+const METER = { win: [122, 210, 4, 'much'], mid: [420, 250, 2, 'less'], corner: [862, 210, 1, 'little'] };
+export const PLACES = { win: [14, 70, 206, 400], mid: [318, 170, 200, 300], corner: [724, 110, 262, 400] };
+export function meterScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  return k.svg('0 0 1000 608', t.alt.hall, `<defs><linearGradient id="${id('dim')}"><stop offset=".5" stop-color="#06101f" stop-opacity="0"/><stop offset="1" stop-color="#06101f" stop-opacity=".5"/></linearGradient></defs>
+${k.backdrop(A('school-corridor-background'), 1000, 608)}<rect width="1000" height="608" fill="url(#${id('dim')})"/>
+<ellipse cx="620" cy="592" rx="44" ry="8" fill="#000" opacity=".28"/>${k.put('shared/boy-02', 620, 594, 270)}
+${Object.entries(METER).map(([key, [x, y, n, word]]) => `<g class="rl-m-${key} tr" opacity="0" transform="translate(${x} ${y})"><rect x="-100" y="-62" width="200" height="124" rx="18" fill="#081a33" stroke="#FFC45C" stroke-width="3"/>${k.box(P('light-meter'), -92, -54, 68)}${[0, 1, 2, 3].map(i => `<rect x="${-16 + i * 27}" y="${22 - i * 14}" width="20" height="${20 + i * 14}" rx="4" fill="${i < n ? '#ffd36b' : '#2b3f5c'}"/>`).join('')}</g>
+<g class="rl-word tr" opacity="0">${k.tag(x, y + 92, t.labels[word], wide(t.labels[word]))}</g>`).join('')}`, 'rl-meter');
+}
+export function meterUpdate(svg, s) {
+  for (const key of Object.keys(METER)) show(svg, `.rl-m-${key}`, s.seen.includes(key));
+  show(svg, '.rl-word', !!s.words);
+}
+
+/** Act 2: a lamp by the windows and a lamp in the corner. A lamp gives 0, 1 or 2; the sun adds 2 by the windows; 2 is enough.
+ *  s: { win, side: the lamps, cloud: over the sun (0 → 1) }. What is not named stays as it was: the cloud meets the lamps the child chose. */
+const FULL = { win: 2, side: 2, cloud: 0 }, LAMP_X = { win: 200, side: 852 };
+const lightOf = s => ({ win: s.win + 2 * (1 - s.cloud), side: s.side });
+/** 'bad' too dark somewhere · 'ok' enough light with less electricity · '' enough light, nothing saved */
+export function judge(win, side) {
+  const l = lightOf({ ...FULL, win, side });
+  return l.win < 2 || l.side < 2 ? 'bad' : win + side < 4 ? 'ok' : '';
+}
+export function lampScene(uid, t) {
+  const id = s => `${uid}-${s}`;
+  const dark = (key, x1, x2) => `<linearGradient id="${id(key)}" x1="${x1}" x2="${x2}"><stop offset=".55" stop-color="#050c1a"/><stop offset="1" stop-color="#050c1a" stop-opacity="0"/></linearGradient>`;
+  const lamp = (key, x) => `<path class="rl-beam-${key}" d="M${x - 84} 128 H${x + 84} L${x + 176} 590 H${x - 176}Z" fill="#fff3c4" opacity="0"/>${k.box(P('ceiling-light-off'), x - 120, 44, 240)}<g class="rl-lamp-${key}">${k.box(P('ceiling-light-on'), x - 120, 44, 240)}</g>`;
+  return k.svg('0 0 1000 608', t.alt.zones, `${k.defs(id)}<defs>${dark('dl', 0, 1)}${dark('dr', 1, 0)}<clipPath id="${id('sky-in')}"><circle cx="524" cy="140" r="86"/></clipPath></defs>
+${k.backdrop(A('school-corridor-background'), 1000, 608)}
+<path class="rl-day" d="M0 60 L190 140 L440 580 L130 608 L0 500Z" fill="#fff0a0" opacity=".34"/>
+<rect class="rl-dark-win" width="560" height="608" fill="url(#${id('dl')})" opacity="0"/><rect class="rl-dark-side" x="440" width="560" height="608" fill="url(#${id('dr')})" opacity="0"/>
+${Object.entries(LAMP_X).map(([key, x]) => lamp(key, x)).join('')}
+<g clip-path="url(#${id('sky-in')})"><rect x="430" y="50" width="190" height="180" fill="url(#${id('sky')})"/>${k.sun(id, 524, 136, 62)}<rect class="rl-grey" x="430" y="50" width="190" height="180" fill="#5d6b7c" opacity="0"/><g class="rl-cloud">${k.cloud(0, 0, 1.15, 1)}</g></g><circle cx="524" cy="140" r="86" fill="none" stroke="#fff" stroke-width="7"/>
+<g class="rl-sun">${k.tag(524, 250, t.labels.sun, wide(t.labels.sun))}</g>
+<g transform="translate(524 400)">${k.box(P('energy-monitor'), -105, -80, 210)}${[0, 1, 2, 3].map(i => `<rect class="rl-e" x="${-60 + i * 31}" y="-40" width="24" height="46" rx="5" fill="#2b3f5c"/>`).join('')}${k.tag(0, 94, t.labels.power, wide(t.labels.power))}</g>`, 'rl-zones');
+}
+export function lampUpdate(svg, next) {
+  const s = svg.lamps = { ...(svg.lamps || FULL), ...next }, light = lightOf(s), o = (cls, v) => { svg.querySelector(cls).style.opacity = v; };
+  for (const key of ['win', 'side']) {
+    o(`.rl-lamp-${key}`, s[key] / 2);
+    o(`.rl-beam-${key}`, s[key] * .16);
+    o(`.rl-dark-${key}`, Math.max(0, 2 - light[key]) * .36);
+  }
+  o('.rl-day', .34 * (1 - s.cloud)); o('.rl-grey', .5 * s.cloud); o('.rl-sun', s.cloud ? 0 : 1);
+  svg.querySelector('.rl-cloud').style.transform = `translate(${350 + 170 * s.cloud}px, 152px)`;
+  svg.querySelectorAll('.rl-e').forEach((e, i) => e.setAttribute('fill', i < s.win + s.side ? '#ffb547' : '#2b3f5c'));
+}
+
+/** Space: the LED lamp of the station. s: { mode: 'plain' | 'white' | 'warm' } */
+const GLOW = { plain: ['#eaf4ff', .1, .16], white: ['#eaf4ff', .5, 0], warm: ['#ff9d45', .3, .52] };   // colour, light, darkness around
+export function ledScene(uid, t) {
+  return k.svg('0 0 1000 608', t.alt.station, `${k.backdrop(A('space-station-work-module'), 1000, 608)}
+<rect class="rl-night" width="1000" height="608" fill="#120a14" opacity="0" style="transition:opacity .8s"/><rect class="rl-tint" width="1000" height="608" opacity="0" style="transition:fill .8s,opacity .8s"/>
+<path class="rl-cone" d="M352 190 L668 118 L860 608 H170Z" opacity="0" style="transition:fill .8s,opacity .8s"/>
+${k.box(P('space-station-led-panel'), 330, 50, 350)}`, 'rl-led');
+}
+export function ledUpdate(svg, s) {
+  const [c, light, dark] = GLOW[s.mode], $ = x => svg.querySelector(x);
+  $('.rl-night').style.opacity = dark;
+  $('.rl-tint').style.fill = $('.rl-cone').style.fill = c;
+  $('.rl-tint').style.opacity = light * .5;
+  $('.rl-cone').style.opacity = light;
+}

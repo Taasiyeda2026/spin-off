@@ -25,6 +25,33 @@ const EXTRA = {
       [/^space 1/, '.stop .fast', '0,0'], [/^space 2/, '.stop .fast', '1,1']].find(([re]) => re.test(where));
     if (want) { const got = await seen(p, want[1].split(' ')); if (got !== want[2]) fail(`${where}: ${want[1]} are ${got}, expected ${want[2]}`); }
   },
+  // the bags look the same after the training, without the mark; the ribbon shows only from below; the register's place, then the bag
+  async 'navigation-equipment'(p, where, fail) {
+    const want = [[/^experiment1 1/, '.nq-store .nq-mine', '1,1'], [/^experiment1 2/, '.nq-store .nq-mine', '1,0'], [/^experiment1 3/, '.nq-mine', '0'], [/^experiment1 4/, '.nq-mine', '1'],
+      [/^experiment2 2/, '.nq-near-coat .nq-tip', '1,0'], [/^experiment2 3/, '.nq-near-coat .nq-tip', '0,1'], [/^space 1/, '.nq-gap .nq-ok', '0,0'], [/^space 2/, '.nq-gap .nq-ok', '1,0'], [/^space 3/, '.nq-ok', '1']].find(([re]) => re.test(where));
+    if (want) { const got = await seen(p, want[1].split(' ')); if (got !== want[2]) fail(`${where}: ${want[1]} are ${got}, expected ${want[2]}`); }
+    if (/^experiment2 1[^,]*$/.test(where) && await seen(p, ['.nq-near-key', '.nq-near-bottle', '.nq-near-coat', '.nq-tip']) !== '0,0,0,0') fail(`${where}: a bag is seen close before it was pressed`);
+  },
+  // the inside of a pot only after the sensor; both seedlings the same until the week passes, then B is taller and thinner
+  async 'plants-greenhouse'(p, where, fail) {
+    const cuts = [[/^experiment1 (1|2[^,]*$)/, '0,0,0'], [/^experiment1 2.*, a$/, null], [/^experiment1 3/, '1,1,1']].find(([re]) => re.test(where));
+    if (cuts?.[1]) { const got = await seen(p, ['.pg-cut-a', '.pg-cut-b', '.pg-word']); if (got !== cuts[1]) fail(`${where}: the inside of the pots is ${got}`); }
+    if (/^experiment2/.test(where)) {
+      const s = await p.evaluate(() => { const b = c => document.querySelector(`.g-view ${c}`).getBoundingClientRect(), o = c => +getComputedStyle(document.querySelector(`.g-view ${c}`)).opacity; return { a: b('.pg-a').height, b: b('.pg-b').height, tall: b('.pg-tall').height, on: [o('.pg-b'), o('.pg-tall')].join(), day: document.querySelector('.pg-day').textContent }; });
+      if (/^experiment2 3/.test(where) ? !(s.on === '0,1' && s.tall > s.a * 1.2 && s.day === '7') : !(s.on === '1,0' && Math.abs(s.a - s.b) < 1 && s.day === '0')) fail(`${where}: the seedlings are ${JSON.stringify(s)}`);
+    }
+  },
+  // the light follows the lamps that were chosen; the cloud comes only after a good choice
+  async 'reuse-lights'(p, where, fail) {
+    if (/^experiment1 1/.test(where) && await seen(p, ['.rl-m-win', '.rl-m-mid', '.rl-m-corner', '.rl-word']) !== '0,0,0,0') fail(`${where}: a measurement before the press`);
+    if (/^experiment2/.test(where)) {
+      const s = await p.evaluate(() => { const o = c => +document.querySelector(`.g-view ${c}`).style.opacity; return { cloud: !o('.rl-sun'), dark: Math.max(o('.rl-dark-win'), o('.rl-dark-side')) > 0, power: document.querySelectorAll('.rl-e[fill="#ffb547"]').length }; });
+      if (s.cloud !== /^experiment2 3/.test(where)) fail(`${where}: the cloud is ${s.cloud ? 'already' : 'not'} there`);
+      if (/^experiment2 2/.test(where) && (s.dark || s.power > 3)) fail(`${where}: not enough light, or nothing saved: ${JSON.stringify(s)}`);
+      if (/too dark$|^experiment2 3/.test(where) && !s.dark) fail(`${where}: it is not dark`);
+    }
+    if (/^space/.test(where)) { const mode = await p.evaluate(() => document.querySelector('.rl-tint').style.fill), warm = mode === 'rgb(255, 157, 69)'; if (warm !== /^space 2/.test(where)) fail(`${where}: the light is ${mode}`); }
+  },
   // the three stations: the sun, the shade and the wind from the start, nothing that tells the answer before the measurement;
   // then the shade that moves with the time, and the range that moves it by hand
   async 'cool-comfort'(p, where, fail, still) {
@@ -219,6 +246,27 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
     if (await on(a.correct) !== 'true') await press(a.correct, keys);
     if (await p.locator('.g-pair').count()) await leaves(at[b.correct], keys);
   }
+  // two rows of lamps with more than one good pair: every pair that does not go on is tried, then one that does
+  async function pressJudged({ choices, beat: { pair } }, rows, first, where, keys) {
+    const [a, b] = pair.rows.map(r => rows[r].choices.length), all = [...Array(a).keys()].flatMap(i => [...Array(b).keys()].map(j => [i, j]));
+    const stay = all.filter(x => pair.judge(x) !== 'ok'), good = all.filter(x => pair.judge(x) === 'ok'), now = [null, null];
+    if (!['bad', ''].every(v => stay.some(x => pair.judge(x) === v)) || good.length < 2) fail(`${where}: the pairs do not cover every answer`);
+    same((await p.locator('.g-pair > span').allInnerTexts()).join('|'), pair.rows.map(r => rows[r].label).join('|'), where);
+    const move = async (n, i) => { if (now[n] !== i) { await press(n ? a + i : i, keys); now[n] = i; } };
+    const passes = x => !x.includes(null) && pair.judge(x) === 'ok';
+    for (const x of stay) {
+      const n = passes([x[0], now[1]]) ? 1 : 0;   // never through a good pair on the way
+      await move(n, x[n]); await move(1 - n, x[1 - n]);
+      const bad = pair.judge(x) === 'bad', at = `${where}, ${choices[x[0]]} + ${choices[a + x[1]]}`;
+      same(await p.locator('.g-retry').innerText(), bad ? rows[pair.bad].text : '', at);
+      if (plain(await asked()) !== first || await p.locator('.g-btn[aria-pressed=true]').count() !== 2) fail(`${at}: the choice is not open any more`);
+      await check(`${at}${bad ? ', too dark' : ''}`);
+    }
+    const x = good.at(keys ? -1 : 0);
+    if (passes([x[0], now[1]])) { if (now[0] !== x[0]) return leaves(x[0], keys); }
+    await move(0, x[0]);
+    await leaves(a + x[1], keys);
+  }
   const same = (got, want, where) => { const flat = s => s.replace(/\s+/g, ' ').trim(); if (flat(got) !== flat(want)) fail(`${where}: the screen says\n      ${flat(got)}\n    and the approved text is\n      ${flat(want)}`); };
 
   async function play(keys) {
@@ -237,7 +285,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
         }
         // the speaker's name moves to the character row
         const said = want[0].match(/^([^:״«"]{1,30}): ([״«"].*)$/s);
-        const pages = row.lines.length ? pagesOf(row) : [segs[k - 1].lines];
+        const pages = row.lines.length ? pagesOf(row) : [pagesOf(segs[k - 1]).at(-1)];   // what is left on the card
         if (said) pages[0][0] = said[2];
         for (const [n, page] of pages.entries()) {   // the same screens in both languages (explore-budget.mjs compares their number)
           const last = n === pages.length - 1, spot = pages.length > 1 ? `${where}, screen ${n + 1}` : where;
@@ -284,6 +332,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
           continue;
         }
         if (tap) { await pressScene(tap, rows, first, where, keys); continue; }
+        if (beat?.pair?.judge) { await pressJudged(row, rows, first, where, keys); continue; }
         if (beat?.build || beat?.pair) { await (beat.build ? pressBuild : pressPair)(row, rows, first, where, keys); continue; }
         const open = [...choices.keys()].filter(i => !beat?.stay?.[i]);
         let pick = open[keys ? open.length - 1 : 0];

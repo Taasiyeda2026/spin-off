@@ -15,8 +15,10 @@
 //   quiet   the last words stay during the play, without their buttons
 //   build   the buttons are parts of one message, on and off: { max: words that fit, need: the parts it must have, long: row
 //           that takes the place of the question while it is too long, show(parts, ok) → state }; goes on once it is good
-//   pair    { rows: [row, row], names: labels of the rows, show(on) → state } one button from each row; the right pair is
-//           the correct button of each, any other pair: wrongRetry
+//   pair    { rows: [row, row], names: labels of the rows (or each row has its own label), show(on) → state } one button from
+//           each row; the right pair is the correct button of each, any other pair: wrongRetry. When more than one pair is good:
+//           judge(on) → 'ok' goes on, 'bad' shows the row `bad`, '' says nothing and stays; hint: a good pair, for the hint
+//   press   { button: state } what the scene shows at once when that button is pressed, also when the answer is wrong
 //   time    { from, to, value, show(u) → state } a range on the card, to move the time of the scene by hand
 //   drag    { show(x) → state } a line to drag over the scene; x in scene units
 //   tap     a press in the scene instead of a button: { at: { key: area }, show(done, key, walking) → state,
@@ -167,7 +169,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   function page(lines, seg, focus) {
     const src = step === 'space' && at === segs.length - 1;
     const { tap, drag, time } = seg.beat || {};
-    const last = part => { draw(part, seg.choices, src, choose, seg.mode === 'quiz' || !!(tap?.right || tap?.order)); if (tap) arm(tap); if (drag) slide(drag); if (time) clock(time); if (seg.beat?.build) build(seg); if (seg.beat?.pair) pair(seg); };
+    const last = part => { draw(part, seg.choices, src, choose, seg.mode === 'quiz' || !!(tap?.right || tap?.order || seg.beat?.pair?.judge)); if (tap) arm(tap); if (drag) slide(drag); if (time) clock(time); if (seg.beat?.build) build(seg); if (seg.beat?.pair) pair(seg); };
     const left = fit(lines, last);
     if (left) { clear(); draw(left[0], [t.next], '', () => page(left[1], seg, true)); }
     ready(focus);
@@ -210,6 +212,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     const cfg = story.steps[step], seg = segs[at];
     if (seg.beat?.build) return part(i, seg);
     if (seg.beat?.pair) return note(i, seg);
+    if (seg.beat?.press?.[i]) cfg.update(svg, seg.beat.press[i]);
     if (seg.mode === 'quiz' && i !== seg.correct) return retry(i, seg);
     if (seg.beat?.each) return tryOne(i, seg);
     if (seg.beat?.stay?.[i]) return cfg.update(svg, seg.beat.stay[i]);
@@ -240,20 +243,22 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   // one button from each of two rows
   const pairButtons = () => [...buttons.querySelectorAll('.g-btn')];
   function pair(seg) {
-    const { rows, names } = seg.beat.pair, all = pairButtons();
+    const { rows, names, judge } = seg.beat.pair, all = pairButtons(), name = n => content.scenes[step][rows[n]].label || content.labels[names[n]];
     seg.on = rows.map(() => null);
     all.forEach(b => press(b, false));
     buttons.classList.remove('is-grid');
-    buttons.replaceChildren(...rows.map((r, n) => h('div', { class: 'g-pair', role: 'group', 'aria-label': content.labels[names[n]] }, h('span', { 'aria-hidden': 'true' }, content.labels[names[n]]), ...all.splice(0, content.scenes[step][r].choices.length))));
+    if (judge) words.querySelector('.g-retry').classList.add('is-two');
+    buttons.replaceChildren(...rows.map((r, n) => h('div', { class: `g-pair${content.scenes[step][r].label ? ' is-wide' : ''}`, role: 'group', 'aria-label': name(n) }, h('span', { 'aria-hidden': 'true' }, name(n)), ...all.splice(0, content.scenes[step][r].choices.length))));
   }
   function note(i, seg) {
-    const { rows, show } = seg.beat.pair, sizes = rows.map(r => content.scenes[step][r].choices.length);
+    const { rows, show, judge, bad } = seg.beat.pair, sizes = rows.map(r => content.scenes[step][r].choices.length);
     const n = i < sizes[0] ? 0 : 1, first = n ? sizes[0] : 0, all = pairButtons();
     seg.on[n] = i - first;
     for (let k = 0; k < sizes[n]; k++) press(all[first + k], k === seg.on[n]);
     story.steps[step].update(svg, show(seg.on));
-    const full = !seg.on.includes(null), ok = full && rows.every((r, k) => content.scenes[step][r].correct === seg.on[k]);
-    words.querySelector('.g-retry').textContent = full && !ok ? t.wrongRetry : '';
+    const full = !seg.on.includes(null), said = full && judge ? judge(seg.on) : '';
+    const ok = judge ? said === 'ok' : full && rows.every((r, k) => content.scenes[step][r].correct === seg.on[k]);
+    words.querySelector('.g-retry').textContent = judge ? (said === 'bad' ? content.scenes[step][bad].text : '') : full && !ok ? t.wrongRetry : '';
     if (ok) advance();
   }
   const next = go => h('button', { type: 'button', class: 'g-btn', onclick: () => { if (!busy) go(); } }, t.next);
@@ -423,7 +428,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
       const { need } = seg.beat.build, miss = need.filter(i => !seg.on.includes(i));
       return light((miss.length ? miss : seg.on.filter(i => !need.includes(i))).map(i => buttons.children[i]));
     }
-    if (seg.beat?.pair && buttons.querySelector('.g-pair')) return light(seg.beat.pair.rows.map((r, n) => buttons.children[n].querySelectorAll('.g-btn')[content.scenes[step][r].correct]));
+    if (seg.beat?.pair && buttons.querySelector('.g-pair')) return light(seg.beat.pair.rows.map((r, n) => buttons.children[n].querySelectorAll('.g-btn')[seg.beat.pair.hint?.[n] ?? content.scenes[step][r].correct]));
     const quiz = seg.mode === 'quiz' && buttons.children.length === seg.choices.length;
     light(quiz ? [buttons.children[seg.correct]] : [...buttons.children].filter(b => !b.disabled));
   }
