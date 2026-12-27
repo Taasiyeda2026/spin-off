@@ -51,7 +51,7 @@ const FX_SVG = {
 /** cfg: the picture and its points; words: the approved texts, in the order of the points; ui: the fixed texts of the screen. */
 export async function runExplainer(cfg, words, { root, lang, ui, id }) {
   // the marks and the card are measured, so the styles come first
-  await new Promise(done => document.head.append(h('link', { rel: 'stylesheet', href: src('explainer/explainer.css?v=20270101'), onload: done, onerror: done })));
+  await new Promise(done => document.head.append(h('link', { rel: 'stylesheet', href: src('explainer/explainer.css?v=20270102'), onload: done, onerror: done })));
   const points = cfg.points.map((p, i) => ({ ...p, words: words.points[i] }));
   const seen = new Set();
   let at = null, tab = 0;
