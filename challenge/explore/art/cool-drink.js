@@ -124,7 +124,7 @@ ${layer('backpack-mesh-pocket')}
 }
 
 /** Act 2: two bottles and the place of each in the backpack; only one thing differs in every test. */
-export const FACTORS = { place: [688, 492, 250, 56], color: [396, 492, 208, 56], water: [62, 492, 250, 56] };
+export const FACTORS = { place: [698, 500, 230, 50], color: [415, 500, 170, 50], water: [72, 500, 230, 50] };
 const FP = { x: 398, y: 118, h: 350 }; FP.w = FP.h * k.R['cool-drink/backpack'];
 const fp = (u, v) => [FP.x + u / 746 * FP.w, FP.y + v / 1057 * FP.h];
 export function fairScene(uid, t) {
@@ -142,8 +142,24 @@ ${badge(x - 78, 440, t.labels[key])}<g class="deg deg-${key}" transform="transla
 ${layer('backpack')}
 ${stand('b', 215)}${stand('a', 795)}
 ${wire('w-a-pocket', 750, pocketX, pocketY)}${wire('w-a-top', 750, topX + 26, topY)}${wire('w-b-top', 262, topX - 26, topY)}
-<g class="picks tr" opacity="0">${Object.entries(FACTORS).map(([key, [x, y, w, h]]) => `<g class="fp fp-${key}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="#0B1238"/><text x="${x + w / 2}" y="${y + 36}" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">${t.labels[key]}</text></g>`).join('')}</g>
+<g class="picks tr" opacity="0">${Object.entries(FACTORS).map(([key, [x, y, w, h]]) => `<g class="fp fp-${key}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="25" fill="#0B1238"/><text x="${x + w / 2}" y="${y + 33}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${t.labels[key]}</text></g>`).join('')}</g>
+${hourClock()}
 </svg>`;
+}
+/** The hour of walking goes by: the minute hand makes one full round, the hour hand moves from 10 to 11. */
+const CLOCK = { x: 505, y: 262, r: 104 };
+const hourClock = () => { const { x, y, r } = CLOCK; return `<g class="hour" opacity="0" transform="translate(${x} ${y})"><circle r="${r + 14}" fill="#0b1238"/><circle r="${r}" fill="#FFFBF2"/><path class="gone" fill="#4FE0C0" opacity=".55"/>
+${Array.from({ length: 12 }, (_, i) => `<path d="M0 ${-r + 8} V${-r + (i % 3 ? 17 : 24)}" transform="rotate(${i * 30})" stroke="#0b1238" stroke-width="${i % 3 ? 4 : 7}" stroke-linecap="round"/>`).join('')}
+<path class="hh" d="M0 12 V-50" stroke="#0b1238" stroke-width="11" stroke-linecap="round"/><path class="mh" d="M0 16 V-80" stroke="#C20D5C" stroke-width="7" stroke-linecap="round"/><circle r="10" fill="#0b1238"/></g>`; };
+function hourUpdate(svg, u) {
+  const g = svg.querySelector('.hour'), r = CLOCK.r - 4, on = u !== undefined && u !== false;
+  g.setAttribute('opacity', on ? Math.min(1, u / .06, (1 - u) / .06 + .001) : 0);
+  if (!on) return;
+  const w = Math.min(1, Math.max(0, (u - .08) / .84)), turn = w * 2 * Math.PI, end = [r * Math.sin(turn), -r * Math.cos(turn)];
+  g.querySelector('.mh').setAttribute('transform', `rotate(${w * 360})`);
+  g.querySelector('.hh').setAttribute('transform', `rotate(${300 + w * 30})`);
+  g.querySelector('.gone').setAttribute('d', w >= 1 ? `M0 ${-r} A${r} ${r} 0 1 1 -.01 ${-r}Z` : `M0 0 V${-r} A${r} ${r} 0 ${w > .5 ? 1 : 0} 1 ${end[0].toFixed(1)} ${end[1].toFixed(1)}Z`);
+  return w;
 }
 // each test starts from B (light, full, inside the pack) and changes one thing in A; degrees after an hour of walking
 const TEST = { '': ['dark-50', 'pocket', 28], place: ['light-95', 'pocket', 24], color: ['dark-95', 'top', 20.5], water: ['light-50', 'top', 22] };
@@ -154,9 +170,11 @@ export function fairUpdate(svg, s) {
   svg.querySelector('.w-a-pocket').style.opacity = !start && where === 'pocket' ? 1 : 0;
   svg.querySelector('.w-a-top').style.opacity = start || where === 'top' ? 1 : 0;
   svg.querySelector('.w-b-top').style.opacity = 1;
+  const gone = hourUpdate(svg, s.hour) ?? 0;   // the water warms up while the hour goes by
   for (const [key, d] of [['a', deg], ['b', 20]]) {
-    svg.querySelector(`.deg-${key} text`).textContent = `${s.walked ? d : 18}°`;
-    svg.querySelector(`.deg-${key} rect`).setAttribute('fill', s.walked && d > 21 ? '#b0451f' : '#0b1238');
+    const now = s.walked || gone === 1 ? d : Math.floor(18 + (d - 18) * gone);
+    svg.querySelector(`.deg-${key} text`).textContent = `${now}°`;
+    svg.querySelector(`.deg-${key} rect`).setAttribute('fill', now > 21 ? '#b0451f' : '#0b1238');
   }
   svg.querySelector('.picks').style.opacity = s.picks ? 1 : 0;
   for (const key of Object.keys(FACTORS)) {
@@ -174,8 +192,9 @@ export function sidesScene(uid, t) {
   const ORX = 290, ORY = 168;
   const half = near => `<path d="M210 276 A${ORX} ${ORY} 0 0 ${near ? 0 : 1} 790 276" fill="none" stroke="#cfe6ff" stroke-width="${near ? 5 : 3.5}" stroke-dasharray="14 11" opacity="${near ? .95 : .6}"/>`;
   const arrow = (x, y, turn) => `<path d="M-12 -14 L14 0 L-12 14" transform="translate(${x} ${y}) rotate(${turn})" fill="none" stroke="#cfe6ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const ship = (key, x) => `<g class="ship ship-${key}" transform="translate(${x} 275)">${k.img(k.asset('shared', 'space-station'), -120, -73, 240, 146, key === 'shade' ? { style: 'filter:brightness(.38) saturate(.6)' } : {})}
-<g class="t-${key} tr" opacity="0" transform="translate(0 -138)"><path d="M0 27 V98" stroke="#fff" stroke-width="4"/><circle cy="102" r="9" fill="#fff" stroke="${key === 'sun' ? '#b0451f' : '#1f63a0'}" stroke-width="5"/><rect x="-86" y="-27" width="172" height="54" rx="27" fill="${key === 'sun' ? '#b0451f' : '#1f63a0'}"/><text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" direction="ltr">${key === 'sun' ? '&gt; 100°' : '&lt; −100°'}</text></g></g>`;
+  const tag = (key, x) => `<g class="t-${key} tr" opacity="0" transform="translate(${x} 137)"><path d="M0 27 V98" stroke="#fff" stroke-width="4"/><circle cy="102" r="9" fill="#fff" stroke="${key === 'sun' ? '#b0451f' : '#1f63a0'}" stroke-width="5"/><rect x="-86" y="-27" width="172" height="54" rx="27" fill="${key === 'sun' ? '#b0451f' : '#1f63a0'}"/><text y="10" text-anchor="middle" font-size="28" font-weight="700" fill="#fff" direction="ltr">${key === 'sun' ? '&gt; 100°' : '&lt; −100°'}</text></g>`;
+  // one station, drawn behind the Earth and in front of it; its dark picture covers the lit one in the shadow
+  const ship = half => { const pic = style => k.img(k.asset('shared', 'space-station'), -120, -73, 240, 146, style ? { style } : {}); return `<g class="ship ${half}">${pic()}<g class="dark">${pic('filter:brightness(.38) saturate(.6)')}</g></g>`; };
   return `<svg viewBox="0 0 1000 560" role="img" aria-label="${t.alt.orbit || ''}">
 <defs><radialGradient id="${id('sun')}" cx="1" cy=".5" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".2" stop-color="#ffe17a" stop-opacity=".9"/><stop offset=".55" stop-color="#ffb43b" stop-opacity=".25"/><stop offset="1" stop-color="#ffb43b" stop-opacity="0"/></radialGradient>
 <linearGradient id="${id('cone')}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
@@ -183,15 +202,42 @@ export function sidesScene(uid, t) {
 ${k.img(k.asset('shared', 'deep-space'), 0, 0, 1000, 560, { fit: 'slice' })}
 <rect width="1000" height="560" fill="url(#${id('sun')})"/>
 <path d="M500 144 H0 V408 H500Z" fill="url(#${id('cone')})"/>
-${half(0)}${arrow(500, 276 - ORY, 180)}
+${half(0)}${arrow(500, 276 - ORY, 180)}${ship('far')}
 ${k.img(k.asset('cool-drink', 'earth-orbit'), 366, 142, 268, 268 / k.R['cool-drink/earth-orbit'])}<circle cx="500" cy="276" r="132" fill="url(#${id('night')})"/>
 ${half(1)}${arrow(500, 276 + ORY, 0)}
-${ship('shade', 210)}${ship('sun', 790)}
+${ship('near')}${tag('shade', 210)}${tag('sun', 790)}
 ${k.tag(500, 500, t.labels.orbit, { w: 400 })}
 </svg>`;
 }
+// where the station is on its way round: 0 in the sun, π in the shadow; the first half of the round passes behind the Earth
+const PLACE = { sun: 0, shade: Math.PI }, ROUND = 2 * Math.PI;
+const orbits = new WeakMap();   // svg → { at, last, goal, until }
+function sidesPlace(svg, at) {
+  const x = 500 + 290 * Math.cos(at), y = 276 - 168 * Math.sin(at), far = Math.sin(at) > .02;
+  const shade = Math.min(1, Math.max(0, (520 - x) / 90)) * Math.min(1, Math.max(0, (150 - Math.abs(y - 276)) / 36));
+  for (const g of svg.querySelectorAll('.ship')) {
+    g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(.9 - .16 * Math.sin(at)).toFixed(3)})`);
+    g.setAttribute('visibility', g.classList.contains('far') === far ? 'visible' : 'hidden');
+    g.querySelector('.dark').setAttribute('opacity', shade.toFixed(2));
+  }
+}
+const sidesTags = (svg, seen) => { for (const key of ['sun', 'shade']) svg.querySelector(`.t-${key}`).style.opacity = seen.includes(key) ? 1 : 0; };
+/** The station goes round all the time. A pressed side calls it: it comes, stops there to be measured, and goes on. */
+export function sidesLive(svg, t) {
+  const o = orbits.get(svg) || { at: .5, seen: [] }, dt = Math.min(.1, t - (o.last ?? t));
+  orbits.set(svg, o); o.last = t;
+  if (o.goal) {
+    const left = (PLACE[o.goal] - o.at % ROUND + ROUND) % ROUND, step = Math.max(2.2, left * 3) * dt;
+    if (left <= step || left > ROUND - .02) { o.at = PLACE[o.goal]; o.goal = null; o.until = t + 2.4; sidesTags(svg, o.seen); } else o.at += step;
+  } else if (!(t < o.until)) o.at += ROUND / 14 * dt;
+  sidesPlace(svg, o.at);
+}
 export function sidesUpdate(svg, s) {
-  for (const key of ['sun', 'shade']) svg.querySelector(`.t-${key}`).style.opacity = s.seen.includes(key) ? 1 : 0;
+  const o = orbits.get(svg) || { at: .5, seen: [] }, fresh = s.seen.filter(x => !o.seen.includes(x)).at(-1);
+  orbits.set(svg, o); o.seen = [...s.seen];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if (fresh) sidesPlace(svg, PLACE[fresh]); return sidesTags(svg, s.seen); }
+  if (fresh) o.goal = fresh;
+  else if (!o.goal) sidesTags(svg, s.seen);
 }
 /** Space console: the station's orbit around Earth, with the Sun on one side and Earth's shadow on the other. */
 export const ORBIT = { cx: 380, cy: 230, rx: 250, ry: 120 };

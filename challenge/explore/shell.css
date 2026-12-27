@@ -124,8 +124,45 @@ body { margin: 0; background: var(--night); color: #fff; font-family: var(--body
 .app svg text { font-family: var(--head); }
 
 /* The scene keeps the proportions it was drawn in: on a taller or wider window it is centred, never cropped.
-   The card keeps at least 560px, so its words break at the same places. */
+   Words and buttons follow the height of the window: a laptop at 150% shows only about 550px. */
 @media (min-width: 961px) {
-  .g-main { --room-w: calc(100vw - 40px); --room-h: calc(100dvh - 88px); --scene-h: min(var(--room-h), calc((var(--room-w) - 390px) / 1.64)); flex: none; margin: auto; width: min(var(--room-w), calc(var(--room-h) * 1.69 + 390px)); height: min(var(--room-h), max(560px, var(--scene-h))); }
+  .g-app { padding-bottom: 16px; }
+  .g-bar { height: 56px; }
+  .g-main { --side: 370px; --room-w: calc(100vw - 40px); --room-h: calc(100dvh - 72px); --scene-h: min(var(--room-h), calc((var(--room-w) - var(--side)) / 1.64)); flex: none; margin: auto; width: min(var(--room-w), calc(var(--room-h) * 1.69 + var(--side))); height: min(var(--room-h), max(560px, var(--scene-h))); }
   .g-view { align-self: center; height: var(--scene-h); }
+  .g-card { width: 350px; padding: clamp(16px, 3.4dvh, 24px) 22px; }
+  .g-face { width: 56px; height: 56px; }
+  .g-face img { top: 4px; height: 210px; }
+  .g-face .is-astronaut { top: 2px; height: 156px; }
+  .g-name { font-size: 19px; }
+  .g-words h1 { margin: clamp(10px, 2.4dvh, 18px) 0 clamp(6px, 1.4dvh, 10px); font-size: clamp(26px, 4.6dvh, 32px); }
+  :lang(ar) .g-words h1:not(.is-text) { font-size: clamp(23px, 3.9dvh, 27px); }
+  .g-words p, .g-words h1.is-text { font-size: clamp(18px, 3.1dvh, 21px); }
+  .g-words p { line-height: 1.45; }
+  .g-words p + p { margin-top: 8px; }
+  .g-words .g-retry { min-height: 28px; margin-top: 6px; }
+  .g-time { margin-top: 10px; }
+  .g-hint { padding: 0 16px; font-size: 18px; }
+  .g-buttons { gap: 8px; padding-top: 10px; }
+  .g-btn { align-self: stretch; min-height: 46px; padding: 5px 16px; border-width: 2px; border-radius: 23px; font-size: 19px; }
+  :lang(ar) .g-btn { font-size: 18px; }
+  .g-buttons.is-build { gap: 6px; }
+  .g-buttons.is-build .g-btn { min-height: 44px; padding: 2px 12px; font-size: 18px; }
+  .g-pair { font-size: 20px; }
+  .g-pair .g-btn { padding: 4px 6px; font-size: 18px; }
+  .g-pair.is-wide { gap: 4px 6px; font-size: 18px; }
+  .g-pair.is-wide .g-btn { min-height: 44px; }
+}
+/* the last screen, in a low window */
+@media (min-width: 961px) and (max-height: 700px) {
+  .g-view-ending { gap: 24px; padding: 20px 28px; }
+  .g-tiles { gap: 14px; }
+  .g-tiles p { padding: 14px 22px; border-radius: 20px; font-size: 20px; line-height: 1.4; }
+  .g-tiles strong { margin-bottom: 2px; font-size: 24px; }
+  .g-astronaut { width: 190px; height: 332px; }
+}
+@media (min-width: 961px) and (max-height: 600px) {
+  .g-tiles p { padding: 12px 18px; font-size: 18px; }
+  .g-tiles strong { font-size: 21px; }
+  .g-astronaut { width: 150px; height: 262px; }
 }

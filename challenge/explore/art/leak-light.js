@@ -145,7 +145,7 @@ ${k.img(k.asset('shared', 'space-earth-horizon'), 0, 0, 1000, 608, { fit: 'slice
 <path class="g-wait" d="M${x0} ${y} H${x1}" stroke="#4a6a92" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/>
 <path class="g-hour tr" d="${line([])}" fill="none" stroke="#5ee3a1" stroke-width="5" stroke-linejoin="round" opacity="0"/>
 <g class="g-week tr" opacity="0"><path d="${line(JUMPS)}" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linejoin="round"/>${JUMPS.map(p => `<circle cx="${at(p).toFixed(0)}" cy="${y - 84}" r="13" fill="#C20D5C" stroke="#fff" stroke-width="4"/>`).join('')}</g>
-<g class="g-span tr" opacity="0" data-hour="${t.labels.hour}" data-week="${t.labels.week}"><path d="M${x0} 520 v22 M${x1} 520 v22 M${x0} 531 H${x1}" stroke="#cfe0f0" stroke-width="3"/><rect x="430" y="508" width="140" height="46" fill="#07172d"/><text x="500" y="540" text-anchor="middle" font-size="27" font-weight="700" fill="#eaf6ff"></text></g>`, 'gyro');
+<g class="g-span tr" opacity="0" data-hour="${t.labels.hour}" data-week="${t.labels.week}"><path d="M${x0} 520 v22 M${x1} 520 v22 M${x0} 531 H${x1}" stroke="#cfe0f0" stroke-width="3"/><rect x="430" y="508" width="140" height="46" fill="#07172d"/><text x="500" y="540" text-anchor="middle" font-size="27" font-weight="700" fill="#eaf6ff">${t.labels.hour}</text></g>`, 'gyro');
 }
 export function gyroUpdate(svg, s) {
   svg.querySelector('.g-wait').style.opacity = s.span ? 0 : 1;

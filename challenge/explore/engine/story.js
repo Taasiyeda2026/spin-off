@@ -331,7 +331,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     const go = tap.go === undefined ? null : h('button', { type: 'button', class: 'g-btn', disabled: true, onclick: async () => {
       if (busy || !sel) return;
       const k = sel; sel = null;
-      await play([[tap.show(done, k, true), 1500]]);
+      await play([tap.run ? [u => tap.show(done, k, u), tap.run] : [tap.show(done, k, true), 1500]]);
       update(svg, tap.show(done, k));
       finish(k, hits.find(b => b.key === k));
     } }, row(tap.go).choices[0]);
