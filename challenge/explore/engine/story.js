@@ -98,6 +98,13 @@ export function heading(text) {
   return { before: f > 0 ? units.slice(0, f).join(' ') : '', head: units.slice(Math.max(0, f), n).join(' '), rest: units.slice(n).join(' ') };
 }
 
+/** What the player is asked: a question, an instruction or the mission. It stands out from what is only told. */
+const ASK = /[?؟]["״»]?$|^(המשימה שלכם|مهمتكم)|^(עכשיו |الآن )?(לחצו|געו|בחרו|חפשו|גררו|הזיזו|נסו|צלמו|מקמו|קדמו|זכרו|הדליקו|פתחו|שלחו|עלו|השוו|اضغطوا|اختاروا|حرّكوا|حاولوا|المسوا|افتحوا|شغّلوا|التقطوا|جرّبوا|اسحبوا|قارنوا|ضعوا|اصعدوا|أرسلوا|تذكروا|ابحثوا)(?=[\s:.!,]|$)/;
+/** Every sentence starts on a line of its own. */
+export const paragraphs = (text, cls) => sentences(text).map(x => h('p', { class: [cls, ASK.test(x) ? 'g-ask' : ''].filter(Boolean).join(' ') || null }, ...spell(x)));
+/** The same inside one block: a heading, or the result of one press. */
+export const rowsOf = text => sentences(text).flatMap((x, i) => [i ? ' ' : '', h('span', { class: 'g-line' }, ...spell(x))]);
+
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   const backHref = `${story.article}?lang=${lang}`;
@@ -127,6 +134,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     progress.setAttribute('aria-label', `${dot + 1}/${dots.length}`);
     hintBtn.hidden = step === 'opening' || step === 'ending';
     view.className = `g-view g-view-${step}`;
+    root.classList.toggle('is-ending', step === 'ending');
     face.src = asset(step === 'space' ? 'astronaut' : story.hero);
     face.classList.toggle('is-astronaut', step === 'space');
     face.style.cssText = step === 'space' ? '' : story.face || '';
@@ -201,8 +209,8 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     const [first, ...more] = lines;
     const said = speech(first), { before, head, rest } = heading(said.text);
     if (said.who) name.textContent = said.who;
-    const h1 = h('h1', {}, ...spell(head)), p = x => h('p', {}, ...spell(x));
-    words.replaceChildren(before ? h('p', { class: 'g-before' }, ...spell(before)) : '', h1, ...[rest, ...more].filter(Boolean).map(p),
+    const h1 = h('h1', {}, ...rowsOf(head));
+    words.replaceChildren(before ? h('p', { class: 'g-before' }, ...rowsOf(before)) : '', h1, ...[rest, ...more].filter(Boolean).flatMap(x => paragraphs(x)),
       src ? h('small', { class: 'g-source' }, `${t.source}: `, story.source ? h('a', { href: story.source, target: '_blank', rel: 'noopener' }, ...spell(content.source)) : h('span', {}, ...spell(content.source))) : '',
       quiz ? h('p', { class: 'g-retry' }) : '');   // its line is kept free from the start, so nothing moves
     if (h1.offsetHeight > 4.5 * parseFloat(getComputedStyle(h1).lineHeight)) h1.className = 'is-text';   // a long sentence is not a headline
@@ -272,7 +280,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
     if (steps) await play(steps(done, i));
     story.steps[step].update(svg, show(done, i));
     const ref = say?.(i, done.length), end = done.length === need;
-    if (ref !== undefined) words.append(h('p', { class: 'g-said' }, ...spell(piece(content.scenes[step], ref))));
+    if (ref !== undefined) words.append(h('p', { class: 'g-said' }, ...rowsOf(piece(content.scenes[step], ref))));
     if (!end) return buttons.querySelector('.g-btn:not(:disabled)').focus({ preventScroll: true });
     if (ref !== undefined) { buttons.replaceChildren(next(advance)); return ready(true); }
     await play([[null, 1200]]);   // time to see the last change
@@ -350,7 +358,7 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
       if (retry) retry.textContent = '';
       if (tap.all || (tap.order && !need.slice(done.length).includes(k))) b.remove();
       if (tap.say?.[k] !== undefined) {
-        const p = h('p', { class: 'g-said' }, ...spell(piece(content.scenes[step], tap.say[k])));
+        const p = h('p', { class: 'g-said' }, ...rowsOf(piece(content.scenes[step], tap.say[k])));
         if (go) drop();
         said.push(p); (retry || { before: x => words.append(x) }).before(p);
       }
@@ -412,9 +420,13 @@ export function runStory(story, content, { root, lang, ui: t, startAt = 0 }) {
   function ending(focus) {
     const [{ lines, choices }] = segs;
     const [head, ...rest] = lines;
-    words.replaceChildren(h('h1', {}, ...spell(head)));
+    words.replaceChildren(h('h1', {}, ...rowsOf(head)));
+    // the picture the game began with, the two who played it, and what they found out
     view.replaceChildren(
-      h('div', { class: 'g-tiles' }, rest.map(x => { const [q, ...a] = sentences(x); return h('p', {}, h('strong', {}, ...spell(q)), ...(a.length ? spell(` ${a.join(' ')}`) : [])); })),
+      h('img', { class: 'g-photo', src: site(story.image), alt: '' }),
+      h('div', { class: 'g-confetti', 'aria-hidden': 'true' }, Array.from({ length: 44 }, (_, i) => h('i', { style: { left: `${(i * 37 + 11) % 100}%`, animationDelay: `${(i * 53) % 900}ms`, animationDuration: `${2200 + (i * 71) % 1300}ms`, background: ['#4FE0C0', '#FFC45C', '#FF6FA5', '#7CCBFF', '#FFFBF2'][i % 5] } }))),
+      h('img', { class: 'g-player', src: asset(story.hero), alt: '' }),
+      h('div', { class: 'g-tiles' }, rest.map(x => { const [q, ...a] = sentences(x); return h('p', {}, h('strong', {}, ...spell(q)), ...(a.length ? [' ', ...rowsOf(a.join(' '))] : [])); })),
       h('img', { class: 'g-astronaut', src: asset('astronaut'), alt: '' }));
     buttons.replaceChildren(h('a', { class: 'g-btn', href: backHref }, choices[0]), h('button', { type: 'button', class: 'g-btn is-choice', onclick: () => open(0) }, t.replay));
     ready(focus);

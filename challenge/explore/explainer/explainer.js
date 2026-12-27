@@ -1,7 +1,7 @@
 // הסבר אינטראקטיבי: תמונה אחת עם ארבעה סימנים, וכרטיס אחד לכל הטקסט. המסך עצמו (סרגל, כרטיס, כפתורים) הוא של המשחקים: shell.css.
 // לא משחק: אין שלבים, אין ניקוד ואין רמז. התמונה, הסימנים והתקריבים ב־explainers/<id>.js; הטקסטים ב־explainers/<lang>/<id>.js.
 import { h, svgFrom } from '../engine/dom.js';
-import { ARROW, heading, line, spell } from '../engine/story.js';
+import { ARROW, paragraphs, heading, line, spell } from '../engine/story.js';
 
 const src = p => new URL(`../${p}`, import.meta.url).href;
 
@@ -51,7 +51,7 @@ const FX_SVG = {
 /** cfg: the picture and its points; words: the approved texts, in the order of the points; ui: the fixed texts of the screen. */
 export async function runExplainer(cfg, words, { root, lang, ui, id }) {
   // the marks and the card are measured, so the styles come first
-  await new Promise(done => document.head.append(h('link', { rel: 'stylesheet', href: src('explainer/explainer.css?v=20270102'), onload: done, onerror: done })));
+  await new Promise(done => document.head.append(h('link', { rel: 'stylesheet', href: src('explainer/explainer.css?v=20270103'), onload: done, onerror: done })));
   const points = cfg.points.map((p, i) => ({ ...p, words: words.points[i] }));
   const seen = new Set();
   let at = null, tab = 0;
@@ -74,7 +74,6 @@ export async function runExplainer(cfg, words, { root, lang, ui, id }) {
     h('header', { class: 'g-bar' }, h('a', { class: 'g-back', href: backHref }, line(ARROW), ui.back), count),
     h('main', { class: 'g-main' }, card, view));
 
-  const para = (x, cls) => h('p', { class: cls }, ...spell(x));
   const title = x => h('h1', {}, ...spell(x));
   // a close-up; its description is the name of the tab, or of the mark
   const shot = ({ src: file, lens }, alt) => h('div', { class: `xp-shot${lens ? ' is-lens' : ''}` },
@@ -86,9 +85,9 @@ export async function runExplainer(cfg, words, { root, lang, ui, id }) {
     area.hidden = !at;
     fxLayer.replaceChildren();
     if (!at) {
-      if (seen.size < points.length) { text.replaceChildren(title(words.opening.title), para(words.opening.text)); buttons.replaceChildren(); return; }
+      if (seen.size < points.length) { text.replaceChildren(title(words.opening.title), ...paragraphs(words.opening.text)); buttons.replaceChildren(); return; }
       const { head, rest } = heading(words.ending.found);
-      text.replaceChildren(title(head), para(rest), para(words.ending.question, 'xp-question'));
+      text.replaceChildren(title(head), ...paragraphs(rest), ...paragraphs(words.ending.question, 'xp-question'));
       buttons.replaceChildren(h('a', { class: 'g-btn', href: backHref }, ui.back));
       return;
     }
@@ -108,8 +107,8 @@ export async function runExplainer(cfg, words, { root, lang, ui, id }) {
         type: 'button', class: 'xp-tab', 'aria-pressed': String(i === tab), onclick: () => { tab = i; render(); text.querySelectorAll('.xp-tab')[i].focus({ preventScroll: true }); }
       }, label))),
       shots.length && h('div', { class: 'xp-shots' }, shots.map(s => shot(s, labels ? labels[tab] : name))),
-      at.words.tabs && para(at.words.tabs[tab].text),
-      at.words.text && para(at.words.text)
+      ...(at.words.tabs ? paragraphs(at.words.tabs[tab].text) : []),
+      ...(at.words.text ? paragraphs(at.words.text) : [])
     ].filter(Boolean));
     buttons.replaceChildren(h('button', { type: 'button', class: 'g-btn', onclick: whole }, ui.more));
   }
