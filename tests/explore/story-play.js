@@ -128,7 +128,7 @@ async function playStory(b, { id, lang, name, W, H, BASE, OUT, axeSource, fail }
       const out = [], R = e => e.getBoundingClientRect(), card = R(document.querySelector('.g-card')), view = R(document.querySelector('.g-view'));
       const doc = document.documentElement;
       if (doc.scrollHeight > innerHeight || doc.scrollWidth > innerWidth) out.push('the page scrolls');
-      if (view.right > card.left) out.push('the card is not beside the scene');
+      if (view.right > card.left && !document.querySelector('.is-ending')) out.push('the card is not beside the scene');   // the ending lies over the whole room
       if (view.bottom > innerHeight || card.bottom > innerHeight) out.push('cut at the bottom');
       const btn = document.querySelector('.g-btn');
       if (btn && R(document.querySelector('.g-words')).bottom > R(btn).top) out.push('the words reach the buttons');

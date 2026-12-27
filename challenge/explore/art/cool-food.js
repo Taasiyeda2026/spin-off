@@ -16,12 +16,12 @@ export const TRIP = { cabin: [330, 120, 300, 90], hold: [370, 216, 230, 80] };
 export function tripScene(uid, t) {
   const id = s => `${uid}-${s}`;
   // the other cars share the far lane, behind the bus: about 0.4 of its height, as a car is beside a bus
-  const cars = [[110, 0], [880, 1], [1080, 2]].map(([x, i]) => `<g transform="translate(${x} 318)"><ellipse cx="0" cy="-2" rx="104" ry="7" fill="#000" opacity=".25"/>${k.put('cool-food/traffic-car', 0, 0, 84, { style: i ? 'filter:hue-rotate(' + (i * 150) + 'deg) saturate(.6)' : '' })}</g>`).join('');
+  const cars = [[112, 0], [892, 1], [1108, 2]].map(([x, i]) => `<g transform="translate(${x} 318)"><ellipse cx="0" cy="-2" rx="104" ry="7" fill="#000" opacity=".25"/>${k.put('cool-food/traffic-car', 0, 0, 84, { style: i ? 'filter:hue-rotate(' + (i * 150) + 'deg) saturate(.6)' : '' })}</g>`).join('');
   return k.svg('0 0 1000 600', t.alt.trip || '', `${k.defs(id)}
 ${k.img(k.asset('cool-food', 'road-background'), 0, 0, 1000, 400, { fit: 'slice', align: 'xMidYMax' })}
 <g class="sun-g tr-slow" opacity=".75">${k.sun(id, 860, 60, 46)}</g>
-<g class="cars tr">${cars}</g>
-<g class="bus-g tr-slow" transform="translate(240 110)">${bus(id)}
+<g class="cars tr-slow">${cars}</g>
+<g class="bus-g tr-slow" style="transform:translate(240px,110px)">${bus(id)}
 <g class="trunk-tag tr" opacity="0" transform="translate(245 145)"><rect x="-38" y="-22" width="76" height="44" rx="22" fill="#c2512e"/><text class="trunk-t" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="${FONT}">—</text></g></g>
 <rect y="388" width="1000" height="212" fill="#0b1a33"/>
 <g class="log" transform="translate(60 394)">
@@ -40,13 +40,14 @@ const LOG_X = i => 120 + i * 230, LOG_Y = t => 160 - t * 8;   // plot from y 160
 export const BOX = [4, 9, 12, 5];
 export function tripUpdate(svg, s) {
   const pos = [240, 140, 140, 40][s.seg];
-  svg.querySelector('.bus-g').setAttribute('transform', `translate(${pos} 110)`);
-  svg.querySelector('.cars').style.transform = s.seg === 1 || s.seg === 2 ? 'translateX(-30px)' : '';
+  svg.querySelector('.bus-g').style.transform = `translate(${pos}px, 110px)`;
+  svg.querySelector('.cars').style.transform = `translateX(${pos - 240}px)`;   // the line of cars moves with the bus, never behind it
   svg.querySelector('.sun-g').style.transform = s.seg === 3 ? 'translate(-120px, 30px)' : '';
   const tr = svg.querySelector('.trunk-tag');
   // without checks on the way, the box's temperature stays unknown until the end
   const known = s.log || s.seg === 0 || s.seg === 3;
   tr.style.opacity = 1; tr.querySelector('.trunk-t').textContent = known ? `${BOX[s.seg]}°` : '?';
+  tr.querySelector('rect').setAttribute('fill', !known ? '#0b1238' : BOX[s.seg] > 5 ? '#c2512e' : '#1d7a4f');   // the colours of the graph
   const pts = s.log ? BOX.slice(0, s.seg + 1) : [];
   svg.querySelector('.log-line').setAttribute('points', pts.map((t, i) => `${LOG_X(i)},${LOG_Y(t)}`).join(' '));
   const dots = s.log ? pts : s.opened ? [null, null, null, BOX[3]] : [];
@@ -59,7 +60,7 @@ export function tripUpdate(svg, s) {
 // 50 px of the 1024-wide image, hides behind the body's back rim, which is drawn over it.
 const LID_OPEN = k.box('cool-food/cooler-lid-open', -130, -178 - (560 - 50) * 260 / 1024, 260);
 /** Act 2: two lunch boxes that look the same. One is opened again and again, and waits by the door. */
-export const BOXES = { a: [150, 190, 260, 230], b: [590, 190, 260, 230] };
+export const BOXES = { a: [590, 190, 260, 230], b: [150, 190, 260, 230] };
 export function boxScene(uid, t) {
   const id = s => `${uid}-${s}`;
   // a cooler built from painted layers: body (with the open inside), the food, the front wall that hides
@@ -83,7 +84,7 @@ export function boxScene(uid, t) {
 ${k.backdrop(k.asset('cool-food', 'rest-area-background'), 1000, 480, { align: 'xMidYMax' })}
 <g class="sunny tr" opacity="0"><linearGradient id="${id('sunw')}"><stop offset="0" stop-color="#ffd25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></linearGradient><rect width="600" height="480" fill="url(#${id('sunw')})"/>${k.sun(id, 80, 70, 60)}</g>
 <g class="busdoor">${k.box('cool-food/bus-door', -430, 12, 540)}</g>
-${box('a', 280)}${box('b', 720)}`, 'boxes');
+${box('a', 720)}${box('b', 280)}`, 'boxes');
 }
 // open: the closed lid fades out and the painted open lid, hinged behind the back rim, fades in
 const lid = (g, open) => { g.querySelector('.lid, .lid2').style.opacity = open ? 0 : 1; g.querySelector('.lid-up, .lid2-up').style.opacity = open ? 1 : 0; };
@@ -96,7 +97,7 @@ export function boxUpdate(svg, s) {
   b.querySelector('.inside').style.opacity = 0;
   b.dataset.closed = String(b.querySelector('.lid').style.opacity !== '0');
   svg.querySelector('.sunny').style.opacity = s.door ? 1 : 0;
-  a.setAttribute('transform', `translate(${s.door ? 210 : 280} 400)`);
+  a.setAttribute('transform', `translate(${s.door ? 790 : 720} 400)`);
   for (const [g, t] of [[a, s.ta], [b, 5]]) {
     const th = g.querySelector('.therm-g');
     th.style.opacity = s.reveal ? 1 : 0;
