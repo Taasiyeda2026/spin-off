@@ -1,7 +1,7 @@
 /* ההסברים האינטראקטיביים: רק מה שנוסף למסך של המשחקים (shell.css) — הסימנים, האפקטים, הלשוניות והתקריב. */
 /* the picture is 16:9, so the marks stay on what they show: never cropped, beside the same card */
 @media (min-width: 961px) {
-  .xp-app .g-main { --scene-h: min(var(--room-h), calc((var(--room-w) - 390px) * 9 / 16)); width: min(var(--room-w), calc(var(--room-h) * 16 / 9 + 390px)); }
+  .xp-app .g-main { --scene-h: min(var(--room-h), calc((var(--room-w) - var(--side)) * 9 / 16)); width: min(var(--room-w), calc(var(--room-h) * 16 / 9 + var(--side))); }
 }
 @media (max-width: 960px) { .xp-app .g-view { aspect-ratio: 16 / 9; } }
 .xp-count { color: var(--mint); font-weight: 700; }
