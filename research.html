@@ -12,6 +12,7 @@
       dest.searchParams.set('view', 'research');
       dest.searchParams.set('mode', 'cloud');
       if (src.get('lang') === 'ar') dest.searchParams.set('lang', 'ar');
+      if (/^[5-8]$/.test(src.get('lesson'))) dest.searchParams.set('lesson', src.get('lesson'));
       if (src.get('code')) dest.searchParams.set('code', src.get('code'));
       location.replace(dest.href);
     })();
