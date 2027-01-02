@@ -1398,6 +1398,28 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
 
     renderButtons();
 
+    // Embedded group practice exchanges only rule indices. The parent owns the session.
+    if (parent !== window && new URLSearchParams(location.search).get('workspace') === '1') {
+      document.querySelector('.home-btn')?.remove();
+      let host = null;
+      window.addEventListener('message', event => {
+        if(event.source !== parent || host || event.data?.type !== 'space-practice-restore')return;
+        const origin=new URL(event.origin);
+        if(origin.origin!=='https://taasiyeda2026.github.io' && !['localhost','127.0.0.1'].includes(origin.hostname))return;
+        host=event.origin;
+        for(const n of event.data.done ?? [])if(Number.isInteger(n)&&rules[n])visitedRules.add(rules[n].key);
+        if(Number.isInteger(event.data.current)&&rules[event.data.current])renderRule(rules[event.data.current]);
+        updateProgress();
+      });
+      const notify=()=>{if(host)parent.postMessage({
+        type:'space-practice-progress',current:currentRuleIndex,
+        done:rules.flatMap((rule,i)=>visitedRules.has(rule.key)?[i]:[])
+      },host);};
+      for(const control of [startLessonButton,grid,nextButton,summaryButton]){
+        control.addEventListener('click',()=>setTimeout(notify,0));
+      }
+    }
+
     startLessonButton.addEventListener("click", () => {
       renderRule(rules[0]);
       focusCurrentView();
@@ -1441,7 +1463,7 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
       updateProgress();
       summarySection.classList.remove("is-hidden");
       document.body.classList.add("is-summary-view");
-      lessonStepLabel.textContent = "סיימנו את ששת הכללים!";
+      lessonStepLabel.textContent = visitedRules.size===rules.length ? "סיימנו את ששת הכללים!" : "סיכום הפעילות";
       focusCurrentView();
     });
 

@@ -20,3 +20,13 @@ test('worksheet bridge keeps approved lessons, language and existing code withou
     assert.deepEqual(Object.fromEntries(dest.searchParams), expected);
   }
 });
+
+test('only worksheet stations reach the research editor',()=>{
+  for(const station of ['1','2','3','4','5','6','7','0','01','2x']){
+    let url;
+    const location={search:'?station='+station+'&session=private',replace(value){url=new URL(value);}};
+    runInNewContext(script,{location,URL,URLSearchParams});
+    assert.equal(url.searchParams.get('station'),/^[1-6]$/.test(station)?station:null);
+    assert.equal(url.searchParams.has('session'),false);
+  }
+});
