@@ -1102,7 +1102,7 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
     <p id="lightboxCaption">קול</p>
   </dialog>
 
-  <script>
+  <script type="module">
     const rules = [
       {
         key: "voice",
@@ -1267,6 +1267,11 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
         ]
       }
     ];
+    const arabic=new URLSearchParams(location.search).get('lang')==='ar';
+    if(arabic){
+      const {localizePractice}=await import('./presentation-ar.js');
+      localizePractice(rules);
+    }
     const grid = document.getElementById("lettersGrid");
     const badge = document.getElementById("contentBadge");
     const title = document.getElementById("contentTitle");
@@ -1317,7 +1322,7 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
       // Learn → perform twice → reveal discovery → continue.
       practiceModeButton.hidden = showingPractice;
       learnModeButton.hidden = !showingPractice;
-      lessonStepLabel.textContent = "מכירים את הכלל";
+      lessonStepLabel.textContent = arabic ? "نتعرّف إلى القاعدة" : "מכירים את הכלל";
       updateCompletionButton();
     }
 
@@ -1333,10 +1338,10 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
 
     function renderButtons() {
       grid.innerHTML = rules.map((rule) => `
-        <button class="letter-card" data-key="${rule.key}" type="button" aria-label="פתיחת כלל ${rule.title}" aria-pressed="false">
+        <button class="letter-card" data-key="${rule.key}" type="button" aria-label="${arabic?'فتح قاعدة':'פתיחת כלל'} ${rule.title}" aria-pressed="false">
           <span class="letter">${rule.letter}</span>
           <span class="letter-title">${rule.title}</span>
-          <span class="letter-hint">לחיצה לפתיחה</span>
+          <span class="letter-hint">${arabic?'اضغطوا للفتح':'לחיצה לפתיחה'}</span>
         </button>
       `).join("");
 
@@ -1360,8 +1365,8 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
       title.textContent = rule.title;
       lead.textContent = rule.lead;
       contentImage.src = rule.image;
-      contentImage.alt = `איור ${rule.title}`;
-      imageEnlargeButton.setAttribute("aria-label", `הגדלת תמונת ${rule.title}`);
+      contentImage.alt = `${arabic?'رسم':'איור'} ${rule.title}`;
+      imageEnlargeButton.setAttribute("aria-label", `${arabic?'تكبير صورة':'הגדלת תמונת'} ${rule.title}`);
 
       doList.innerHTML = rule.do.map(item => `
         <li><span class="mark">✓</span><span>${item}</span></li>
@@ -1380,9 +1385,9 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
 
     function updateProgress() {
       if (currentRuleIndex < 0) {
-        progressText.textContent = "בחרו אות כדי להתחיל";
+        progressText.textContent = arabic ? "اختاروا قاعدة للبدء" : "בחרו אות כדי להתחיל";
       } else {
-        progressText.textContent = `${rules[currentRuleIndex].title} · ${currentRuleIndex + 1} מתוך ${rules.length}`;
+        progressText.textContent = `${rules[currentRuleIndex].title} · ${currentRuleIndex + 1} ${arabic?'من':'מתוך'} ${rules.length}`;
       }
 
       document.querySelectorAll(".progress-dot").forEach((dot, index) => {
@@ -1397,6 +1402,29 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
     }
 
     renderButtons();
+
+    // Embedded group practice exchanges only rule indices. The parent owns the session.
+    if (parent !== window && new URLSearchParams(location.search).get('workspace') === '1') {
+      document.querySelector('.home-btn')?.remove();
+      let host = null;
+      window.addEventListener('message', event => {
+        if(event.source !== parent || host || event.data?.type !== 'space-practice-restore')return;
+        const origin=new URL(event.origin);
+        if(origin.origin!=='https://taasiyeda2026.github.io' && !['localhost','127.0.0.1'].includes(origin.hostname))return;
+        host=event.origin;
+        for(const n of event.data.done ?? [])if(Number.isInteger(n)&&rules[n])visitedRules.add(rules[n].key);
+        if(Number.isInteger(event.data.current)&&rules[event.data.current])renderRule(rules[event.data.current]);
+        updateProgress();
+      });
+      parent.postMessage({type:"space-practice-ready"},"*");
+      const notify=()=>{if(host)parent.postMessage({
+        type:'space-practice-progress',current:currentRuleIndex,
+        done:rules.flatMap((rule,i)=>visitedRules.has(rule.key)?[i]:[])
+      },host);};
+      for(const control of [startLessonButton,grid,nextButton,summaryButton]){
+        control.addEventListener('click',()=>setTimeout(notify,0));
+      }
+    }
 
     startLessonButton.addEventListener("click", () => {
       renderRule(rules[0]);
@@ -1441,7 +1469,7 @@ body { margin: 0; font-family: Arial, "Heebo", sans-serif; }
       updateProgress();
       summarySection.classList.remove("is-hidden");
       document.body.classList.add("is-summary-view");
-      lessonStepLabel.textContent = "סיימנו את ששת הכללים!";
+      lessonStepLabel.textContent = visitedRules.size===rules.length ? (arabic?"أكملنا القواعد الستّ!":"סיימנו את ששת הכללים!") : (arabic?"ملخّص النشاط":"סיכום הפעילות");
       focusCurrentView();
     });
 
